@@ -204,9 +204,9 @@ function render(){build();const pl=D.plays,today=dayKey(Date.now());
  $('#devs').innerHTML=dv.length?dv.map(([n,v],i)=>bar(n,v,P.length,C[i%6])).join(''):'<div class="muted">Chưa có dữ liệu</div>';
  $('#brs').innerHTML=bw.length?bw.slice(0,6).map(([n,v],i)=>bar(n,v,P.length,C[(i+2)%6])).join(''):'<div class="muted">Chưa có dữ liệu</div>';
  $('#lvs').innerHTML=LVN.map((n,i)=>{const t=pl.filter(x=>x.level===i+1),w=new Set(t.filter(x=>x.status==='win').map(x=>x.player_id)).size;return bar(`${i+1}. ${n}`,w,P.length,'#5fb43c',`${w}/${P.length}`)}).join('')+'<div class="muted" style="font-size:13px">Số bạn đã qua từng màn</div>';
- const q={};D.answers.forEach(a=>{const key=a.level+'·'+a.q_index;(q[key]||(q[key]={l:a.level,i:a.q_index,t:a.q_text,n:0,ok:0})).n++;if(a.correct)q[key].ok++});
+ const q={};D.answers.forEach(a=>{const key=a.level+'·'+(a.q_text||a.q_index);(q[key]||(q[key]={l:a.level,i:a.q_index,t:a.q_text,ty:a.q_type,n:0,ok:0})).n++;if(a.correct)q[key].ok++});
  const hard=Object.values(q).filter(x=>x.n>=3).map(x=>Object.assign(x,{r:x.ok/x.n})).sort((a,b)=>a.r-b.r).slice(0,5);
- $('#hard').innerHTML=hard.length?hard.map(x=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span>Màn ${x.l} · câu ${x.i}: <span class="zh">${esc(x.t)}</span></span><b style="color:var(--red);white-space:nowrap">${Math.round(x.r*100)}% đúng</b></div>`).join(''):'<div class="muted">Cần thêm lượt trả lời để thống kê</div>';
+ $('#hard').innerHTML=hard.length?hard.map(x=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span>Màn ${x.l}: <span class="zh">${esc(x.t)}</span></span><b style="color:var(--red);white-space:nowrap">${Math.round(x.r*100)}% đúng</b></div>`).join(''):'<div class="muted">Cần thêm lượt trả lời để thống kê</div>';
  table();recent()}
 function table(){const f=$('#q').value.trim().toLowerCase(),rows=P.filter(p=>p.name.toLowerCase().includes(f)).sort((a,b)=>{const x=a[sortK]??-1,y=b[sortK]??-1;return(x>y?1:x<y?-1:0)*(asc?1:-1)});
  $('#pc').textContent=`(${P.length})`;document.querySelectorAll('#pt th').forEach(th=>{th.classList.toggle('on',th.dataset.k===sortK);th.classList.toggle('asc',asc)});
