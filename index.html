@@ -328,6 +328,7 @@ body.god .op[data-ok="1"],body.god .chip.godok,body.god .tfb .godok{outline:3px 
 
 <script src="config.js"></script>
 <script src="pandas.js"></script>
+<script src="questions.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -345,218 +346,15 @@ const IC={
  no:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 /* ---------- HSK1 content (sample bank) ---------- */
-/* ---------- question bank: mỗi lượt chơi bốc ngẫu nhiên 8 câu ----------
-   W: từ vựng "chữ|pinyin|nghĩa" (tự sinh câu Chọn nghĩa, Nghe, Pinyin, Việt→Hán, Đúng/Sai, Nối cặp)
-   F: điền từ "trước|đáp án|sau|3 đáp án nhiễu|pinyin|nghĩa"
-   O: xếp câu "các từ cách nhau dấu cách|cách xếp khác (;)|pinyin|nghĩa" */
-const BANK=[
-{zh:'你好',py:'nǐ hǎo',vi:'Chào hỏi',bg:1,
-W:`你好|nǐ hǎo|Xin chào
-谢谢|xièxie|Cảm ơn
-再见|zàijiàn|Tạm biệt
-对不起|duìbuqǐ|Xin lỗi
-没关系|méi guānxi|Không sao đâu
-不客气|bú kèqi|Không có gì
-我|wǒ|Tôi
-你|nǐ|Bạn
-他|tā|Anh ấy
-我们|wǒmen|Chúng tôi
-名字|míngzi|Tên
-老师|lǎoshī|Giáo viên
-学生|xuésheng|Học sinh
-同学|tóngxué|Bạn cùng lớp
-朋友|péngyou|Bạn bè
-中国|Zhōngguó|Trung Quốc
-人|rén|Người
-叫|jiào|Gọi, tên là
-认识|rènshi|Quen biết
-高兴|gāoxìng|Vui vẻ`,
-F:`你叫什么|名字|？|老师,朋友,中国|Nǐ jiào shénme míngzi?|Bạn tên là gì?
-我|是|学生。|去,喝,看|Wǒ shì xuésheng.|Tôi là học sinh.
-认识你很|高兴|！|名字,学生,中国|Rènshi nǐ hěn gāoxìng!|Rất vui được quen bạn!
-你是哪|国|人？|本,口,岁|Nǐ shì nǎ guó rén?|Bạn là người nước nào?
-她是我的|朋友|。|再见,谢谢,对不起|Tā shì wǒ de péngyou.|Cô ấy là bạn của tôi.
-我是|中国|人。|名字,谢谢,高兴|Wǒ shì Zhōngguó rén.|Tôi là người Trung Quốc.
-老师，你|好|！|是,叫,不|Lǎoshī, nǐ hǎo!|Em chào thầy cô!
-他|叫|王明。|好,吗,呢|Tā jiào Wáng Míng.|Anh ấy tên là Vương Minh.`,
-O:`我 是 学生||Wǒ shì xuésheng.|Tôi là học sinh.
-你 叫 什么 名字||Nǐ jiào shénme míngzi?|Bạn tên là gì?
-认识 你 很 高兴||Rènshi nǐ hěn gāoxìng.|Rất vui được quen bạn.
-她 是 我的 老师||Tā shì wǒ de lǎoshī.|Cô ấy là cô giáo của tôi.
-我们 是 同学||Wǒmen shì tóngxué.|Chúng tôi là bạn cùng lớp.
-你 是 中国人 吗||Nǐ shì Zhōngguó rén ma?|Bạn là người Trung Quốc à?
-他 不 是 老师||Tā bú shì lǎoshī.|Anh ấy không phải giáo viên.`},
-
-{zh:'数字',py:'shùzì',vi:'Số đếm',bg:3,
-W:`一|yī|Số 1
-二|èr|Số 2
-三|sān|Số 3
-四|sì|Số 4
-五|wǔ|Số 5
-六|liù|Số 6
-七|qī|Số 7
-八|bā|Số 8
-九|jiǔ|Số 9
-十|shí|Số 10
-零|líng|Số 0
-几|jǐ|Mấy
-多少|duōshao|Bao nhiêu
-岁|suì|Tuổi
-块|kuài|Đồng (tiền)
-钱|qián|Tiền
-本|běn|Quyển
-多|duō|Nhiều
-少|shǎo|Ít`,
-F:`一、二、三、|四|、五|六,七,十|yī, èr, sān, sì, wǔ|1, 2, 3, 4, 5
-七、八、九、|十||一,二,四|qī, bā, jiǔ, shí|7, 8, 9, 10
-你今年几|岁|？|本,块,个|Nǐ jīnnián jǐ suì?|Năm nay bạn mấy tuổi?
-这个多少|钱|？|岁,人,书|Zhège duōshao qián?|Cái này bao nhiêu tiền?
-我有三|本|书。|岁,口,点|Wǒ yǒu sān běn shū.|Tôi có ba quyển sách.
-这本书二十|块|钱。|本,岁,个|Zhè běn shū èrshí kuài qián.|Quyển sách này 20 đồng.
-你家有|几|口人？|是,很,不|Nǐ jiā yǒu jǐ kǒu rén?|Nhà bạn có mấy người?
-我有一|个|朋友。|本,块,岁|Wǒ yǒu yí gè péngyou.|Tôi có một người bạn.`,
-O:`我 有 三 本 书||Wǒ yǒu sān běn shū.|Tôi có ba quyển sách.
-我 今年 八 岁|今年我八岁|Wǒ jīnnián bā suì.|Năm nay tôi 8 tuổi.
-这个 多少 钱||Zhège duōshao qián?|Cái này bao nhiêu tiền?
-你 家 有 几 口 人||Nǐ jiā yǒu jǐ kǒu rén?|Nhà bạn có mấy người?
-我 有 两 个 朋友||Wǒ yǒu liǎng gè péngyou.|Tôi có hai người bạn.
-苹果 五 块 钱||Píngguǒ wǔ kuài qián.|Táo giá 5 đồng.`},
-
-{zh:'家人',py:'jiārén',vi:'Gia đình',bg:2,
-W:`爸爸|bàba|Bố
-妈妈|māma|Mẹ
-哥哥|gēge|Anh trai
-姐姐|jiějie|Chị gái
-弟弟|dìdi|Em trai
-妹妹|mèimei|Em gái
-儿子|érzi|Con trai
-女儿|nǚ'ér|Con gái
-家|jiā|Nhà, gia đình
-爱|ài|Yêu
-狗|gǒu|Con chó
-猫|māo|Con mèo
-先生|xiānsheng|Ông, chồng
-住|zhù|Sống, ở
-有|yǒu|Có
-没有|méiyǒu|Không có
-和|hé|Và
-大|dà|To, lớn
-小|xiǎo|Nhỏ
-医生|yīshēng|Bác sĩ
-工作|gōngzuò|Làm việc`,
-F:`这|是|我妈妈。|有,吃,去|Zhè shì wǒ māma.|Đây là mẹ tôi.
-我|有|一个哥哥。|在,叫,吃|Wǒ yǒu yí gè gēge.|Tôi có một anh trai.
-我爸爸是|医生|。|狗,住,和|Wǒ bàba shì yīshēng.|Bố tôi là bác sĩ.
-你家|在|哪儿？|是,有,爱|Nǐ jiā zài nǎr?|Nhà bạn ở đâu?
-我|爱|猫，也爱狗。|叫,住,是|Wǒ ài māo, yě ài gǒu.|Tôi yêu mèo, cũng yêu chó.
-爸爸|和|妈妈都工作。|的,吗,很|Bàba hé māma dōu gōngzuò.|Bố và mẹ đều đi làm.
-我没有|妹妹|。|家,大,住|Wǒ méiyǒu mèimei.|Tôi không có em gái.
-她的女儿很|小|。|狗,住,在|Tā de nǚ'ér hěn xiǎo.|Con gái cô ấy còn nhỏ.`,
-O:`我 爱 我的 家||Wǒ ài wǒ de jiā.|Tôi yêu gia đình tôi.
-我 有 一个 姐姐||Wǒ yǒu yí gè jiějie.|Tôi có một chị gái.
-我 爸爸 是 医生||Wǒ bàba shì yīshēng.|Bố tôi là bác sĩ.
-你 家 在 哪儿||Nǐ jiā zài nǎr?|Nhà bạn ở đâu?
-我 没有 弟弟||Wǒ méiyǒu dìdi.|Tôi không có em trai.
-我 和 妈妈 住 在 北京|妈妈和我住在北京|Wǒ hé māma zhù zài Běijīng.|Tôi và mẹ sống ở Bắc Kinh.`},
-
-{zh:'吃喝',py:'chī hē',vi:'Ăn uống',bg:1,
-W:`吃|chī|Ăn
-喝|hē|Uống
-米饭|mǐfàn|Cơm
-面条|miàntiáo|Mì sợi
-菜|cài|Món ăn
-水|shuǐ|Nước
-茶|chá|Trà
-水果|shuǐguǒ|Hoa quả
-苹果|píngguǒ|Quả táo
-杯子|bēizi|Cái cốc
-饭店|fàndiàn|Nhà hàng
-喜欢|xǐhuan|Thích
-想|xiǎng|Muốn
-买|mǎi|Mua
-商店|shāngdiàn|Cửa hàng
-好吃|hǎochī|Ngon
-做|zuò|Làm, nấu
-请|qǐng|Mời
-热|rè|Nóng
-冷|lěng|Lạnh`,
-F:`我想|喝|一杯水。|吃,看,坐|Wǒ xiǎng hē yì bēi shuǐ.|Tôi muốn uống một cốc nước.
-我喜欢|吃|米饭。|喝,读,写|Wǒ xǐhuan chī mǐfàn.|Tôi thích ăn cơm.
-这个菜很|好吃|！|杯子,商店,水果|Zhège cài hěn hǎochī!|Món này ngon quá!
-我去商店|买|水果。|喝,住,叫|Wǒ qù shāngdiàn mǎi shuǐguǒ.|Tôi đi cửa hàng mua hoa quả.
-你想喝|茶|吗？|米饭,苹果,菜|Nǐ xiǎng hē chá ma?|Bạn muốn uống trà không?
-我们去|饭店|吃饭吧。|杯子,医生,米饭|Wǒmen qù fàndiàn chīfàn ba.|Chúng ta đi nhà hàng ăn nhé.
-|请|喝茶！|是,在,有|Qǐng hē chá!|Mời uống trà!
-妈妈在|做|饭。|喝,读,坐|Māma zài zuò fàn.|Mẹ đang nấu cơm.`,
-O:`我 喜欢 吃 苹果||Wǒ xǐhuan chī píngguǒ.|Tôi thích ăn táo.
-我 想 喝 一杯 茶||Wǒ xiǎng hē yì bēi chá.|Tôi muốn uống một cốc trà.
-你 想 吃 什么||Nǐ xiǎng chī shénme?|Bạn muốn ăn gì?
-这个 菜 很 好吃||Zhège cài hěn hǎochī.|Món này rất ngon.
-我们 去 饭店 吃饭||Wǒmen qù fàndiàn chīfàn.|Chúng tôi đi nhà hàng ăn cơm.
-妈妈 在 商店 买 水果||Māma zài shāngdiàn mǎi shuǐguǒ.|Mẹ mua hoa quả ở cửa hàng.`},
-
-{zh:'时间',py:'shíjiān',vi:'Thời gian',bg:3,
-W:`今天|jīntiān|Hôm nay
-明天|míngtiān|Ngày mai
-昨天|zuótiān|Hôm qua
-现在|xiànzài|Bây giờ
-点|diǎn|Giờ
-分钟|fēnzhōng|Phút
-上午|shàngwǔ|Buổi sáng
-中午|zhōngwǔ|Buổi trưa
-下午|xiàwǔ|Buổi chiều
-星期天|xīngqītiān|Chủ nhật
-年|nián|Năm
-月|yuè|Tháng
-号|hào|Ngày (trong tháng)
-时候|shíhou|Lúc, khi
-睡觉|shuìjiào|Ngủ
-学习|xuéxí|Học
-回|huí|Về
-看|kàn|Nhìn, xem
-读|dú|Đọc
-写|xiě|Viết
-听|tīng|Nghe
-说|shuō|Nói`,
-F:`现在几|点|？|岁,本,口|Xiànzài jǐ diǎn?|Bây giờ là mấy giờ?
-今天星期|几|？|岁,本,口|Jīntiān xīngqī jǐ?|Hôm nay thứ mấy?
-我|明天|去学校。|杯子,医生,米饭|Wǒ míngtiān qù xuéxiào.|Ngày mai tôi đến trường.
-你什么|时候|回家？|名字,学生,杯子|Nǐ shénme shíhou huí jiā?|Khi nào bạn về nhà?
-我每天晚上十点|睡觉|。|杯子,米饭,中国|Wǒ měitiān wǎnshang shí diǎn shuìjiào.|Tối nào tôi cũng ngủ lúc 10 giờ.
-今天是十二月九|号|。|岁,点,本|Jīntiān shì shí'èr yuè jiǔ hào.|Hôm nay là ngày 9 tháng 12.
-我在|学习|汉语。|睡觉,回,昨天|Wǒ zài xuéxí Hànyǔ.|Tôi đang học tiếng Trung.
-请等我五|分钟|。|号,年,月|Qǐng děng wǒ wǔ fēnzhōng.|Đợi tôi 5 phút nhé.`,
-O:`我 明天 去 学校|明天我去学校|Wǒ míngtiān qù xuéxiào.|Ngày mai tôi đến trường.
-现在 几 点||Xiànzài jǐ diǎn?|Bây giờ là mấy giờ?
-我 下午 三点 回家|下午三点我回家|Wǒ xiàwǔ sān diǎn huí jiā.|Ba giờ chiều tôi về nhà.
-今天 星期 几||Jīntiān xīngqī jǐ?|Hôm nay thứ mấy?
-我 每天 学习 汉语|每天我学习汉语|Wǒ měitiān xuéxí Hànyǔ.|Ngày nào tôi cũng học tiếng Trung.
-我 昨天 看了 电影|昨天我看了电影|Wǒ zuótiān kàn le diànyǐng.|Hôm qua tôi đã xem phim.`}
-];
-
-/* ---------- sinh câu hỏi ---------- */
-const TONES={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù','ü':'ǖǘǚǜ'};
-const TONED={};for(const b in TONES)[...TONES[b]].forEach((c,k)=>TONED[c]=[b,k]);
-function toneVariants(py,n=3){const pos=[...py].map((c,i)=>TONED[c]?i:-1).filter(i=>i>=0),out=new Set();
- for(let t=0;t<40&&out.size<n;t++){const ch=[...py];pos.forEach(i=>{const[b,k]=TONED[ch[i]];let nk=Math.random()*4|0;if(pos.length===1)nk=(k+1+(Math.random()*3|0))%4;ch[i]=TONES[b][nk]});const s=ch.join('');if(s!==py)out.add(s)}
- return[...out]}
-const parseRows=s=>s.trim().split('\n').map(r=>r.split('|'));
-const LV=BANK.map(b=>({zh:b.zh,py:b.py,vi:b.vi,bg:b.bg,
- W:parseRows(b.W).map(([h,p,v])=>({h,p,v})),
- F:parseRows(b.F).map(([s0,a,s1,o,p,v])=>({t:'fill',s:[s0,s1],a,o:o.split(','),p,v})),
- O:parseRows(b.O).map(([w,alt,p,v])=>({t:'order',w:w.split(' '),ans:[w.replace(/ /g,''),...(alt?alt.split(';'):[])],p,v}))}));
-function others(W,x,n){return shuf(W.filter(y=>y!==x&&y.v!==x.v&&y.p.toLowerCase()!==x.p.toLowerCase()&&y.h!==x.h)).slice(0,n)}
-function makeQ(l,t,used){const W=l.W,fresh=shuf(W.filter(w=>!used.has(w.h))),x=fresh[0]||rnd(W);used.add(x.h);
- if(t==='mean')return{t,h:x.h,p:x.p,a:x.v,o:others(W,x,3).map(y=>y.v)};
- if(t==='listen')return{t,h:x.h,p:x.p,v:x.v,o:others(W,x,3).map(y=>y.h)};
- if(t==='rev')return{t,h:x.h,p:x.p,v:x.v,o:others(W,x,3).map(y=>y.h)};
- if(t==='tone'){const y=fresh.find(w=>/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(w.p))||x;used.add(y.h);return{t,h:y.h,a:y.p,o:toneVariants(y.p),v:y.v}}
- if(t==='tf'){const ok=Math.random()<.5,c=ok?x.v:others(W,x,1)[0].v;return{t,h:x.h,p:x.p,c,ok,v:x.v}}
- if(t==='match'){const ps=[x,...others(W,x,8).filter((y,i,a)=>a.findIndex(z=>z.v===y.v)===i)].slice(0,4);ps.forEach(y=>used.add(y.h));return{t,pairs:ps.map(y=>[y.h,y.p,y.v])}}}
-function buildQ(i){const l=LV[i],used=new Set();
- const mid=shuf(['listen','rev','tone','tf','match',rnd(l.F)]).map(t=>typeof t==='string'?makeQ(l,t,used):t);
- /* câu dễ (chọn nghĩa) mở đầu, xếp câu để cuối cho đỡ khó */
- return[makeQ(l,'mean',used),...mid,rnd(l.O)]}
+/* ---------- bộ câu hỏi: lấy từ questions.js, có bản publish trên Supabase thì dùng bản đó ---------- */
+let LV=HTQB.compile(HTQB.DEFAULT);
+const buildQ=i=>HTQB.buildQ(LV[i]);
+async function loadBank(){const C=window.HT_CFG||{};if(!C.url||!C.key)return;
+ try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3500);
+  const h={apikey:C.key};if(!/^sb_/.test(C.key))h.Authorization='Bearer '+C.key;
+  const r=await fetch(`${C.url.replace(/\/$/,'')}/rest/v1/question_bank?id=eq.${encodeURIComponent((C.env||'main')+':published')}&select=data`,{headers:h,signal:ctl.signal});clearTimeout(to);
+  if(!r.ok)return;const j=await r.json(),bank=j[0]&&j[0].data;
+  if(bank&&!HTQB.validate(bank).length)LV=HTQB.compile(bank)}catch(e){}}
 const TAG={mean:'看字选义 · Chọn nghĩa',listen:'听一听 · Nghe và chọn',tone:'拼音 · Chọn pinyin',match:'连一连 · Nối cặp',fill:'填空 · Điền từ',tf:'对不对 · Đúng hay sai',rev:'选汉字 · Chọn chữ Hán',order:'排句子 · Xếp câu'};
 const ASK={mean:'Chữ này nghĩa là gì nhỉ?',listen:'Dỏng tai lên nghe nè, là chữ nào?',tone:'Pinyin nào mới đúng ta?',match:'Nối chữ Hán với nghĩa cho đúng cặp nha',fill:'Chọn từ nhét vào chỗ trống nè',tf:'Gấu trúc nói vậy đúng hông?',rev:'Chữ Hán nào mang nghĩa này nè?',order:'Chạm từng từ để xếp thành câu nha'};
 const THINK=[11,4,8,9,5], HAPPY=[2,3,12];
@@ -576,7 +374,7 @@ function envInfo(){const u=navigator.userAgent,ip=/iPad|Tablet|Tab\b/i.test(u)||
  const os=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iOS':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X/.test(u)?'macOS':/CrOS/.test(u)?'ChromeOS':/Linux/.test(u)?'Linux':'Khác';
  const br=/Zalo/i.test(u)?'Zalo':/FBAN|FBAV|FB_IAB/.test(u)?'Facebook':/Instagram/.test(u)?'Instagram':/coc_coc/i.test(u)?'Cốc Cốc':/Edg\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung Internet':/OPR\/|Opera/.test(u)?'Opera':/Firefox|FxiOS/.test(u)?'Firefox':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Khác';
  return {device:ip?'Máy tính bảng':mob?'Điện thoại':'Máy tính',os,browser:br,screen:`${screen.width}x${screen.height}`,ua:u.slice(0,300)}}
-function track(table,row){if(!CFG.url||!CFG.key)return;try{fetch(`${CFG.url.replace(/\/$/,'')}/rest/v1/${table}`,{method:'POST',keepalive:true,headers:Object.assign({apikey:CFG.key,'Content-Type':'application/json',Prefer:'return=minimal'},/^sb_/.test(CFG.key)?{}:{Authorization:'Bearer '+CFG.key}),body:JSON.stringify(row)}).catch(()=>{})}catch(e){}}
+function track(table,row){if(!CFG.url||!CFG.key||CFG.track===false)return;try{fetch(`${CFG.url.replace(/\/$/,'')}/rest/v1/${table}`,{method:'POST',keepalive:true,headers:Object.assign({apikey:CFG.key,'Content-Type':'application/json',Prefer:'return=minimal'},/^sb_/.test(CFG.key)?{}:{Authorization:'Bearer '+CFG.key}),body:JSON.stringify(row)}).catch(()=>{})}catch(e){}}
 function logPlay(status){if(!G||G.logged)return;G.logged=true;const l=LV[G.lv];
  track('plays',{player_id:S.pid,session_id:SID,name:S.name||'',level:G.lv+1,level_name:l.vi,status,score:G.score,correct:G.right,answered:G.ans||0,total:G.qs.length,stars:status==='win'?G.hearts:0,hearts_left:Math.max(0,G.hearts),best_streak:G.best,duration_sec:Math.round((Date.now()-G.t0)/1000)})}
 addEventListener('pagehide',()=>{if(G&&!G.logged&&$('#play').classList.contains('on'))logPlay('quit')});
@@ -622,7 +420,7 @@ async function grab(url,size,onp){try{const r=await fetch(url);if(!r.ok||!r.body
  v.src='assets/bg.mp4';v.load();
  const vidReady=new Promise(r=>{const tick=setInterval(()=>{try{if(v.duration&&v.buffered.length){vp=Math.min(1,v.buffered.end(v.buffered.length-1)/v.duration);upd()}}catch(e){}},150);
   const done=()=>{clearInterval(tick);vp=1;upd();r()};v.addEventListener('canplaythrough',done,{once:true});v.addEventListener('error',done,{once:true});setTimeout(done,3500)});
- await Promise.all([vidReady,...FILES.map((f,i)=>grab(f[1],f[2],b=>{got[i]=b;upd()}).then(u=>URL_[f[0]]=u)),Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]).catch(()=>{})]);
+ await Promise.all([loadBank(),vidReady,...FILES.map((f,i)=>grab(f[1],f[2],b=>{got[i]=b;upd()}).then(u=>URL_[f[0]]=u)),Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]).catch(()=>{})]);
  v.play().catch(()=>{});
  await new Promise(r=>setTimeout(r,Math.max(0,900-(Date.now()-t0))));
  $('#load .bar').style.display='none';$('#go1').style.display='inline-flex';$('#go1').focus();
@@ -749,7 +547,7 @@ function result(win){logPlay(win?'win':'lose');const l=LV[G.lv],stars=win?G.hear
  const go=(f)=>()=>{SFX.tap();f()};
  if($('#rnext'))$('#rnext').onclick=go(()=>start(G.lv+1));
  $('#rre').onclick=go(()=>start(G.lv));$('#rmap').onclick=go(goMap)}
-window.HTQ={LV,buildQ,renderQ,get G(){return G}};
+window.HTQ={get LV(){return LV},buildQ,renderQ,get G(){return G}};
 function confetti(n=40){const fx=$('#fx'),C=['#ff9f43','#6cc24a','#ffcf4a','#f79bb0','#62b6e8','#fff'];
  for(let i=0;i<n;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'vw';e.style.background=rnd(C);e.style.setProperty('--x',(Math.random()*30-15)+'vw');e.style.setProperty('--r',(Math.random()*900-450)+'deg');e.style.setProperty('--t',(1.6+Math.random()*1.6)+'s');e.style.animationDelay=Math.random()*.4+'s';fx.appendChild(e);setTimeout(()=>e.remove(),3800)}}
 function rain(){const fx=$('#fx');for(let i=0;i<22;i++){const e=document.createElement('i');e.className='rain';e.style.left=Math.random()*100+'vw';e.style.setProperty('--x','0px');e.style.setProperty('--r','0deg');e.style.setProperty('--t',(.9+Math.random()*.7)+'s');e.style.animationDelay=Math.random()*.8+'s';fx.appendChild(e);setTimeout(()=>e.remove(),2600)}}

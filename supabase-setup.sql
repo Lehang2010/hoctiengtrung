@@ -99,3 +99,23 @@ insert into public.admins (email) values ('shitofname30081999@gmail.com') on con
 
 revoke execute on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
+
+-- 5. Bộ câu hỏi: mỗi môi trường (main, dev) có 1 bản nháp và 1 bản publish
+create table if not exists public.question_bank (
+  id text primary key check (id ~ '^[a-z0-9_-]+:(draft|published)$'),
+  data jsonb not null, updated_at timestamptz not null default now(), updated_by text);
+create table if not exists public.question_bank_versions (
+  id bigint generated always as identity primary key, env text not null, data jsonb not null,
+  note text, created_at timestamptz not null default now(), created_by text);
+alter table public.question_bank enable row level security;
+alter table public.question_bank_versions enable row level security;
+create policy "anyone read published bank" on public.question_bank for select to anon, authenticated using (id like '%:published');
+create policy "admin read bank" on public.question_bank for select to authenticated using (public.is_admin());
+create policy "admin write bank" on public.question_bank for insert to authenticated with check (public.is_admin());
+create policy "admin update bank" on public.question_bank for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "admin delete bank" on public.question_bank for delete to authenticated using (public.is_admin());
+create policy "admin read versions" on public.question_bank_versions for select to authenticated using (public.is_admin());
+create policy "admin add versions" on public.question_bank_versions for insert to authenticated with check (public.is_admin());
+grant select on public.question_bank to anon;
+grant select, insert, update, delete on public.question_bank to authenticated;
+grant select, insert on public.question_bank_versions to authenticated;
