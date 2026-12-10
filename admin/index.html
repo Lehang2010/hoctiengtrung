@@ -196,6 +196,7 @@ td{white-space:nowrap}
     <button class="btn sm pub" id="bpub">Publish</button>
   </div>
   <div id="berr"></div>
+  <div class="card"><div class="lvtabs" id="settabs"></div><div id="setform"></div></div>
   <div class="card"><div class="lvtabs" id="lvtabs"></div></div>
   <div class="card"><div class="lvform" id="lvform"></div></div>
   <div class="card sec" id="secW"></div>
@@ -228,7 +229,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const CFG=window.HT_CFG||{}, BASE=(CFG.url||'').replace(/\/$/,''), DEMO=!CFG.url||!CFG.key;
 let LVN=HTQB.DEFAULT.map(l=>l.vi), NLV=LVN.length;
 const $$=s=>[...document.querySelectorAll(s)];
-function setNames(bank){LVN=bank.map(l=>l.vi||'Màn mới');NLV=LVN.length}
+function setNames(bank){LVN=HTQB.normalize(bank).free.map(l=>l.vi||'Màn mới');NLV=LVN.length}
+const CNAME={};HTQB.COURSES.forEach(c=>CNAME[c.id]=c.name);
 const STN={win:'Qua màn',lose:'Hết tim',quit:'Bỏ dở'};
 const fmt=d=>new Date(d).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',hour12:false});
 const ago=d=>{const m=(Date.now()-new Date(d))/6e4;return m<1?'vừa xong':m<60?`${m|0} phút trước`:m<1440?`${m/60|0} giờ trước`:`${m/1440|0} ngày trước`};
@@ -251,7 +253,7 @@ async function load(){$('#upd').textContent='Đang tải…';
 function build(){const m=new Map(),get=id=>{if(!m.has(id))m.set(id,{id,name:'',first:null,last:null,device:'',os:'',browser:'',sessions:0,plays:0,lv:{},ans:0,ok:0,secs:0});return m.get(id)};
  const touch=(p,t)=>{if(!p.first||t<p.first)p.first=t;if(!p.last||t>p.last)p.last=t};
  [...D.sessions].reverse().forEach(s=>{const p=get(s.player_id);p.sessions++;p.name=s.name||p.name;p.device=s.device;p.os=s.os;p.browser=s.browser;touch(p,s.created_at)});
- D.plays.forEach(x=>{const p=get(x.player_id);if(!p.name)p.name=x.name;p.plays++;p.secs+=x.duration_sec||0;touch(p,x.created_at);const L=p.lv[x.level]||(p.lv[x.level]={tries:0,best:0,stars:0,won:false,last:null});L.tries++;L.best=Math.max(L.best,x.score||0);L.stars=Math.max(L.stars,x.stars||0);if(x.status==='win')L.won=true;if(!L.last||x.created_at>L.last.created_at)L.last=x});
+ D.plays.forEach(x=>{const p=get(x.player_id);if(!p.name)p.name=x.name;p.plays++;p.secs+=x.duration_sec||0;touch(p,x.created_at);if(x.course){(p.cs||(p.cs={}))[x.course]=(p.cs[x.course]||0)+1;return}const L=p.lv[x.level]||(p.lv[x.level]={tries:0,best:0,stars:0,won:false,last:null});L.tries++;L.best=Math.max(L.best,x.score||0);L.stars=Math.max(L.stars,x.stars||0);if(x.status==='win')L.won=true;if(!L.last||x.created_at>L.last.created_at)L.last=x});
  D.answers.forEach(a=>{const p=get(a.player_id);if(!p.name)p.name=a.name;p.ans++;if(a.correct)p.ok++;touch(p,a.created_at)});
  P=[...m.values()].map(p=>{const won=Object.values(p.lv).filter(l=>l.won).length;return Object.assign(p,{won,pct:Math.round(won/NLV*100),total:Object.values(p.lv).reduce((a,l)=>a+l.best,0),acc:p.ans?Math.round(p.ok/p.ans*100):null,name:p.name||'(chưa có tên)'})})}
 
@@ -268,7 +270,7 @@ function render(){build();const pl=D.plays,today=dayKey(Date.now());
  const dv=count(P,'device'),bw=count(P,'browser'),C=['#4fa6dc','#5fb43c','#f08aa3','#f5b82e','#a98bd8','#b8a58c'];
  $('#devs').innerHTML=dv.length?dv.map(([n,v],i)=>bar(n,v,P.length,C[i%6])).join(''):'<div class="muted">Chưa có dữ liệu</div>';
  $('#brs').innerHTML=bw.length?bw.slice(0,6).map(([n,v],i)=>bar(n,v,P.length,C[(i+2)%6])).join(''):'<div class="muted">Chưa có dữ liệu</div>';
- $('#lvs').innerHTML=LVN.map((n,i)=>{const t=pl.filter(x=>x.level===i+1),w=new Set(t.filter(x=>x.status==='win').map(x=>x.player_id)).size;return bar(`${i+1}. ${n}`,w,P.length,'#5fb43c',`${w}/${P.length}`)}).join('')+'<div class="muted" style="font-size:13px">Số bạn đã qua từng màn</div>';
+ $('#lvs').innerHTML=LVN.map((n,i)=>{const t=pl.filter(x=>!x.course&&x.level===i+1),w=new Set(t.filter(x=>x.status==='win').map(x=>x.player_id)).size;return bar(`${i+1}. ${n}`,w,P.length,'#5fb43c',`${w}/${P.length}`)}).join('')+'<div class="muted" style="font-size:13px">Số bạn đã qua từng màn</div>';
  const q={};D.answers.forEach(a=>{const key=a.level+'·'+(a.q_text||a.q_index);(q[key]||(q[key]={l:a.level,i:a.q_index,t:a.q_text,ty:a.q_type,n:0,ok:0})).n++;if(a.correct)q[key].ok++});
  const hard=Object.values(q).filter(x=>x.n>=3).map(x=>Object.assign(x,{r:x.ok/x.n})).sort((a,b)=>a.r-b.r).slice(0,5);
  $('#hard').innerHTML=hard.length?hard.map(x=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span>Màn ${x.l}: <span class="zh">${esc(x.t)}</span></span><b style="color:var(--red);white-space:nowrap">${Math.round(x.r*100)}% đúng</b></div>`).join(''):'<div class="muted">Cần thêm lượt trả lời để thống kê</div>';
@@ -276,13 +278,13 @@ function render(){build();const pl=D.plays,today=dayKey(Date.now());
 function table(){const f=$('#q').value.trim().toLowerCase(),rows=P.filter(p=>p.name.toLowerCase().includes(f)).sort((a,b)=>{const x=a[sortK]??-1,y=b[sortK]??-1;return(x>y?1:x<y?-1:0)*(asc?1:-1)});
  $('#pc').textContent=`(${P.length})`;document.querySelectorAll('#pt th').forEach(th=>{th.classList.toggle('on',th.dataset.k===sortK);th.classList.toggle('asc',asc)});
  $('#pt tbody').innerHTML=rows.length?rows.map(p=>`<tr data-id="${esc(p.id)}"><td class="nm">${esc(p.name)}</td><td><div class="pg"><div class="tr"><i style="width:${p.pct}%"></i></div><b>${p.pct}%</b></div></td><td class="n">${p.total}</td><td class="n">${p.acc==null?'–':p.acc+'%'}</td><td class="n">${p.plays}</td><td class="hide-m">${esc(p.device||'–')}</td><td class="hide-m">${esc(p.browser||'–')}</td><td class="hide-m">${p.first?fmt(p.first):'–'}</td><td>${p.last?ago(p.last):'–'}</td></tr>`).join(''):`<tr><td colspan="9" class="empty">${P.length?'Không tìm thấy tên này':'Chưa có học viên nào chơi. Gửi link game cho lớp nhé!'}</td></tr>`}
-function recent(){$('#rt tbody').innerHTML=D.plays.length?D.plays.slice(0,15).map(x=>`<tr data-id="${esc(x.player_id)}"><td>${fmt(x.created_at)}</td><td class="nm">${esc(x.name)}</td><td>${x.level}</td><td><span class="st ${esc(x.status)}">${STN[x.status]||esc(x.status)}</span></td><td class="n">${x.score||0}</td><td class="n hide-m">${x.correct||0}/${x.total||7}</td><td class="n hide-m">${dur(x.duration_sec||0)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Chưa có lượt chơi</td></tr>'}
+function recent(){$('#rt tbody').innerHTML=D.plays.length?D.plays.slice(0,15).map(x=>`<tr data-id="${esc(x.player_id)}"><td>${fmt(x.created_at)}</td><td class="nm">${esc(x.name)}</td><td>${x.course?`<span title="${esc(CNAME[x.course]||x.course)}">📘 Bài ${x.level}</span>`:x.level}</td><td><span class="st ${esc(x.status)}">${STN[x.status]||esc(x.status)}</span></td><td class="n">${x.score||0}</td><td class="n hide-m">${x.correct||0}/${x.total||7}</td><td class="n hide-m">${dur(x.duration_sec||0)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Chưa có lượt chơi</td></tr>'}
 function detail(id){const p=P.find(x=>x.id===id);if(!p)return;const ps=D.plays.filter(x=>x.player_id===id);
  $('#drp').innerHTML=`<div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1;margin:0">${esc(p.name)}</h2><button class="btn w" id="drx">Đóng</button></div>
  <p class="muted">${esc(p.device||'')} · ${esc(p.os||'')} · ${esc(p.browser||'')}<br>Bắt đầu ${p.first?fmt(p.first):'–'} · gần nhất ${p.last?ago(p.last):'–'}<br>${p.sessions} lần vào game · ${p.plays} lượt chơi · ${dur(p.secs)} chơi tổng cộng</p>
  <div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="card kpi"><b>${p.pct}%</b><small>hoàn thành</small></div><div class="card kpi"><b>${p.total}</b><small>tổng điểm</small></div><div class="card kpi"><b>${p.acc==null?'–':p.acc+'%'}</b><small>trả lời đúng</small></div></div>
  <div class="lvgrid">${LVN.map((n,i)=>{const L=p.lv[i+1];return `<div class="lvc${L&&L.won?' done':''}"><b>Màn ${i+1} · ${n}</b><span class="stars">${'★'.repeat(L?L.stars:0)}${'☆'.repeat(3-(L?L.stars:0))}</span><small>${L?`${L.tries} lượt · điểm cao nhất ${L.best} · lần cuối: ${STN[L.last.status]||''}`:'Chưa chơi'}</small></div>`}).join('')}</div>
- <h2>Các lượt chơi</h2><div class="scroll"><table><tbody>${ps.map(x=>`<tr><td>${fmt(x.created_at)}</td><td>Màn ${x.level}</td><td><span class="st ${esc(x.status)}">${STN[x.status]||''}</span></td><td class="n">${x.score} điểm</td><td class="n">${x.correct}/${x.total}</td></tr>`).join('')||'<tr><td class="empty">Chưa có</td></tr>'}</tbody></table></div>`;
+ <h2>Các lượt chơi</h2><div class="scroll"><table><tbody>${ps.map(x=>`<tr><td>${fmt(x.created_at)}</td><td>${x.course?`📘 ${esc(CNAME[x.course]||'Giáo trình')} · Bài ${x.level}`:'Màn '+x.level}</td><td><span class="st ${esc(x.status)}">${STN[x.status]||''}</span></td><td class="n">${x.score} điểm</td><td class="n">${x.correct}/${x.total}</td></tr>`).join('')||'<tr><td class="empty">Chưa có</td></tr>'}</tbody></table></div>`;
  $('#dr').classList.add('on');$('#drx').onclick=close;$('#drx').focus()}
 const close=()=>$('#dr').classList.remove('on');
 function csv(rows,name){const s=rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+s],{type:'text/csv'}));a.download=name;a.click()}
@@ -320,20 +322,25 @@ const fmtOut=(v,f)=>f==='csv'?v.split(/[,，、]/).map(s=>s.trim()).filter(Boole
 async function api(path,opt={}){const r=await fetch(`${BASE}/rest/v1/${path}`,{...opt,headers:{apikey:CFG.key,Authorization:'Bearer '+await token(),'Content-Type':'application/json',...(opt.headers||{})}});
  if(r.status===401){TOK=null;throw new Error('auth')}if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null}
 const upsert=(id,data)=>api('question_bank?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:`${ENV}:${id}`,data,updated_at:new Date().toISOString(),updated_by:(TOK&&TOK.e)||''})});
-async function bankLoad(){try{if(DEMO){B=clone(HTQB.DEFAULT);renderBank();return}
+const DEF=()=>({free:clone(HTQB.DEFAULT),courses:clone(HTQB.COURSES)});
+let SET='free';
+const LVS=()=>SET==='free'?B.free:(B.courses[SET]||{levels:[]}).levels;
+async function bankLoad(){try{if(DEMO){B=DEF();renderBank();return}
   const rows=await api(`question_bank?id=in.(${ENV}:draft,${ENV}:published)&select=*`),d=rows.find(r=>r.id===ENV+':draft'),p=rows.find(r=>r.id===ENV+':published');
-  PUB=p?p.data:null;PUBAT=p&&p.updated_at;DRAFTAT=d&&d.updated_at;B=clone(d?d.data:(PUB||HTQB.DEFAULT));setNames(PUB||HTQB.DEFAULT);renderBank()}
+  PUB=p?p.data:null;PUBAT=p&&p.updated_at;DRAFTAT=d&&d.updated_at;B=HTQB.normalize(clone(d?d.data:(PUB||DEF())));if(PUB)setNames(PUB);B.courses.forEach(c=>CNAME[c.id]=c.name);renderBank()}
  catch(e){if(e.message==='auth')return showLogin('Phiên đăng nhập đã hết, đăng nhập lại nhé.');$('#bst').textContent='Không tải được bộ câu hỏi: '+e.message.slice(0,120)}}
-const live=()=>PUB||HTQB.DEFAULT, changed=()=>B&&JSON.stringify(B)!==JSON.stringify(live());
+const live=()=>HTQB.normalize(PUB?clone(PUB):DEF()), changed=()=>B&&JSON.stringify(B)!==JSON.stringify(live());
 function status(){const errs=B?HTQB.validate(B):[];const who=ENV==='dev'?'bản DEV':'học viên';
  $('#bst').innerHTML=`<b><span class="dot ${saveErr?'err':changed()?'warn':''}"></span>${saveErr?'Chưa lưu được nháp':changed()?'Có thay đổi chưa publish':'Đang giống bản '+who+' đang dùng'}</b>`+
   `${saving?'Đang lưu nháp…':DRAFTAT?'Nháp tự lưu lúc '+fmt(DRAFTAT):'Nháp chưa lưu'} · ${PUBAT?'Publish lần cuối '+fmt(PUBAT):'Game đang dùng bộ câu hỏi mặc định'}${DEMO?' · <b>Chế độ mẫu: không lưu được</b>':''}`;
  $('#berr').innerHTML=errs.length?`<div class="errs"><b>Cần sửa trước khi publish:</b><ul>${errs.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:'';
  $('#bpub').disabled=!!errs.length||!changed()||DEMO;$('#breset').disabled=!changed()}
 function touchBank(re){if(re)renderBank();else status();if(DEMO)return;clearTimeout(saveT);saveT=setTimeout(async()=>{saving=true;status();try{await upsert('draft',B);DRAFTAT=new Date().toISOString();saveErr=''}catch(e){saveErr=e.message;if(e.message==='auth')showLogin('Phiên đăng nhập đã hết, đăng nhập lại nhé.')}saving=false;status()},900)}
-function renderBank(){if(!B)return;cur=Math.min(cur,B.length-1);const L=B[cur];
- $('#lvtabs').innerHTML=B.map((l,i)=>`<button data-lv="${i}" class="${i===cur?'on':''}">${i+1}. ${esc(l.vi||'Màn mới')} <small>${(l.W||[]).length} từ · ${(l.F||[]).length+(l.O||[]).length} câu</small></button>`).join('')+'<button data-addlv="1">+ Thêm màn</button>';
- $('#lvform').innerHTML=L?`<label>Tên màn (tiếng Việt)<input data-lk="vi" value="${esc(L.vi)}"></label><label>Tên màn (chữ Hán)<input class="zh" data-lk="zh" value="${esc(L.zh)}"></label><label>Pinyin tên màn<input data-lk="py" value="${esc(L.py)}"></label><label>Ảnh nền<select data-lk="bg">${[[1,'Rừng trúc và hồ sen'],[2,'Bãi cỏ hoa'],[3,'Bờ suối']].map(([v,n])=>`<option value="${v}" ${+L.bg===v?'selected':''}>${n}</option>`).join('')}</select></label><button class="btn w sm" data-dellv="1" style="color:var(--red)">Xoá màn này</button>`:'';
+function renderBank(){if(!B)return;if(SET!=='free'&&!B.courses[SET])SET='free';const V=LVS(),isC=SET!=='free',U=isC?'Bài':'Màn';cur=Math.max(0,Math.min(cur,V.length-1));const L=V[cur];
+ $('#settabs').innerHTML=`<button data-set="free" class="${!isC?'on':''}">🐼 Phiêu lưu <small>${B.free.length} màn</small></button>`+B.courses.map((c,i)=>`<button data-set="${i}" class="${SET===i?'on':''}">📘 ${esc(c.name||'Giáo trình mới')} <small>${(c.levels||[]).length} bài</small></button>`).join('')+'<button data-addset="1">+ Thêm giáo trình</button>';
+ $('#setform').innerHTML=isC?`<div class="lvform" style="margin-top:12px"><label>Tên giáo trình<input data-ck="name" value="${esc(B.courses[SET].name)}"></label><label>Tên chữ Hán (hiện trên thẻ)<input class="zh" data-ck="zh" value="${esc(B.courses[SET].zh||'')}"></label><button class="btn w sm" data-delset="1" style="color:var(--red)">Xoá giáo trình này</button></div><p class="hint" style="margin:10px 0 0">Chế độ ôn theo giáo trình chỉ dùng từ và câu của giáo trình này. Học viên chọn bài nào cũng được, không cần mở khoá.</p>`:'<p class="hint" style="margin:10px 0 0">Chế độ Phiêu lưu: các màn mở lần lượt, qua màn trước mới mở màn sau.</p>';
+ $('#lvtabs').innerHTML=V.map((l,i)=>`<button data-lv="${i}" class="${i===cur?'on':''}">${isC?'':(i+1)+'. '}${esc(l.vi||U+' mới')} <small>${(l.W||[]).length} từ · ${(l.F||[]).length+(l.O||[]).length} câu</small></button>`).join('')+`<button data-addlv="1">+ Thêm ${U.toLowerCase()}</button>`;
+ $('#lvform').innerHTML=L?`<label>Tên ${U.toLowerCase()} (tiếng Việt)<input data-lk="vi" value="${esc(L.vi)}"></label><label>Tên ${U.toLowerCase()} (chữ Hán)<input class="zh" data-lk="zh" value="${esc(L.zh)}"></label><label>Pinyin tên ${U.toLowerCase()}<input data-lk="py" value="${esc(L.py)}"></label><label>Ảnh nền<select data-lk="bg">${[[1,'Rừng trúc và hồ sen'],[2,'Bãi cỏ hoa'],[3,'Bờ suối']].map(([v,n])=>`<option value="${v}" ${+L.bg===v?'selected':''}>${n}</option>`).join('')}</select></label><button class="btn w sm" data-dellv="1" style="color:var(--red)">Xoá ${U.toLowerCase()} này</button>`:'';
  ['W','F','O'].forEach(k=>{const S=SEC[k],rows=(L&&L[k])||[];
   $('#sec'+k).innerHTML=`<h2>${S.title} <small>${rows.length} ${k==='W'?'từ':'câu'}</small></h2><p class="hint">${S.hint}</p>
   <div class="scroll"><div class="rows2"><div class="grid g${k} hd"><span></span>${S.cols.map(c=>`<span>${c[1]}</span>`).join('')}<span></span></div>
@@ -341,13 +348,16 @@ function renderBank(){if(!B)return;cur=Math.min(cur,B.length-1);const L=B[cur];
   <div class="addrow"><button class="btn w sm" data-add="${k}">+ Thêm ${k==='W'?'từ':'câu'}</button><button class="btn w sm" data-bulkbtn="${k}">Dán nhiều dòng</button></div>
   <div class="bulk" id="bulk${k}"><div class="hint" style="margin:0">${S.bulk}</div><textarea id="bt${k}"></textarea><div><button class="btn sm" data-bulkadd="${k}">Thêm vào danh sách</button></div></div>`});
  status()}
-$('#tBank').addEventListener('input',e=>{const t=e.target,L=B&&B[cur];if(!L)return;
- if(t.dataset.lk){L[t.dataset.lk]=t.dataset.lk==='bg'?+t.value:t.value;if(t.dataset.lk==='vi'){const b=$(`#lvtabs [data-lv="${cur}"]`);if(b)b.firstChild.textContent=`${cur+1}. ${t.value||'Màn mới'} `}touchBank();return}
+$('#tBank').addEventListener('input',e=>{const t=e.target;if(!B)return;if(t.dataset.ck){B.courses[SET][t.dataset.ck]=t.value;if(t.dataset.ck==='name'){CNAME[B.courses[SET].id]=t.value;const b=$(`#settabs [data-set="${SET}"]`);if(b)b.firstChild.textContent='📘 '+(t.value||'Giáo trình mới')+' '}touchBank();return}const L=LVS()[cur];if(!L)return;
+ if(t.dataset.lk){L[t.dataset.lk]=t.dataset.lk==='bg'?+t.value:t.value;if(t.dataset.lk==='vi'){const b=$(`#lvtabs [data-lv="${cur}"]`);if(b)b.firstChild.textContent=`${SET==='free'?(cur+1)+'. ':''}${t.value||'Mới'} `}touchBank();return}
  if(t.dataset.k){L[t.dataset.k][+t.dataset.i][t.dataset.f]=fmtOut(t.value,t.dataset.fm);touchBank()}});
-$('#tBank').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!B)return;const L=B[cur];
+$('#tBank').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!B)return;const V=LVS(),L=V[cur];
+ if(t.dataset.set){SET=t.dataset.set==='free'?'free':+t.dataset.set;cur=0;renderBank();return}
+ if(t.dataset.addset){B.courses.push({id:'c'+Date.now().toString(36),name:'',zh:'',levels:[]});SET=B.courses.length-1;cur=0;touchBank(1);const i=$('#setform input');if(i)i.focus();return}
+ if(t.dataset.delset){const c=B.courses[SET];if(confirm(`Xoá giáo trình "${c.name||'chưa đặt tên'}" cùng toàn bộ ${(c.levels||[]).length} bài?`)){B.courses.splice(SET,1);SET='free';cur=0;touchBank(1)}return}
  if(t.dataset.lv){cur=+t.dataset.lv;renderBank();return}
- if(t.dataset.addlv){B.push({zh:'',py:'',vi:'',bg:1,W:[],F:[],O:[]});cur=B.length-1;touchBank(1);return}
- if(t.dataset.dellv){if(confirm(`Xoá màn ${cur+1} (${L.vi||'chưa đặt tên'}) cùng toàn bộ câu hỏi của màn này?`)){B.splice(cur,1);cur=Math.max(0,cur-1);touchBank(1)}return}
+ if(t.dataset.addlv){V.push({zh:'',py:'',vi:'',bg:1,W:[],F:[],O:[]});cur=V.length-1;touchBank(1);return}
+ if(t.dataset.dellv){if(L&&confirm(`Xoá ${L.vi||'mục chưa đặt tên'} cùng toàn bộ câu hỏi?`)){V.splice(cur,1);cur=Math.max(0,cur-1);touchBank(1)}return}
  if(t.dataset.add){(L[t.dataset.add]||(L[t.dataset.add]=[])).push(clone(SEC[t.dataset.add].blank));touchBank(1);const ins=$$(`#sec${t.dataset.add} input[data-i="${L[t.dataset.add].length-1}"]`);if(ins[0])ins[0].focus();return}
  if(t.dataset.del){L[t.dataset.del].splice(+t.dataset.i,1);touchBank(1);return}
  if(t.dataset.bulkbtn){$('#bulk'+t.dataset.bulkbtn).classList.toggle('on');$('#bt'+t.dataset.bulkbtn).focus();return}
@@ -357,11 +367,11 @@ $('#tBank').addEventListener('click',e=>{const t=e.target.closest('button');if(!
 $('#bpub').onclick=async()=>{const errs=HTQB.validate(B);if(errs.length)return status();
  if(!confirm(ENV==='dev'?'Publish bộ câu hỏi này cho bản DEV?':'Publish bộ câu hỏi này cho học viên? Học viên sẽ thấy câu hỏi mới ở lần mở game tiếp theo.'))return;
  const b=$('#bpub');b.disabled=true;b.textContent='Đang publish…';
- try{clearTimeout(saveT);await upsert('draft',B);await upsert('published',B);await api('question_bank_versions',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({env:ENV,data:B,created_by:(TOK&&TOK.e)||'',note:`${B.length} màn · ${B.reduce((a,l)=>a+(l.W||[]).length,0)} từ`})});
+ try{clearTimeout(saveT);await upsert('draft',B);await upsert('published',B);await api('question_bank_versions',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({env:ENV,data:B,created_by:(TOK&&TOK.e)||'',note:`${B.free.length} màn phiêu lưu · ${B.courses.length} giáo trình (${B.courses.reduce((a,c)=>a+(c.levels||[]).length,0)} bài)`})});
   PUB=clone(B);PUBAT=DRAFTAT=new Date().toISOString();setNames(PUB);alert('Đã publish xong!')}catch(e){alert('Publish chưa được: '+e.message.slice(0,200))}
  b.textContent='Publish';status()};
 $('#breset').onclick=()=>{if(confirm('Bỏ hết thay đổi trong bản nháp, quay về bộ câu hỏi đang chạy?')){B=clone(live());touchBank(1)}};
-$('#bprev').onclick=()=>{const l=HTQB.compile(B)[cur];if(!l)return;const errs=HTQB.validate([B[cur]]);
+$('#bprev').onclick=()=>{const l=HTQB.compile(LVS())[cur];if(!l)return;const errs=HTQB.checkLevels([LVS()[cur]],'Mục này:');
  if(errs.length){alert('Màn này chưa đủ câu để xem thử:\n'+errs.join('\n'));return}
  const T={mean:'Chọn nghĩa',listen:'Nghe chọn chữ',rev:'Chọn chữ Hán',tone:'Chọn pinyin',tf:'Đúng hay sai',match:'Nối cặp',fill:'Điền từ',order:'Xếp câu'};
  const qs=HTQB.buildQ(l),txt=q=>q.t==='mean'?`<span class="zh">${esc(q.h)}</span> → <b>${esc(q.a)}</b> <span class="muted">(nhiễu: ${q.o.map(esc).join(', ')})</span>`:
@@ -378,7 +388,7 @@ $('#bhist').onclick=async()=>{let v=[];try{if(!DEMO)v=await api(`question_bank_v
  $('#drp').innerHTML=`<div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1;margin:0">Lịch sử publish</h2><button class="btn w" id="drx">Đóng</button></div><p class="muted">Chọn một bản cũ để chép vào bản nháp, xem lại rồi bấm Publish nếu muốn dùng lại.</p>
  <div class="hist">${v.length?v.map(x=>`<div><span><b>${fmt(x.created_at)}</b><br>${esc(x.note||'')} · ${esc(x.created_by||'')}</span><button class="btn w sm" data-ver="${x.id}">Chép vào nháp</button></div>`).join(''):'<p class="muted">Chưa có lần publish nào.</p>'}</div>`;
  $('#dr').classList.add('on');$('#drx').onclick=close;
- $('#drp').querySelectorAll('[data-ver]').forEach(b=>b.onclick=async()=>{const r=await api(`question_bank_versions?id=eq.${b.dataset.ver}&select=data`);if(r[0]&&confirm('Chép bản này vào bản nháp? Bản nháp hiện tại sẽ bị thay thế.')){B=clone(r[0].data);cur=0;close();touchBank(1)}})};
+ $('#drp').querySelectorAll('[data-ver]').forEach(b=>b.onclick=async()=>{const r=await api(`question_bank_versions?id=eq.${b.dataset.ver}&select=data`);if(r[0]&&confirm('Chép bản này vào bản nháp? Bản nháp hiện tại sẽ bị thay thế.')){B=HTQB.normalize(clone(r[0].data));SET='free';cur=0;close();touchBank(1)}})};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#tStats').hidden=b.dataset.tab!=='stats';$('#tBank').hidden=b.dataset.tab!=='bank';$('#bref').hidden=b.dataset.tab!=='stats';if(b.dataset.tab==='bank'&&!B)bankLoad()});
 addEventListener('beforeunload',e=>{if(saving||saveT&&!DRAFTAT){e.preventDefault()}});
 

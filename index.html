@@ -156,12 +156,21 @@ h1.gt{font-family:var(--ui)!important;font-weight:800!important;letter-spacing:.
 .say{position:absolute;top:-6%;left:56%;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:6px 14px;font-weight:700;white-space:nowrap;animation:bob 2s ease-in-out infinite;z-index:2}
 .say::after{content:"";position:absolute;left:12px;bottom:-12px;border:8px solid transparent;border-top-color:var(--ink)}
 @keyframes bob{50%{transform:translateY(-6px)}}
-#home .row{display:flex;gap:14px;align-items:center;margin-top:8px}
+#home .row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;align-items:center;margin-top:8px}
+.lv.crs .zh{font-size:30px}
+#lvls.cpick{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),320px));justify-content:center}
+.lv.crs{padding:22px 18px 18px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.lv.crs .bk{font-size:44px;line-height:1}
+.lv.crs .pg{width:100%;height:12px;border-radius:99px;background:#efe2c8;overflow:hidden;margin-top:6px}
+.lv.crs .pg i{display:block;height:100%;background:linear-gradient(90deg,#8fd36a,var(--green));border-radius:99px}
+.lv.crs .go{margin-top:8px;padding:6px 18px;border-radius:99px;background:var(--green);color:#fff;font-weight:800;box-shadow:0 4px 0 var(--green2)}
+#lvls.cmode .lv .zh{font-size:clamp(22px,2.4vw,28px);line-height:1.25;margin-top:8px}
+.lv.crs .vi{font-size:20px}
 </style>
 <section id="home" class="scr" aria-label="Màn hình chính">
   <div class="ttl sign"><h1 class="gt">Học Tiếng Trung cùng cô Hằng</h1><p>Tiếng Trung HSK1</p></div>
   <div class="crew"><div style="position:relative"><div class="say" id="hsay"></div><div id="hp1"></div></div></div>
-  <div class="row"><button class="btn o" id="bplay">开始 · Chơi ngay</button><button class="rbtn snd" aria-label="Bật/tắt âm thanh"></button></div>
+  <div class="row"><button class="btn o" id="bplay">冒险 · Phiêu lưu</button><button class="btn" id="bcourse">课本 · Ôn theo giáo trình</button><button class="rbtn snd" aria-label="Bật/tắt âm thanh"></button></div>
 </section>
 
 <style>
@@ -182,7 +191,7 @@ h1.gt{font-family:var(--ui)!important;font-weight:800!important;letter-spacing:.
 .lk{position:absolute;right:12px;top:12px;width:28px;height:28px;color:var(--ink2)}
 </style>
 <section id="map" class="scr" aria-label="Chọn màn">
-  <div class="top"><button class="rbtn" id="mback" aria-label="Về trang chính"></button><h2>Chọn màn · <span class="zh">选关</span></h2><button class="rbtn snd" aria-label="Bật/tắt âm thanh"></button></div>
+  <div class="top"><button class="rbtn" id="mback" aria-label="Về trang chính"></button><h2 id="mttl">Chọn màn · <span class="zh">选关</span></h2><button class="rbtn snd" aria-label="Bật/tắt âm thanh"></button></div>
   <div id="lvls"></div>
 </section>
 
@@ -347,14 +356,18 @@ const IC={
 };
 /* ---------- HSK1 content (sample bank) ---------- */
 /* ---------- bộ câu hỏi: lấy từ questions.js, có bản publish trên Supabase thì dùng bản đó ---------- */
-let LV=HTQB.compile(HTQB.DEFAULT);
+let FREE=HTQB.compile(HTQB.DEFAULT),CRS=[],MODE=null,LV=FREE;
+function setBankData(d){const n=HTQB.normalize(d);FREE=HTQB.compile(n.free);CRS=n.courses.map(c=>({id:c.id,name:c.name,zh:c.zh||'',LV:HTQB.compile(c.levels||[])}));if(!MODE)LV=FREE}
+setBankData({free:HTQB.DEFAULT,courses:HTQB.COURSES});
+/* sao đạt được: chế độ Phiêu lưu lưu ở S.stars, mỗi giáo trình lưu riêng ở S.cs[mã giáo trình] */
+const ST=()=>{if(!MODE)return S.stars;S.cs=S.cs||{};return S.cs[MODE.id]||(S.cs[MODE.id]=[])};
 const buildQ=i=>HTQB.buildQ(LV[i]);
 async function loadBank(){const C=window.HT_CFG||{};if(!C.url||!C.key)return;
  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3500);
   const h={apikey:C.key};if(!/^sb_/.test(C.key))h.Authorization='Bearer '+C.key;
   const r=await fetch(`${C.url.replace(/\/$/,'')}/rest/v1/question_bank?id=eq.${encodeURIComponent((C.env||'main')+':published')}&select=data`,{headers:h,signal:ctl.signal});clearTimeout(to);
   if(!r.ok)return;const j=await r.json(),bank=j[0]&&j[0].data;
-  if(bank&&!HTQB.validate(bank).length)LV=HTQB.compile(bank)}catch(e){}}
+  if(bank&&!HTQB.validate(bank).length)setBankData(bank)}catch(e){}}
 const TAG={mean:'看字选义 · Chọn nghĩa',listen:'听一听 · Nghe và chọn',tone:'拼音 · Chọn pinyin',match:'连一连 · Nối cặp',fill:'填空 · Điền từ',tf:'对不对 · Đúng hay sai',rev:'选汉字 · Chọn chữ Hán',order:'排句子 · Xếp câu'};
 const ASK={mean:'Chữ này nghĩa là gì nhỉ?',listen:'Dỏng tai lên nghe nè, là chữ nào?',tone:'Pinyin nào mới đúng ta?',match:'Nối chữ Hán với nghĩa cho đúng cặp nha',fill:'Chọn từ nhét vào chỗ trống nè',tf:'Gấu trúc nói vậy đúng hông?',rev:'Chữ Hán nào mang nghĩa này nè?',order:'Chạm từng từ để xếp thành câu nha'};
 const THINK=[11,4,8,9,5], HAPPY=[2,3,12];
@@ -376,7 +389,7 @@ function envInfo(){const u=navigator.userAgent,ip=/iPad|Tablet|Tab\b/i.test(u)||
  return {device:ip?'Máy tính bảng':mob?'Điện thoại':'Máy tính',os,browser:br,screen:`${screen.width}x${screen.height}`,ua:u.slice(0,300)}}
 function track(table,row){if(!CFG.url||!CFG.key||CFG.track===false)return;try{fetch(`${CFG.url.replace(/\/$/,'')}/rest/v1/${table}`,{method:'POST',keepalive:true,headers:Object.assign({apikey:CFG.key,'Content-Type':'application/json',Prefer:'return=minimal'},/^sb_/.test(CFG.key)?{}:{Authorization:'Bearer '+CFG.key}),body:JSON.stringify(row)}).catch(()=>{})}catch(e){}}
 function logPlay(status){if(!G||G.logged)return;G.logged=true;const l=LV[G.lv];
- track('plays',{player_id:S.pid,session_id:SID,name:S.name||'',level:G.lv+1,level_name:l.vi,status,score:G.score,correct:G.right,answered:G.ans||0,total:G.qs.length,stars:status==='win'?G.hearts:0,hearts_left:Math.max(0,G.hearts),best_streak:G.best,duration_sec:Math.round((Date.now()-G.t0)/1000)})}
+ track('plays',{course:MODE?MODE.id:null,player_id:S.pid,session_id:SID,name:S.name||'',level:G.lv+1,level_name:l.vi,status,score:G.score,correct:G.right,answered:G.ans||0,total:G.qs.length,stars:status==='win'?G.hearts:0,hearts_left:Math.max(0,G.hearts),best_streak:G.best,duration_sec:Math.round((Date.now()-G.t0)/1000)})}
 addEventListener('pagehide',()=>{if(G&&!G.logged&&$('#play').classList.contains('on'))logPlay('quit')});
 
 /* ---------- sound ---------- */
@@ -438,25 +451,34 @@ $('#whof').onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim().replace
  S.name=v;save();track('sessions',Object.assign({player_id:S.pid,id:SID,name:v},envInfo()));SFX.ok();say('欢迎！',.9);goHome()};
 function goHome(){setBg(0);const n=rnd([13,5]);$('#hp1').innerHTML=pd(n,n===13?'wave':'hop');
  $('#hsay').innerHTML=`<span class="zh">你好！</span> Chào ${NM()}!`;show('home')}
-$('#bplay').onclick=()=>{SFX.tap();goMap()};
+$('#bplay').onclick=()=>{SFX.tap();MODE=null;LV=FREE;goMap()};
+$('#bcourse').onclick=()=>{SFX.tap();MODE=null;goCourses()};
+function pickCourse(i){MODE=CRS[i];LV=MODE.LV;goMap()}
+/* ---------- chọn giáo trình ---------- */
+let inCourses=false;
+function goCourses(){setBg(2);inCourses=true;$('#lvls').classList.remove('cmode');$('#lvls').classList.add('cpick');$('#mttl').innerHTML='Chọn giáo trình · <span class="zh">课本</span>';
+ $('#lvls').innerHTML=CRS.length?CRS.map((c,i)=>{const st=(S.cs&&S.cs[c.id])||[],done=c.LV.filter((l,k)=>st[k]>0).length;
+  return `<button class="lv crs" data-c="${i}" aria-label="${esc(c.name)}"><span class="bk">📘</span><span class="zh">${esc(c.zh||'课本')}</span><div class="vi">${esc(c.name)}</div><div class="py">${c.LV.length} bài · đã qua ${done}/${c.LV.length}</div><div class="pg"><i style="width:${c.LV.length?done/c.LV.length*100:0}%"></i></div><span class="go">${done?'Ôn tiếp':'Bắt đầu ôn'}</span></button>`}).join(''):'<p class="lv">Cô chưa thêm giáo trình nào.</p>';
+ show('map')}
 $('#mback').innerHTML=IC.back;$('#pback').innerHTML=IC.back;
-$('#mback').onclick=()=>{SFX.tap();goHome()};
+$('#mback').onclick=()=>{SFX.tap();if(MODE&&!inCourses){MODE=null;goCourses()}else{MODE=null;LV=FREE;goHome()}};
 $('#pback').onclick=()=>{SFX.tap();if(G&&!G.logged)logPlay('quit');try{speechSynthesis.cancel()}catch(x){}goMap()};
 document.addEventListener('click',e=>{if(e.target.closest('.snd')){S.mute=!S.mute;save();drawSnd();if(S.mute)try{speechSynthesis.cancel()}catch(x){}else SFX.pop()}});
 drawSnd();
 
 /* ---------- level map ---------- */
-function goMap(){setBg(2);
- $('#lvls').innerHTML=LV.map((l,i)=>{const lock=!GOD()&&i>0&&!(S.stars[i-1]>0),st=S.stars[i]||0;
-  return `<button class="lv${lock?' lock':''}" data-i="${i}" ${lock?'aria-disabled="true"':''} aria-label="Màn ${i+1}: ${l.vi}"><span class="n">${i+1}</span>${lock?IC.lock:''}<span class="zh">${l.zh}</span><div class="py">${l.py}</div><div class="vi">${l.vi}</div><div class="st">${[1,2,3].map(k=>IC.star(k<=st)).join('')}</div></button>`}).join('');
+function goMap(){setBg(2);inCourses=false;const S0=ST();$('#lvls').classList.toggle('cmode',!!MODE);$('#lvls').classList.remove('cpick');
+ $('#mttl').innerHTML=MODE?`${esc(MODE.name)}`:'Chọn màn · <span class="zh">选关</span>';
+ $('#lvls').innerHTML=LV.map((l,i)=>{const lock=!MODE&&!GOD()&&i>0&&!(S0[i-1]>0),st=S0[i]||0;
+  return `<button class="lv${lock?' lock':''}" data-i="${i}" ${lock?'aria-disabled="true"':''} aria-label="${MODE?'':'Màn '+(i+1)+': '}${l.vi}"><span class="n">${i+1}</span>${lock?IC.lock:''}<span class="zh">${l.zh}</span><div class="py">${l.py}</div><div class="vi">${l.vi}</div><div class="st">${[1,2,3].map(k=>IC.star(k<=st)).join('')}</div></button>`}).join('');
  show('map')}
-$('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;if(b.classList.contains('lock')){SFX.no();toast('Hoàn thành màn trước để mở khóa nhé!');return}SFX.pop();start(+b.dataset.i)};
+$('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;if(b.dataset.c){SFX.pop();pickCourse(+b.dataset.c);return}if(b.dataset.i==null)return;if(b.classList.contains('lock')){SFX.no();toast('Hoàn thành màn trước để mở khóa nhé!');return}SFX.pop();start(+b.dataset.i)};
 
 /* ---------- game ---------- */
 let G=null;
 function start(i){godMark();G={lv:i,qs:buildQ(i),qi:0,hearts:3,score:0,streak:0,best:0,right:0,lock:false,t0:Date.now(),logged:false};setBg(LV[i].bg);show('play');hud();renderQ()}
 function hud(lost){const l=LV[G.lv],n=G.qs.length;
- $('#hlv').innerHTML=`Màn ${G.lv+1} · <span class="zh">${l.zh}</span> <span class="vi">${l.vi}</span>`;
+ $('#hlv').innerHTML=MODE?`<span class="vi">${l.vi}</span>`:`Màn ${G.lv+1} · <span class="zh">${l.zh}</span> <span class="vi">${l.vi}</span>`;
  $('#hearts').innerHTML=[0,1,2].map(k=>`<span class="${k>=G.hearts?'gone':''}">${IC.heart}</span>`).join('');
  $('#hearts').setAttribute('aria-label',`Còn ${G.hearts} tim`);
  $('#hscore').textContent=G.score;
@@ -508,7 +530,7 @@ function match(b,q){const m=G.m;if(b.classList.contains('hit'))return;
  else{m.miss++;SFX.no();[a,b].forEach(x=>{x.classList.remove('bad');void x.offsetWidth;x.classList.add('bad')});setTimeout(()=>[a,b].forEach(x=>x.classList.remove('bad')),500)}}
 function answer(ok,q){G.lock=true;let gain=0,lostStreak=G.streak;
  G.ans=(G.ans||0)+1;
- track('answers',{player_id:S.pid,session_id:SID,name:S.name||'',level:G.lv+1,q_index:G.qi+1,q_type:q.t,q_text:sayText(q).slice(0,80),correct:ok});
+ track('answers',{course:MODE?MODE.id:null,player_id:S.pid,session_id:SID,name:S.name||'',level:G.lv+1,q_index:G.qi+1,q_type:q.t,q_text:sayText(q).slice(0,80),correct:ok});
  if(ok){G.streak++;G.right++;G.best=Math.max(G.best,G.streak);gain=100+Math.min(100,20*(G.streak-1));G.score+=gain;$('#hscore').classList.remove('bump');void $('#hscore').offsetWidth;$('#hscore').classList.add('bump')}
  else{if(!GOD())G.hearts--;G.streak=0}
  G.qi++;hud();G.qi--;
@@ -535,7 +557,7 @@ function next(){SFX.tap();$('#fb').classList.remove('on');try{speechSynthesis.ca
  G.qi++;if(G.qi>=G.qs.length)return result(true);
  hud();renderQ()}
 function result(win){logPlay(win?'win':'lose');const l=LV[G.lv],stars=win?G.hearts:0,box=$('#rbox');
- if(win&&stars>(S.stars[G.lv]||0)){S.stars[G.lv]=stars;save()}
+ if(win&&stars>(ST()[G.lv]||0)){ST()[G.lv]=stars;save()}
  $('#res').classList.toggle('lose',!win);setBg(win?2:l.bg);
  const last=G.lv===LV.length-1;
  box.innerHTML=`<div class="duo">${win?(Math.random()<.5?pd(10,'shy'):pd(2,'happy')):(Math.random()<.5?pd(6,'sad'):pd(7,'angry'))}</div>

@@ -119,3 +119,7 @@ create policy "admin add versions" on public.question_bank_versions for insert t
 grant select on public.question_bank to anon;
 grant select, insert, update, delete on public.question_bank to authenticated;
 grant select, insert on public.question_bank_versions to authenticated;
+
+-- 6. Lượt chơi theo giáo trình
+alter table public.plays add column if not exists course text;
+alter table public.answers add column if not exists course text;
