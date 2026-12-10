@@ -444,7 +444,7 @@ const drawSnd=()=>$$('.snd').forEach(b=>b.innerHTML=S.mute?IC.mute:IC.spk);
 const URL_={};
 const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.dataset.scr=id};
 let vidOK=false;
-function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');v&&v.play&&v.play().catch(()=>{});if(vidOK){st.classList.remove('img');return}n=3}$('#bgi').style.backgroundImage=`url("${URL_['bg'+n]||'assets/bg'+n+'.webp'}")`;st.classList.add('img')}
+function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');if(v&&v.play&&!window.VID_NOTAP)v.play().catch(()=>{});if(vidOK){st.classList.remove('img');return}n=3}$('#bgi').style.backgroundImage=`url("${URL_['bg'+n]||'assets/bg'+n+'.webp'}")`;st.classList.add('img')}
 
 /* ---------- loading ---------- */
 const FILES=[['bg3','assets/bg3.webp',186404]],LATER=[['bg2','assets/bg2.webp',223400],['bg1','assets/bg1.webp',148150]];
@@ -459,9 +459,13 @@ async function grab(url,size,onp){try{const r=await fetch(url);if(!r.ok||!r.body
  const t0=Date.now(),v=$('#vid');
  v.muted=true;v.defaultMuted=true;v.controls=false;try{v.disablePictureInPicture=true}catch(e){}
  /* Trình duyệt trong Zalo/Facebook hay bật video nền thành toàn màn hình khi chạm: dùng ảnh nền thay video */
- const inAppAndroid=/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|; wv\)/i.test(navigator.userAgent); /* mọi trình duyệt trong app (Zalo, Facebook...) trên cả iPhone và Android: không dùng video nền */
+ /* Trình duyệt trong app (Zalo, Facebook...): vẫn dùng video nền nhưng KHÔNG bao giờ gọi phát video từ một lần chạm
+    (đó là lúc iPhone bật video toàn màn hình). Chỉ tự phát ngầm; nếu không phát được tại chỗ hoặc bị bật toàn màn hình thì chuyển sang ảnh nền. */
+ const inApp=/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|; wv\)/i.test(navigator.userAgent),inAppAndroid=false;
+ window.VID_NOTAP=inApp;
+ const dropVid=()=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}vidOK=false;$('#stage').classList.add('img');if(!$('#bgi').style.backgroundImage)setBg(3);v.remove()};
  /* lỡ bị bật toàn màn hình thì thoát ra ngay */
- const unFull=()=>{try{if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen()}catch(e){}try{if(document.fullscreenElement===v)document.exitFullscreen()}catch(e){}};
+ const unFull=()=>{let was=false;try{if(v.webkitDisplayingFullscreen){was=true;v.webkitExitFullscreen()}}catch(e){}try{if(document.fullscreenElement===v){was=true;document.exitFullscreen()}}catch(e){}if(was&&inApp)setTimeout(dropVid,300)};
  v.addEventListener('webkitbeginfullscreen',()=>setTimeout(unFull,0));document.addEventListener('fullscreenchange',unFull);document.addEventListener('webkitfullscreenchange',unFull);
  v.addEventListener('playing',()=>{vidOK=true;if(!$('#stage').dataset.n)$('#stage').classList.remove('img')},{once:true});
  /* Video nền KHÔNG chặn màn tải: game hiện ảnh nền trước, video tải sau và tự hiện khi chạy được.
@@ -469,9 +473,11 @@ async function grab(url,size,onp){try{const r=await fetch(url);if(!r.ok||!r.body
  const cn=navigator.connection||{},slow=cn.saveData||/2g|3g/.test(cn.effectiveType||''),useVid=!inAppAndroid&&!slow;
  const vsrc=(innerWidth>1280&&Math.max(screen.width,screen.height)*(devicePixelRatio||1)>=1900)?'assets/bg.mp4':'assets/bg-720.mp4';
  if(!useVid)v.remove();
+ /* trong app: nếu sau 5 giây video vẫn chưa phát được tại chỗ thì dùng ảnh nền */
+ const vidWatch=()=>{if(inApp)setTimeout(()=>{if(!vidOK&&document.body.contains(v))dropVid()},5000)};
  await Promise.all([Promise.race([loadBank(),new Promise(r=>setTimeout(r,1200))]),...FILES.map((f,i)=>Promise.race([grab(f[1],f[2],b=>{got[i]=b;upd()}).then(u=>URL_[f[0]]=u),new Promise(r=>setTimeout(r,2500))])),Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]).catch(()=>{})]);
  /* phần còn lại tải ngầm sau khi đã vào được game: ảnh nền màn chơi rồi tới video */
- setTimeout(async()=>{for(const f of LATER){URL_[f[0]]=await grab(f[1],f[2],()=>{})}if(useVid){v.preload='auto';v.src=vsrc;v.load();v.play().catch(()=>{})}},50);
+ setTimeout(async()=>{for(const f of LATER){URL_[f[0]]=await grab(f[1],f[2],()=>{})}if(useVid){v.preload='auto';v.src=vsrc;v.load();v.play().catch(()=>{});vidWatch()}},50);
  await new Promise(r=>setTimeout(r,Math.max(0,300-(Date.now()-t0))));
  $('#load .bar').style.display='none';$('#go1').style.display='inline-flex';$('#go1').focus();
 })();
