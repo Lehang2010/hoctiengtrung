@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="favicon.png" sizes="256x256" type="image/png"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>[DEV] Học Tiếng Trung cùng cô Hằng</title>
+<title>Học Tiếng Trung cùng cô Hằng</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="description" content="Game quiz tiếng Trung HSK1 của lớp cô Hằng: 5 màn chơi, nghe phát âm, chọn nghĩa, xếp câu cùng gấu trúc.">
 <meta property="og:type" content="website">
@@ -45,7 +45,7 @@ body[data-scr=map] #inapp,body[data-scr=play] #inapp,body[data-scr=res] #inapp,b
 #inapp .btn{min-height:40px;padding:4px 16px;font-size:15px;text-decoration:none}
 #inapp .ia-x{margin-left:auto;width:40px;height:40px;border-radius:12px;font-size:24px;color:#8a6a4c}
 </style>
-<meta name="robots" content="noindex"></head>
+</head>
 <body>
 
 <style>
@@ -307,7 +307,6 @@ body.god .op[data-ok="1"],body.god .chip.godok,body.god .tfb .godok{outline:3px 
     <div class="pill" id="hlv"></div>
     <div class="pill" id="hearts" aria-label="Số tim"></div>
     <div class="pill" id="hscore">0</div>
-    <button id="skip" aria-label="Qua màn ngay">⚡ Qua màn</button>
     <button class="rbtn snd" aria-label="Bật/tắt âm thanh"></button>
   </div>
   <div class="prog"><i id="pbar"></i><b id="pnum"></b></div>
@@ -479,8 +478,8 @@ $('#go1').onclick=()=>{ac();SFX.pop();clearInterval(tipT);say('你好！',.9);go
 const NM=()=>esc(S.name||'bạn');
 /* DEV: tài khoản Quân có toàn quyền: mở mọi màn, không mất tim, nút qua màn, gợi ý đáp án */
 /* Môi trường DEV (link dev3008 hoặc máy local): hiện đáp án ngay cạnh câu hỏi */
-const DEV=/\/dev3008(\/|$)/i.test(location.pathname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const GOD=()=>/^qu[aâ]n$/.test((S.name||'').normalize('NFC').trim().toLowerCase());
+const DEV=false; /* bản chính: không hiện đáp án */
+const GOD=()=>false; /* bản chính: không có chế độ toàn quyền */
 const godMark=()=>document.body.classList.toggle('god',GOD());
 function goWho(){setBg(0);$('#wp').innerHTML=pd(rnd([13,5]),'hop');$('#nm').value=S.name||'';show('who');setTimeout(()=>$('#nm').focus(),300)}
 $('#whof').onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim().replace(/\s+/g,' ');
@@ -545,7 +544,7 @@ function devLabel(q,card){const L='ABCD';let pick='';
  d.innerHTML=`<b>DEV · Đáp án${pick?` <span class="devk">${pick}</span>`:''}</b>${q.t==='tf'?` <b>${q.ok?'Đúng':'Sai'}</b>`:''} · ${summary(q)}`;
  card.querySelector('.q').after(d)}
 function godHint(q,card){if(q.t==='fill')card.querySelectorAll('.chip').forEach(c=>{if(c.dataset.v===q.a)c.classList.add('godok')});if(q.t==='tf'){const t=card.querySelector(`#tfb [data-v="${q.ok?1:0}"]`);if(t)t.classList.add('godok')}}
-if($('#skip'))$('#skip').onclick=()=>{if(!G||!GOD())return;SFX.tap();$('#fb').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}G.hearts=3;G.right=G.qs.length;result(true)};
+if($('#skip'))if($('#skip'))$('#skip').onclick=()=>{if(!G||!GOD())return;SFX.tap();$('#fb').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}G.hearts=3;G.right=G.qs.length;result(true)};
 function opts(a,o,fmt){return `<div class="opts" id="opts">${shuf([a,...o]).map(x=>`<button class="op" data-v="${esc(x)}" data-ok="${x===a?1:0}">${fmt(x)}</button>`).join('')}</div>`}
 function bind(q){const card=$('#card');
  card.onclick=e=>{const sp=e.target.closest('[data-say]');if(sp){say(sp.dataset.say,sp.dataset.slow?.5:.8);return}
