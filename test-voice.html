@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Kiểm tra giọng đọc</title>
@@ -17,6 +18,7 @@ pre{white-space:pre-wrap;background:#fff;border:2px solid #ecdcc0;border-radius:
 <h1>Kiểm tra giọng đọc tiếng Trung</h1>
 <p>Bấm lần lượt các nút, nút nào nghe được tiếng thì nhớ lại, rồi chụp màn hình gửi cô/Claude.</p>
 <button id="b1">1. Đọc 你好 (để máy tự chọn giọng)</button>
+<button id="b0">0. Đọc 你好 bằng file âm thanh (cách game đang dùng trên iPhone/Zalo)</button>
 <button id="b2">2. Phát tiếng "ding" (kiểm tra loa)</button>
 <div id="list"></div>
 <pre id="info">Đang kiểm tra…</pre>
@@ -26,6 +28,7 @@ log('Trình duyệt: '+navigator.userAgent);
 log('Có speechSynthesis: '+('speechSynthesis' in window));
 function speak(v){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('你好，谢谢');u.lang='zh-CN';u.rate=.85;if(v)u.voice=v;window._u=u;
  u.onstart=()=>log('▶ bắt đầu đọc'+(v?' ('+v.name+')':''));u.onend=()=>log('■ đọc xong');u.onerror=e=>log('✖ lỗi: '+(e.error||e));speechSynthesis.speak(u);log('→ đã gửi lệnh đọc'+(v?' với '+v.name:''))}catch(e){log('✖ '+e.message)}}
+document.getElementById('b0').onclick=()=>{const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&ttsspeed=.8&q='+encodeURIComponent('你好，谢谢'));a.onplaying=()=>log('▶ file âm thanh đang phát');a.onerror=()=>log('✖ không tải được file âm thanh');a.play().then(()=>log('→ đã phát file âm thanh')).catch(e=>log('✖ không phát được: '+e.message))};
 document.getElementById('b1').onclick=()=>speak(null);
 document.getElementById('b2').onclick=()=>{try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.3);log('ding: AudioContext '+c.state)}catch(e){log('✖ ding: '+e.message)}};
 function voices(){if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices(),zh=v.filter(x=>/^(zh|cmn)/i.test(x.lang));

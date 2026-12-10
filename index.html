@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="favicon.png" sizes="256x256" type="image/png"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Học Tiếng Trung cùng cô Hằng</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
@@ -440,8 +441,20 @@ setTimeout(checkInApp,1800);
 $('#iaX').onclick=()=>{$('#inapp').hidden=true;try{sessionStorage.setItem('iaX',1)}catch(e){}};
 $('#iaCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('Đã sao chép link, dán vào Chrome hoặc Safari nhé!')}catch(e){prompt('Sao chép link này rồi mở bằng Chrome/Safari:',location.href)}};
 let warned=false;
+function hush(){try{speechSynthesis.cancel()}catch(e){}try{if(TA&&taReady)TA.pause()}catch(e){}}
+/* Giọng đọc bằng file âm thanh (giọng Google Dịch) cho iPhone, Zalo/Facebook và máy không có giọng tiếng Trung:
+   không phụ thuộc giọng đọc có sẵn của máy. Dùng chung 1 thẻ audio, được "mở khoá" ở lần chạm đầu tiên
+   để các lần đọc sau (kể cả đọc tự động sau khi trả lời) vẫn phát được trên iPhone. */
+const NET_TTS=IOS_DEV||INAPP;
+const TA=(()=>{try{const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.setAttribute('webkit-playsinline','');return a}catch(e){return null}})();
+let taReady=false,taFail=0;
+function unlockTTS(){if(taReady||!TA)return;taReady=true;try{TA.src='assets/silent.mp3';const p=TA.play();if(p&&p.catch)p.catch(()=>{if(/silent\.mp3$/.test(TA.src))taReady=false})}catch(e){taReady=false}}
+['pointerdown','touchend','click'].forEach(ev=>addEventListener(ev,unlockTTS,{passive:true}));
+function sayNet(t,rate){if(!TA)return false;try{TA.pause();TA.src=`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&ttsspeed=${rate<.7?.4:.8}&q=${encodeURIComponent(String(t).slice(0,180))}`;
+ TA.onerror=()=>{taFail++;sayTTS(t,rate)};const p=TA.play();if(p&&p.catch)p.catch(()=>{taFail++;sayTTS(t,rate)});return true}catch(e){return false}}
 /* Gọi đọc NGAY trong lần chạm (iPhone chỉ cho đọc khi lệnh nằm trong thao tác chạm), không dùng hẹn giờ */
-function say(t,rate=.8){if(S.mute||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=rate;if(zhVoice)u.voice=zhVoice;else if(!hasZh&&!IOS_DEV&&!warned){warned=true;toast('Trình duyệt chưa có giọng đọc tiếng Trung, hãy thử Chrome hoặc Edge')}
+function say(t,rate=.8){if(S.mute)return;if((NET_TTS||!hasZh)&&taFail<3&&sayNet(t,rate))return;sayTTS(t,rate)}
+function sayTTS(t,rate=.8){if(S.mute||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=rate;if(zhVoice)u.voice=zhVoice;else if(!hasZh&&!IOS_DEV&&!warned){warned=true;toast('Trình duyệt chưa có giọng đọc tiếng Trung, hãy thử Chrome hoặc Edge')}
  window._ut=u;if(speechSynthesis.paused)try{speechSynthesis.resume()}catch(e){}
  u.onend=u.onerror=()=>{if(AC&&AC.state!=='running')try{AC.resume()}catch(e){}};speechSynthesis.speak(u)}catch(e){}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3200)}
@@ -512,8 +525,8 @@ function goCourses(){setBg(2);inCourses=true;$('#lvls').classList.remove('cmode'
  show('map')}
 $('#mback').innerHTML=IC.back;$('#pback').innerHTML=IC.back;
 $('#mback').onclick=()=>{SFX.tap();if(MODE&&!inCourses){MODE=null;goCourses()}else{MODE=null;LV=FREE;goHome()}};
-$('#pback').onclick=()=>{SFX.tap();if(G&&!G.logged)logPlay('quit');try{speechSynthesis.cancel()}catch(x){}goMap()};
-document.addEventListener('click',e=>{if(e.target.closest('.snd')){S.mute=!S.mute;save();drawSnd();if(S.mute)try{speechSynthesis.cancel()}catch(x){}else SFX.pop()}});
+$('#pback').onclick=()=>{SFX.tap();if(G&&!G.logged)logPlay('quit');hush();goMap()};
+document.addEventListener('click',e=>{if(e.target.closest('.snd')){S.mute=!S.mute;save();drawSnd();if(S.mute)hush();else SFX.pop()}});
 drawSnd();
 
 /* ---------- level map ---------- */
@@ -558,7 +571,7 @@ function devLabel(q,card){const L='ABCD';let pick='';
  d.innerHTML=`<b>DEV · Đáp án${pick?` <span class="devk">${pick}</span>`:''}</b>${q.t==='tf'?` <b>${q.ok?'Đúng':'Sai'}</b>`:''} · ${summary(q)}`;
  card.querySelector('.q').after(d)}
 function godHint(q,card){if(q.t==='fill')card.querySelectorAll('.chip').forEach(c=>{if(c.dataset.v===q.a)c.classList.add('godok')});if(q.t==='tf'){const t=card.querySelector(`#tfb [data-v="${q.ok?1:0}"]`);if(t)t.classList.add('godok')}}
-if($('#skip'))if($('#skip'))$('#skip').onclick=()=>{if(!G||!GOD())return;SFX.tap();$('#fb').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}G.hearts=3;G.right=G.qs.length;result(true)};
+if($('#skip'))if($('#skip'))$('#skip').onclick=()=>{if(!G||!GOD())return;SFX.tap();$('#fb').classList.remove('on');hush();G.hearts=3;G.right=G.qs.length;result(true)};
 function opts(a,o,fmt){return `<div class="opts" id="opts">${shuf([a,...o]).map(x=>`<button class="op" data-v="${esc(x)}" data-ok="${x===a?1:0}">${fmt(x)}</button>`).join('')}</div>`}
 function bind(q){const card=$('#card');
  card.onclick=e=>{const sp=e.target.closest('[data-say]');if(sp){say(sp.dataset.say,sp.dataset.slow?.5:.8);return}
@@ -602,7 +615,7 @@ function feedback(ok,q,gain,lost){const b=$('#fbb'),angry=!ok&&lost>=3;
  $('#fb').classList.add('on');$('#fbgo').focus();
  ok?confetti():rain();setTimeout(()=>say(sayText(q)),350);
  $('#fbgo').onclick=next}
-function next(){SFX.tap();$('#fb').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}
+function next(){SFX.tap();$('#fb').classList.remove('on');hush()
  if(G.hearts<=0)return result(false);
  G.qi++;if(G.qi>=G.qs.length)return result(true);
  hud();renderQ()}
