@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://lehang2010.github.io/hoctiengtrung/thumb.jpg">
 <meta name="theme-color" content="#6cc24a">
-<link rel="preload" href="assets/bg3.webp" as="fetch" crossorigin="anonymous"><link rel="preload" href="assets/bg1.webp" as="fetch" crossorigin="anonymous"><link rel="preload" href="assets/bg2.webp" as="fetch" crossorigin="anonymous"><link rel="preload" href="pandas.js" as="script">
+<link rel="preload" href="assets/bg3.webp" as="fetch" crossorigin="anonymous"><link rel="preload" href="pandas.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Sans+SC:wght@500;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
@@ -405,13 +405,13 @@ addEventListener('pagehide',()=>{if(G&&!G.logged&&$('#play').classList.contains(
 let AC=null;
 const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=='running')try{AC.resume()}catch(e){}return AC};
 /* Mở khoá âm thanh ở lần chạm đầu tiên (trình duyệt trong Zalo/Facebook và iPhone chặn âm thanh đến khi người dùng chạm).
-*/
-function unlockAudio(){
+   iPhone: dùng chế độ phát để gạt nút im lặng vẫn nghe được hiệu ứng. */
+function unlockAudio(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
  const c=ac();if(c)try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
  try{if('speechSynthesis' in window&&!unlockAudio.tts){unlockAudio.tts=1;const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='zh-CN';speechSynthesis.speak(u)}}catch(e){}}
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')try{AC.resume()}catch(e){}});
-function tone(f,d,type='triangle',at=0,g=.18,f2){const c0=ac();if(c0&&c0.state!=='running'&&!S.mute){c0.resume().then(()=>tone(f,d,type,at,g,f2)).catch(()=>{});return}const c=c0;if(!c||S.mute)return;const t=c.currentTime+at,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function tone(f,d,type='triangle',at=0,g=.18,f2,retry){const c0=ac();if(c0&&c0.state!=='running'&&!S.mute&&!retry){const p=c0.resume();if(p&&p.then){p.then(()=>tone(f,d,type,at,g,f2,1),()=>tone(f,d,type,at,g,f2,1));return}}const c=c0;if(!c||S.mute)return;const t=c.currentTime+at,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
 const SFX={
  tap:()=>tone(660,.09,'sine',0,.12,880),
  pop:()=>{tone(523,.1,'sine');tone(784,.14,'sine',.06)},
@@ -447,13 +447,13 @@ let vidOK=false;
 function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');v&&v.play&&v.play().catch(()=>{});if(vidOK){st.classList.remove('img');return}n=3}$('#bgi').style.backgroundImage=`url("${URL_['bg'+n]||'assets/bg'+n+'.webp'}")`;st.classList.add('img')}
 
 /* ---------- loading ---------- */
-const FILES=[['bg1','assets/bg1.webp',148150],['bg2','assets/bg2.webp',223400],['bg3','assets/bg3.webp',186404]];
+const FILES=[['bg3','assets/bg3.webp',186404]],LATER=[['bg2','assets/bg2.webp',223400],['bg1','assets/bg1.webp',148150]];
 const TIPS=['你好 nǐ hǎo = Xin chào','Chạm vào nút loa để nghe phát âm','Trả lời đúng liên tiếp để được điểm thưởng','Mỗi màn có 3 trái tim','谢谢 xièxie = Cảm ơn'];
 $('#lp1').innerHTML=pd(rnd([13,5]),'hop');
 let ti=0;const tipT=setInterval(()=>{$('#tip').textContent=TIPS[++ti%TIPS.length]},2200);
 async function grab(url,size,onp){try{const r=await fetch(url);if(!r.ok||!r.body)throw 0;const rd=r.body.getReader(),ch=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;onp(Math.min(got,size))}onp(size);return URL.createObjectURL(new Blob(ch,{type:url.endsWith('mp4')?'video/mp4':'image/webp'}))}catch(e){onp(size);return url}}
 (async()=>{
- /* chỉ chờ 3 ảnh nền nhỏ (~560 KB), bộ câu hỏi (tối đa 1,5 s) và phông chữ (tối đa 0,8 s) */
+ /* màn tải chỉ chờ ảnh nền đầu tiên (~180 KB), bộ câu hỏi (tối đa 1,2 s) và phông chữ (tối đa 0,8 s) */
  const tot=FILES.reduce((a,f)=>a+f[2],0),got=FILES.map(()=>0);let vp=0;
  const upd=()=>{const p=Math.round((got.reduce((a,b)=>a+b,0)/tot)*100);$('#lbar').style.width=p+'%';$('#ltxt').textContent=`加载中… Đang tải ${Math.min(p,99)}%`};
  const t0=Date.now(),v=$('#vid');
@@ -469,8 +469,9 @@ async function grab(url,size,onp){try{const r=await fetch(url);if(!r.ok||!r.body
  const cn=navigator.connection||{},slow=cn.saveData||/2g|3g/.test(cn.effectiveType||''),useVid=!inAppAndroid&&!slow;
  const vsrc=(innerWidth>1280&&Math.max(screen.width,screen.height)*(devicePixelRatio||1)>=1900)?'assets/bg.mp4':'assets/bg-720.mp4';
  if(!useVid)v.remove();
- await Promise.all([Promise.race([loadBank(),new Promise(r=>setTimeout(r,1500))]),...FILES.map((f,i)=>grab(f[1],f[2],b=>{got[i]=b;upd()}).then(u=>URL_[f[0]]=u)),Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]).catch(()=>{})]);
- if(useVid){v.preload='auto';v.src=vsrc;v.load();v.play().catch(()=>{})}
+ await Promise.all([Promise.race([loadBank(),new Promise(r=>setTimeout(r,1200))]),...FILES.map((f,i)=>Promise.race([grab(f[1],f[2],b=>{got[i]=b;upd()}).then(u=>URL_[f[0]]=u),new Promise(r=>setTimeout(r,2500))])),Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]).catch(()=>{})]);
+ /* phần còn lại tải ngầm sau khi đã vào được game: ảnh nền màn chơi rồi tới video */
+ setTimeout(async()=>{for(const f of LATER){URL_[f[0]]=await grab(f[1],f[2],()=>{})}if(useVid){v.preload='auto';v.src=vsrc;v.load();v.play().catch(()=>{})}},50);
  await new Promise(r=>setTimeout(r,Math.max(0,300-(Date.now()-t0))));
  $('#load .bar').style.display='none';$('#go1').style.display='inline-flex';$('#go1').focus();
 })();
