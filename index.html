@@ -458,8 +458,8 @@ async function grab(url,size,onp){try{const r=await fetch(url);if(!r.ok||!r.body
  const upd=()=>{const p=Math.round((got.reduce((a,b)=>a+b,0)/tot)*100);$('#lbar').style.width=p+'%';$('#ltxt').textContent=`加载中… Đang tải ${Math.min(p,99)}%`};
  const t0=Date.now(),v=$('#vid');
  v.muted=true;v.defaultMuted=true;v.controls=false;try{v.disablePictureInPicture=true}catch(e){}
- /* Trình duyệt trong Zalo/Facebook trên Android hay bật video nền thành toàn màn hình khi chạm: dùng ảnh nền thay video */
- const inAppAndroid=/Android/i.test(navigator.userAgent)&&/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|; wv\)/i.test(navigator.userAgent);
+ /* Trình duyệt trong Zalo/Facebook hay bật video nền thành toàn màn hình khi chạm: dùng ảnh nền thay video */
+ const inAppAndroid=/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|; wv\)/i.test(navigator.userAgent); /* mọi trình duyệt trong app (Zalo, Facebook...) trên cả iPhone và Android: không dùng video nền */
  /* lỡ bị bật toàn màn hình thì thoát ra ngay */
  const unFull=()=>{try{if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen()}catch(e){}try{if(document.fullscreenElement===v)document.exitFullscreen()}catch(e){}};
  v.addEventListener('webkitbeginfullscreen',()=>setTimeout(unFull,0));document.addEventListener('fullscreenchange',unFull);document.addEventListener('webkitfullscreenchange',unFull);
