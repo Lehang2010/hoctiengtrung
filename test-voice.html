@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kiểm tra giọng đọc</title>
+<style>
+body{margin:0;padding:16px;font:16px/1.45 system-ui,sans-serif;background:#fbf4e6;color:#4a3320}
+h1{font-size:22px;margin:0 0 8px}
+button{font:inherit;font-weight:700;min-height:48px;padding:8px 16px;margin:4px 0;border:0;border-radius:14px;background:#5fb43c;color:#fff;width:100%;text-align:left}
+button.v{background:#fff;color:#4a3320;border:2px solid #ecdcc0}
+pre{white-space:pre-wrap;background:#fff;border:2px solid #ecdcc0;border-radius:12px;padding:10px;font-size:13px}
+</style>
+</head>
+<body>
+<h1>Kiểm tra giọng đọc tiếng Trung</h1>
+<p>Bấm lần lượt các nút, nút nào nghe được tiếng thì nhớ lại, rồi chụp màn hình gửi cô/Claude.</p>
+<button id="b1">1. Đọc 你好 (để máy tự chọn giọng)</button>
+<button id="b2">2. Phát tiếng "ding" (kiểm tra loa)</button>
+<div id="list"></div>
+<pre id="info">Đang kiểm tra…</pre>
+<script>
+const info=[];const log=m=>{info.push(m);document.getElementById('info').textContent=info.join('\n')};
+log('Trình duyệt: '+navigator.userAgent);
+log('Có speechSynthesis: '+('speechSynthesis' in window));
+function speak(v){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('你好，谢谢');u.lang='zh-CN';u.rate=.85;if(v)u.voice=v;window._u=u;
+ u.onstart=()=>log('▶ bắt đầu đọc'+(v?' ('+v.name+')':''));u.onend=()=>log('■ đọc xong');u.onerror=e=>log('✖ lỗi: '+(e.error||e));speechSynthesis.speak(u);log('→ đã gửi lệnh đọc'+(v?' với '+v.name:''))}catch(e){log('✖ '+e.message)}}
+document.getElementById('b1').onclick=()=>speak(null);
+document.getElementById('b2').onclick=()=>{try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.3);log('ding: AudioContext '+c.state)}catch(e){log('✖ ding: '+e.message)}};
+function voices(){if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices(),zh=v.filter(x=>/^(zh|cmn)/i.test(x.lang));
+ log('Số giọng: '+v.length+' · giọng tiếng Trung: '+zh.length);
+ document.getElementById('list').innerHTML='';zh.forEach((x,i)=>{const b=document.createElement('button');b.className='v';b.textContent=(i+3)+'. Đọc bằng giọng '+x.name+' ('+x.lang+(x.localService?', có sẵn':'')+(x.default?', mặc định':'')+')';b.onclick=()=>speak(x);document.getElementById('list').appendChild(b)})}
+if('speechSynthesis' in window){voices();speechSynthesis.onvoiceschanged=()=>{info.splice(3);voices()}}
+</script>
+</body>
+</html>

@@ -421,7 +421,12 @@ const SFX={
  lose:()=>[392,349,311,262].forEach((f,i)=>tone(f,.35,'sawtooth',i*.2,.06))
 };
 let zhVoice=null;
-const pickVoice=()=>{try{const v=speechSynthesis.getVoices();zhVoice=v.find(x=>/zh[-_]CN|cmn/i.test(x.lang))||v.find(x=>/^zh/i.test(x.lang))||null}catch(e){}};
+/* iPhone liệt kê cả những giọng chưa tải về máy; chọn trúng giọng đó thì không có tiếng.
+   Nên trên iPhone/iPad KHÔNG chỉ định giọng, chỉ đặt ngôn ngữ zh-CN để máy tự dùng giọng tiếng Trung đã có. */
+const IOS_DEV=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let hasZh=false;
+const pickVoice=()=>{try{const v=speechSynthesis.getVoices(),zh=v.filter(x=>/^(zh|cmn)/i.test(x.lang));hasZh=zh.length>0;
+ zhVoice=IOS_DEV?null:(zh.find(x=>/zh[-_]CN|cmn/i.test(x.lang)&&x.localService)||zh.find(x=>/zh[-_]CN|cmn/i.test(x.lang))||zh[0]||null)}catch(e){}};
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 /* Trình duyệt trong app (Zalo, Facebook, Messenger, Instagram...) thường không có giọng đọc tiếng Trung: gợi ý mở bằng trình duyệt ngoài */
 const UA=navigator.userAgent,INAPP=/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|; wv\)/i.test(UA),ANDROID=/Android/i.test(UA),IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
@@ -436,7 +441,8 @@ $('#iaX').onclick=()=>{$('#inapp').hidden=true;try{sessionStorage.setItem('iaX',
 $('#iaCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('Đã sao chép link, dán vào Chrome hoặc Safari nhé!')}catch(e){prompt('Sao chép link này rồi mở bằng Chrome/Safari:',location.href)}};
 let warned=false;
 /* Gọi đọc NGAY trong lần chạm (iPhone chỉ cho đọc khi lệnh nằm trong thao tác chạm), không dùng hẹn giờ */
-function say(t,rate=.8){if(S.mute||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=rate;if(zhVoice)u.voice=zhVoice;else if(!warned){warned=true;toast('Trình duyệt chưa có giọng đọc tiếng Trung, hãy thử Chrome hoặc Edge')}
+function say(t,rate=.8){if(S.mute||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=rate;if(zhVoice)u.voice=zhVoice;else if(!hasZh&&!IOS_DEV&&!warned){warned=true;toast('Trình duyệt chưa có giọng đọc tiếng Trung, hãy thử Chrome hoặc Edge')}
+ window._ut=u;if(speechSynthesis.paused)try{speechSynthesis.resume()}catch(e){}
  u.onend=u.onerror=()=>{if(AC&&AC.state!=='running')try{AC.resume()}catch(e){}};speechSynthesis.speak(u)}catch(e){}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3200)}
 const drawSnd=()=>$$('.snd').forEach(b=>b.innerHTML=S.mute?IC.mute:IC.spk);
