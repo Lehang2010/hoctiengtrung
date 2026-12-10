@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="favicon.png" sizes="256x256" type="image/png"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>[DEV] Học Tiếng Trung cùng cô Hằng</title>
+<title>Học Tiếng Trung cùng cô Hằng</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="description" content="Game quiz tiếng Trung HSK1 của lớp cô Hằng: 5 màn chơi, nghe phát âm, chọn nghĩa, xếp câu cùng gấu trúc.">
 <meta property="og:type" content="website">
@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://lehang2010.github.io/hoctiengtrung/thumb.jpg">
 <meta name="theme-color" content="#6cc24a">
+<link rel="preload" href="assets/bg3.webp" as="fetch" crossorigin="anonymous"><link rel="preload" href="assets/bg1.webp" as="fetch" crossorigin="anonymous"><link rel="preload" href="assets/bg2.webp" as="fetch" crossorigin="anonymous"><link rel="preload" href="pandas.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Sans+SC:wght@500;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
@@ -38,16 +39,17 @@ h1.gt{font-family:var(--ui)!important;font-weight:800!important;letter-spacing:.
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #inapp{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;width:min(520px,calc(100% - 24px));background:#fffaf0;border:3px solid #f3c56b;border-radius:20px;padding:12px 14px;box-shadow:0 8px 24px rgba(60,40,10,.25);font:600 15px/1.4 var(--ui);color:#5a3b10;display:flex;flex-direction:column;gap:6px}
 #inapp[hidden],#inapp [hidden]{display:none!important}
+body[data-scr=map] #inapp,body[data-scr=play] #inapp,body[data-scr=res] #inapp,body[data-scr=who] #inapp{display:none}
 #inapp b{font-size:16px}
 #inapp .ia-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #inapp .btn{min-height:40px;padding:4px 16px;font-size:15px;text-decoration:none}
 #inapp .ia-x{margin-left:auto;width:40px;height:40px;border-radius:12px;font-size:24px;color:#8a6a4c}
 </style>
-<meta name="robots" content="noindex"></head>
+</head>
 <body>
 
 <style>
-#stage{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#cdeeb0,#7fc6a4)}
+#stage{position:fixed;inset:0;overflow:hidden;pointer-events:none;-webkit-user-select:none;user-select:none;background:linear-gradient(#cdeeb0,#7fc6a4)}
 #vid,#bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}
 #bgi{background:center/cover no-repeat;opacity:0}
 #stage.img #bgi{opacity:1}#stage.img #vid{opacity:0}
@@ -106,7 +108,7 @@ h1.gt{font-family:var(--ui)!important;font-weight:800!important;letter-spacing:.
 .rbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--wood2)}
 .sign{background:var(--cream);border:4px solid var(--wood);border-radius:28px;box-shadow:0 8px 0 var(--wood2),0 20px 40px rgba(50,35,10,.28)}
 </style>
-<div id="stage"><video id="vid" muted loop playsinline autoplay preload="auto"></video><div id="bgi"></div></div>
+<div id="stage"><video id="vid" muted loop playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5-page" x-webkit-airplay="deny" disablepictureinpicture disableremoteplayback controlslist="nofullscreen nodownload noremoteplayback noplaybackrate" autoplay preload="none" tabindex="-1" aria-hidden="true"></video><div id="bgi"></div></div>
 
 <style>
 #load{gap:14px;text-align:center}
@@ -305,7 +307,6 @@ body.god .op[data-ok="1"],body.god .chip.godok,body.god .tfb .godok{outline:3px 
     <div class="pill" id="hlv"></div>
     <div class="pill" id="hearts" aria-label="Số tim"></div>
     <div class="pill" id="hscore">0</div>
-    <button id="skip" aria-label="Qua màn ngay">⚡ Qua màn</button>
     <button class="rbtn snd" aria-label="Bật/tắt âm thanh"></button>
   </div>
   <div class="prog"><i id="pbar"></i><b id="pnum"></b></div>
@@ -440,9 +441,9 @@ const drawSnd=()=>$$('.snd').forEach(b=>b.innerHTML=S.mute?IC.mute:IC.spk);
 
 /* ---------- screens & backgrounds ---------- */
 const URL_={};
-const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id))};
+const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.dataset.scr=id};
 let vidOK=false;
-function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');v.play&&v.play().catch(()=>{});if(vidOK){st.classList.remove('img');return}n=3}$('#bgi').style.backgroundImage=`url("${URL_['bg'+n]||'assets/bg'+n+'.webp'}")`;st.classList.add('img')}
+function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');v&&v.play&&v.play().catch(()=>{});if(vidOK){st.classList.remove('img');return}n=3}$('#bgi').style.backgroundImage=`url("${URL_['bg'+n]||'assets/bg'+n+'.webp'}")`;st.classList.add('img')}
 
 /* ---------- loading ---------- */
 const FILES=[['bg1','assets/bg1.webp',148150],['bg2','assets/bg2.webp',223400],['bg3','assets/bg3.webp',186404]];
@@ -451,25 +452,33 @@ $('#lp1').innerHTML=pd(rnd([13,5]),'hop');
 let ti=0;const tipT=setInterval(()=>{$('#tip').textContent=TIPS[++ti%TIPS.length]},2200);
 async function grab(url,size,onp){try{const r=await fetch(url);if(!r.ok||!r.body)throw 0;const rd=r.body.getReader(),ch=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;onp(Math.min(got,size))}onp(size);return URL.createObjectURL(new Blob(ch,{type:url.endsWith('mp4')?'video/mp4':'image/webp'}))}catch(e){onp(size);return url}}
 (async()=>{
- /* images are small: fetch fully. The video streams: wait only until it can start playing, capped at 3.5 s */
+ /* chỉ chờ 3 ảnh nền nhỏ (~560 KB), bộ câu hỏi (tối đa 1,5 s) và phông chữ (tối đa 0,8 s) */
  const tot=FILES.reduce((a,f)=>a+f[2],0),got=FILES.map(()=>0);let vp=0;
- const upd=()=>{const p=Math.round((got.reduce((a,b)=>a+b,0)/tot)*45+vp*55);$('#lbar').style.width=p+'%';$('#ltxt').textContent=`加载中… Đang tải ${Math.min(p,99)}%`};
+ const upd=()=>{const p=Math.round((got.reduce((a,b)=>a+b,0)/tot)*100);$('#lbar').style.width=p+'%';$('#ltxt').textContent=`加载中… Đang tải ${Math.min(p,99)}%`};
  const t0=Date.now(),v=$('#vid');
+ v.muted=true;v.defaultMuted=true;v.controls=false;try{v.disablePictureInPicture=true}catch(e){}
+ /* Trình duyệt trong Zalo/Facebook trên Android hay bật video nền thành toàn màn hình khi chạm: dùng ảnh nền thay video */
+ const inAppAndroid=/Android/i.test(navigator.userAgent)&&/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|; wv\)/i.test(navigator.userAgent);
+ /* lỡ bị bật toàn màn hình thì thoát ra ngay */
+ const unFull=()=>{try{if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen()}catch(e){}try{if(document.fullscreenElement===v)document.exitFullscreen()}catch(e){}};
+ v.addEventListener('webkitbeginfullscreen',()=>setTimeout(unFull,0));document.addEventListener('fullscreenchange',unFull);document.addEventListener('webkitfullscreenchange',unFull);
  v.addEventListener('playing',()=>{vidOK=true;if(!$('#stage').dataset.n)$('#stage').classList.remove('img')},{once:true});
- v.src='assets/bg.mp4';v.load();
- const vidReady=new Promise(r=>{const tick=setInterval(()=>{try{if(v.duration&&v.buffered.length){vp=Math.min(1,v.buffered.end(v.buffered.length-1)/v.duration);upd()}}catch(e){}},150);
-  const done=()=>{clearInterval(tick);vp=1;upd();r()};v.addEventListener('canplaythrough',done,{once:true});v.addEventListener('error',done,{once:true});setTimeout(done,3500)});
- await Promise.all([loadBank(),vidReady,...FILES.map((f,i)=>grab(f[1],f[2],b=>{got[i]=b;upd()}).then(u=>URL_[f[0]]=u)),Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]).catch(()=>{})]);
- v.play().catch(()=>{});
- await new Promise(r=>setTimeout(r,Math.max(0,900-(Date.now()-t0))));
+ /* Video nền KHÔNG chặn màn tải: game hiện ảnh nền trước, video tải sau và tự hiện khi chạy được.
+    Màn hình nhỏ dùng bản 720p (~0,7 MB), màn hình lớn dùng 1080p (~1,9 MB). Mạng yếu / tiết kiệm dữ liệu thì bỏ video. */
+ const cn=navigator.connection||{},slow=cn.saveData||/2g|3g/.test(cn.effectiveType||''),useVid=!inAppAndroid&&!slow;
+ const vsrc=(innerWidth>1280&&Math.max(screen.width,screen.height)*(devicePixelRatio||1)>=1900)?'assets/bg.mp4':'assets/bg-720.mp4';
+ if(!useVid)v.remove();
+ await Promise.all([Promise.race([loadBank(),new Promise(r=>setTimeout(r,1500))]),...FILES.map((f,i)=>grab(f[1],f[2],b=>{got[i]=b;upd()}).then(u=>URL_[f[0]]=u)),Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]).catch(()=>{})]);
+ if(useVid){v.preload='auto';v.src=vsrc;v.load();v.play().catch(()=>{})}
+ await new Promise(r=>setTimeout(r,Math.max(0,300-(Date.now()-t0))));
  $('#load .bar').style.display='none';$('#go1').style.display='inline-flex';$('#go1').focus();
 })();
 $('#go1').onclick=()=>{ac();SFX.pop();clearInterval(tipT);say('你好！',.9);goWho()};
 const NM=()=>esc(S.name||'bạn');
 /* DEV: tài khoản Quân có toàn quyền: mở mọi màn, không mất tim, nút qua màn, gợi ý đáp án */
 /* Môi trường DEV (link dev3008 hoặc máy local): hiện đáp án ngay cạnh câu hỏi */
-const DEV=/\/dev3008(\/|$)/i.test(location.pathname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const GOD=()=>/^qu[aâ]n$/.test((S.name||'').normalize('NFC').trim().toLowerCase());
+const DEV=false; /* bản chính: không hiện đáp án */
+const GOD=()=>false; /* bản chính: không có chế độ toàn quyền */
 const godMark=()=>document.body.classList.toggle('god',GOD());
 function goWho(){setBg(0);$('#wp').innerHTML=pd(rnd([13,5]),'hop');$('#nm').value=S.name||'';show('who');setTimeout(()=>$('#nm').focus(),300)}
 $('#whof').onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim().replace(/\s+/g,' ');
@@ -534,7 +543,7 @@ function devLabel(q,card){const L='ABCD';let pick='';
  d.innerHTML=`<b>DEV · Đáp án${pick?` <span class="devk">${pick}</span>`:''}</b>${q.t==='tf'?` <b>${q.ok?'Đúng':'Sai'}</b>`:''} · ${summary(q)}`;
  card.querySelector('.q').after(d)}
 function godHint(q,card){if(q.t==='fill')card.querySelectorAll('.chip').forEach(c=>{if(c.dataset.v===q.a)c.classList.add('godok')});if(q.t==='tf'){const t=card.querySelector(`#tfb [data-v="${q.ok?1:0}"]`);if(t)t.classList.add('godok')}}
-$('#skip').onclick=()=>{if(!G||!GOD())return;SFX.tap();$('#fb').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}G.hearts=3;G.right=G.qs.length;result(true)};
+if($('#skip'))$('#skip').onclick=()=>{if(!G||!GOD())return;SFX.tap();$('#fb').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}G.hearts=3;G.right=G.qs.length;result(true)};
 function opts(a,o,fmt){return `<div class="opts" id="opts">${shuf([a,...o]).map(x=>`<button class="op" data-v="${esc(x)}" data-ok="${x===a?1:0}">${fmt(x)}</button>`).join('')}</div>`}
 function bind(q){const card=$('#card');
  card.onclick=e=>{const sp=e.target.closest('[data-say]');if(sp){say(sp.dataset.say,sp.dataset.slow?.5:.8);return}
