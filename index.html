@@ -383,6 +383,7 @@ body.god .op[data-ok="1"],body.god .chip.godok,body.god .tfb .godok{outline:3px 
 
 <script src="config.js"></script>
 <script src="pandas.js"></script>
+<script src="outfit.js"></script>
 <script src="questions.js"></script>
 <script>
 {
@@ -418,7 +419,9 @@ const TAG={mean:'看字选义 · Chọn nghĩa',listen:'听一听 · Nghe và ch
 const ASK={mean:'Chữ này nghĩa là gì nhỉ?',listen:'Dỏng tai lên nghe nè, là chữ nào?',tone:'Pinyin nào mới đúng ta?',match:'Nối chữ Hán với nghĩa cho đúng cặp nha',fill:'Chọn từ nhét vào chỗ trống nè',tf:'Gấu trúc nói vậy đúng hông?',rev:'Chữ Hán nào mang nghĩa này nè?',order:'Chạm từng từ để xếp thành câu nha',py:'Pinyin này là chữ Hán nào nè?',lmean:'Nghe gấu trúc đọc rồi chọn nghĩa nha',sent:'Câu này nghĩa là gì ta?',memo:'Lật 2 thẻ: chữ Hán và nghĩa của nó. Tìm hết các cặp nha!',write:'Cầm bút lông viết từng nét theo đúng thứ tự nha!'};
 const THINK=[11,4,8,9,5], HAPPY=[2,3,12];
 const DECO={6:'<i class="drop d1"></i><i class="drop d2"></i>',7:'<i class="puff f1"></i><i class="puff f2"></i><i class="puff f3"></i>',2:'<i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i>',12:'<i class="spk s1"></i><i class="spk s2"></i>',3:'<i class="spk s2"></i><i class="spk s3"></i>'};
-const pd=(n,anim,inn=true,delay=0)=>`<div class="pw${inn?' in':''}" style="animation-delay:${delay}s"><div class="pb a-${anim}" style="animation-delay:${delay}s">${PANDA[n]||''}${DECO[n]||''}</div></div>`;
+/* HSK 5: gấu trúc mặc trang phục Tử Cấm Thành (outfit.js) */
+const costume=()=>{try{return !!window.dressPanda&&((MODE&&MODE.hsk===5)||(inCourses&&HSK===5))}catch(e){return false}};
+const pd=(n,anim,inn=true,delay=0)=>`<div class="pw${inn?' in':''}" style="animation-delay:${delay}s"><div class="pb a-${anim}" style="animation-delay:${delay}s">${(PANDA[n]&&costume()?dressPanda(PANDA[n],n,true):PANDA[n])||''}${DECO[n]||''}</div></div>`;
 
 /* ---------- save ---------- */
 let S={stars:[],mute:false};
