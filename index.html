@@ -343,7 +343,6 @@ body.god .op[data-ok="1"],body.god .chip.godok,body.god .tfb .godok{outline:3px 
     <div class="pill" id="hlv"></div>
     <div class="pill" id="hearts" aria-label="Số tim"></div>
     <div class="pill" id="hscore">0</div>
-    
     <button class="rbtn snd" aria-label="Bật/tắt âm thanh"></button>
   </div>
   <div class="prog"><i id="pbar"></i><b id="pnum"></b></div>
@@ -452,8 +451,41 @@ function unlockAudio(){try{if(navigator.audioSession&&/Zalo|FBAN|FBAV|FB_IAB|Mes
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')try{AC.resume()}catch(e){}});
 function tone(f,d,type='triangle',at=0,g=.18,f2,retry){const c0=ac();if(c0&&c0.state!=='running'&&!S.mute&&!retry){const p=c0.resume();if(p&&p.then){p.then(()=>tone(f,d,type,at,g,f2,1),()=>tone(f,d,type,at,g,f2,1));return}}const c=c0;if(!c||S.mute)return;const t=c.currentTime+at,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+/* Nhạc mở màn: kèn sona + chũm chọe (tổng hợp Web Audio, không tải file) */
+function OPEN_SFX(c,dest,t0){
+ const out=c.createGain();out.gain.value=.6;out.connect(dest);
+ const noiseBuf=(()=>{const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b})();
+ const env=(g,t,a,peak,dec)=>{g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)};
+ const noise=(t,dur,type,f,q,peak,dec)=>{const s=c.createBufferSource();s.buffer=noiseBuf;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();env(g,t,.003,peak,dec);s.connect(fl).connect(g).connect(out);s.start(t);s.stop(t+dur)};
+ const drum=(t,v=1)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(52,t+.18);env(g,t,.004,.9*v,.32);o.connect(g).connect(out);o.start(t);o.stop(t+.4);
+  noise(t,.1,'lowpass',900,.7,.35*v,.07)};
+ /* thanh la: các hoạ âm lệch (kim loại), lớn thì trầm và ngân, cao độ trượt xuống; nhỏ thì cao, trượt lên */
+ const gong=(t,big=true,v=1)=>{const base=big?178:520,parts=big?[1,1.47,1.93,2.43,3.06,3.9,4.7]:[1,1.5,2.04,2.6,3.3],dec=big?2.6:.55;
+  parts.forEach((p,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';const f=base*p;o.frequency.setValueAtTime(f*(big?1.02:.97),t);o.frequency.exponentialRampToValueAtTime(f*(big?.94:1.04),t+(big?1.2:.25));
+   env(g,t,.006,(big?.42:.26)*v/(1+i*.4),dec*(1-i*.08));o.connect(g).connect(out);o.start(t);o.stop(t+dec+.1)});
+  noise(t,.3,'bandpass',big?2400:4200,1.2,.5*v,big?.18:.08)};
+ const cymbal=(t,v=1)=>{noise(t,1,'highpass',6000,.5,.2*v,.7);noise(t,.5,'bandpass',7600,2,.14*v,.35)};
+ /* kèn sona: sóng răng cưa qua lọc dải, có rung, giọng mũi */
+ const suona=(notes,t)=>{let tt=t;notes.forEach(([f,d])=>{const o=c.createOscillator(),o2=c.createOscillator(),fl=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+   o.type='sawtooth';o2.type='square';o.frequency.value=f;o2.frequency.value=f*1.003;lfo.frequency.value=6.5;lg.gain.value=f*.012;lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
+   fl.type='bandpass';fl.frequency.value=1500;fl.Q.value=1.4;g.gain.setValueAtTime(0.0001,tt);g.gain.exponentialRampToValueAtTime(.16,tt+.03);g.gain.setValueAtTime(.16,tt+d*.8);g.gain.exponentialRampToValueAtTime(0.0001,tt+d);
+   o.connect(fl);o2.connect(fl);fl.connect(g).connect(out);[o,o2,lfo].forEach(x=>{x.start(tt);x.stop(tt+d+.05)});tt+=d});return tt};
+ /* chũm chọe chặn (chả!) — ngắn, giòn, không ngân */
+ const choke=(t,v=1)=>{noise(t,.18,'highpass',5000,.6,.32*v,.12);noise(t,.12,'bandpass',3200,1.5,.22*v,.07)};
+ /* thanh la nhỏ (xiǎoluó) — cao, ngắn, vui */
+ const tai=(t,v=1)=>gong(t,false,.8*v);
+ /* trống cao (bang gu) — tiếng "tắc" khô */
+ const bang=(t,v=1)=>{noise(t,.06,'bandpass',1800,3,.5*v,.035);const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(260,t+.05);env(g,t,.002,.35*v,.06);o.connect(g).connect(out);o.start(t);o.stop(t+.1)};
+ let t=t0;/* kèn sona câu nhanh, vui, kết nốt cao vút + chả! */
+  
+  [.6,1.2].forEach(h=>choke(t+h,.8));
+  const G=784,A=880,C=1047,D=1175,E=1319,G2=1568;
+  const end=suona([[G,.1],[A,.1],[C,.1],[D,.1],[E,.2],[D,.1],[E,.1],[G2,.2],[E,.1],[G2,.45]],t+.05);
+  [0,.14].forEach(h=>choke(end-.45+h,1.2));return end+.3
+}
 const SFX={
  tap:()=>tone(660,.09,'sine',0,.12,880),
+ open:()=>{const c=ac();if(!c||S.mute)return;const go=()=>{try{OPEN_SFX(c,c.destination,c.currentTime+.03)}catch(e){}};if(c.state!=='running'&&c.resume)c.resume().then(go,()=>{});else go()},
  pop:()=>{tone(523,.1,'sine');tone(784,.14,'sine',.06)},
  ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',i*.08,.2)),
  no:()=>{tone(330,.25,'square',0,.07,220);tone(220,.35,'square',.18,.07,140)},
@@ -600,7 +632,7 @@ $('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;if(b.dataset
 
 /* ---------- game ---------- */
 let G=null;
-function start(i){godMark();G={lv:i,qs:buildQ(i),qi:0,hearts:3,score:0,streak:0,best:0,right:0,lock:false,t0:Date.now(),logged:false};setBg(LV[i].bg);G.qs.forEach(q=>{if(q.t==='write')[...q.h].forEach(c=>hzLoad(c).catch(()=>{}))});show('play');hud();renderQ()}
+function start(i){godMark();G={lv:i,qs:buildQ(i),qi:0,hearts:3,score:0,streak:0,best:0,right:0,lock:false,t0:Date.now(),logged:false};setBg(LV[i].bg);G.qs.forEach(q=>{if(q.t==='write')[...q.h].forEach(c=>hzLoad(c).catch(()=>{}))});show('play');hud();renderQ();SFX.open()}
 function hud(lost){const l=LV[G.lv],n=G.qs.length;
  $('#hlv').innerHTML=MODE?`Bài ${G.lv+1} · <span class="zh">${l.zh}</span>`:`Màn ${G.lv+1} · <span class="zh">${l.zh}</span> <span class="vi">${l.vi}</span>`;
  $('#hearts').innerHTML=[0,1,2].map(k=>`<span class="${k>=G.hearts?'gone':''}">${IC.heart}</span>`).join('');
