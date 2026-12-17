@@ -204,6 +204,8 @@ body[data-scr=map] #inapp,body[data-scr=play] #inapp,body[data-scr=res] #inapp,b
 .lv .n{position:absolute;left:-8px;top:-10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font-weight:800;font-size:20px;box-shadow:0 4px 0 var(--green2)}
 .lv .zh{display:block;font-size:44px;font-weight:700;line-height:1.1}
 .lv .py{color:var(--ink2);font-weight:600}
+/* HSK3 trở lên: ẩn phiên âm */
+body.nopy #lvls .lv:not(.crs) .py,body.nopy #play .py,body.nopy #play .mt small,body.nopy #play .memo small,body.nopy #fb .py{display:none!important}
 .lv .vi{font-weight:800;font-size:18px}
 .lv .st{display:flex;justify-content:center;gap:4px;margin-top:6px}
 .lv .st svg{width:26px;height:26px}
@@ -383,6 +385,7 @@ body.god .op[data-ok="1"],body.god .chip.godok,body.god .tfb .godok{outline:3px 
 <script src="config.js"></script>
 <script src="pandas.js"></script>
 <script src="outfit.js"></script>
+<script src="wukong.js"></script>
 <script src="questions.js"></script>
 <script>
 {
@@ -407,7 +410,8 @@ function setBankData(d){const n=HTQB.normalize(d);FREE=HTQB.compile(n.free);CRS=
 setBankData({free:HTQB.DEFAULT,courses:HTQB.COURSES});
 /* sao đạt được: chế độ Phiêu lưu lưu ở S.stars, mỗi giáo trình lưu riêng ở S.cs[mã giáo trình] */
 const ST=()=>{if(!MODE)return S.stars;S.cs=S.cs||{};return S.cs[MODE.id]||(S.cs[MODE.id]=[])};
-const buildQ=i=>HTQB.buildQ(LV[i]);
+const NOPY=()=>!!(MODE&&MODE.hsk>=3);
+const buildQ=i=>HTQB.buildQ(LV[i],{nopy:NOPY()});
 async function loadBank(){const C=window.HT_CFG||{};if(!C.url||!C.key)return;
  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3500);
   const h={apikey:C.key};if(!/^sb_/.test(C.key))h.Authorization='Bearer '+C.key;
@@ -419,8 +423,10 @@ const ASK={mean:'Chữ này nghĩa là gì nhỉ?',listen:'Dỏng tai lên nghe 
 const THINK=[11,4,8,9,5], HAPPY=[2,3,12];
 const DECO={6:'<i class="drop d1"></i><i class="drop d2"></i>',7:'<i class="puff f1"></i><i class="puff f2"></i><i class="puff f3"></i>',2:'<i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i>',12:'<i class="spk s1"></i><i class="spk s2"></i>',3:'<i class="spk s2"></i><i class="spk s3"></i>'};
 /* HSK 5: gấu trúc mặc trang phục Tử Cấm Thành (outfit.js) */
-const costume=()=>{try{return !!window.dressPanda&&((MODE&&MODE.hsk===5)||(inCourses&&HSK===5))}catch(e){return false}};
-const pd=(n,anim,inn=true,delay=0)=>`<div class="pw${inn?' in':''}" style="animation-delay:${delay}s"><div class="pb a-${anim}" style="animation-delay:${delay}s">${(PANDA[n]&&costume()?dressPanda(PANDA[n],n,true):PANDA[n])||''}${DECO[n]||''}</div></div>`;
+/* trang phục theo cấp: HSK 5 áo Tử Cấm Thành, HSK 2 Tôn Ngộ Không */
+const curHsk=()=>MODE?MODE.hsk:(inCourses?HSK:null);
+const costume=()=>{try{const h=curHsk();return h===5&&window.dressPanda?dressPanda:h===2&&window.dressWukong?dressWukong:null}catch(e){return null}};
+const pd=(n,anim,inn=true,delay=0)=>`<div class="pw${inn?' in':''}" style="animation-delay:${delay}s"><div class="pb a-${anim}" style="animation-delay:${delay}s">${(PANDA[n]&&costume()?costume()(PANDA[n],n,costume()!==window.dressWukong):PANDA[n])||''}${DECO[n]||''}</div></div>`;
 
 /* ---------- save ---------- */
 let S={stars:[],mute:false};
@@ -535,10 +541,12 @@ const drawSnd=()=>$$('.snd').forEach(b=>b.innerHTML=S.mute?IC.mute:IC.spk);
 const URL_={};
 const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.dataset.scr=id};
 let vidOK=false;
-function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');if(v&&v.play&&!window.VID_NOTAP)v.play().catch(()=>{});if(vidOK){st.classList.remove('img');return}n=3}const k='bg'+n+(n>=4&&innerWidth<900&&innerHeight>innerWidth?'-m':'');$('#bgi').style.backgroundImage=`url("${URL_[k]||'assets/'+k+'.webp'}")`;st.classList.add('img')}
+function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');if(v&&v.play&&!window.VID_NOTAP)v.play().catch(()=>{});if(vidOK){st.classList.remove('img');return}n=3}const k='bg'+n+(n>=4&&innerWidth<900&&innerHeight>innerWidth?'-m':'');$('#bgi').style.backgroundImage=`url("${URL_[k]||'assets/'+k+'.webp'+(n>=6?'?v='+BGV:'')}")`;st.classList.add('img')}
 /* nền riêng theo cấp HSK: HSK 5 là cung điện (bg4 hành lang, bg5 điện chính); điện thoại dọc dùng bản cắt dọc nhẹ hơn */
-const THEME={5:5};const themeBg=h=>THEME[h]||2;
-function warmBg(h){if(h!==5)return;const m=innerWidth<900&&innerHeight>innerWidth?'-m':'';[4,5].forEach(n=>{const i=new Image();i.src=`assets/bg${n}${m}.webp`})}
+/* HSK 2: Tây Du Ký (bg8 cả ảnh cầu Thiên Đình cho danh sách sách và bài (máy tính), cận cảnh trên điện thoại; trong bài dùng bg7 Thiên Đình hồ sen) */
+const BGV='20261217c';/* đổi khi thay ảnh nền để trình duyệt tải ảnh mới */
+const THEME={5:5,2:8},THEME_BG={5:[4,5],2:[8,6,7]};const themeBg=h=>THEME[h]||2;
+function warmBg(h){if(!THEME_BG[h])return;const m=innerWidth<900&&innerHeight>innerWidth?'-m':'';THEME_BG[h].forEach(n=>{const i=new Image();i.src=`assets/bg${n}${m}.webp`+(n>=6?'?v='+BGV:'')})}
 addEventListener('resize',()=>{const n=+$('#stage').dataset.n;if(n>=4)setBg(n)})
 
 /* ---------- loading ---------- */
@@ -596,7 +604,7 @@ function pickCourse(i){MODE=CRS[i];LV=MODE.LV;goMap()}
 /* danh mục sách theo cấp HSK; sách nào có trong bộ câu hỏi (trùng id) thì mở, chưa có thì hiện "Cô đang cập nhật nha" */
 const CATALOG=[
  {hsk:1,ic:'🐼',zh:'一级',books:[['hn1a','Giáo trình Hán ngữ 1 · Tập 1','汉语教程 第一册（上）'],['hsk1','Giáo trình chuẩn HSK 1','HSK标准教程 1'],['mst1','Msutong Sơ cấp 1','MSUTONG 初级 1']]},
- {hsk:2,ic:'🎋',zh:'二级',books:[['hn1b','Giáo trình Hán ngữ 1 · Tập 2','汉语教程 第一册（下）'],['hsk2','Giáo trình chuẩn HSK 2','HSK标准教程 2'],['mst2','Msutong Sơ cấp 2','MSUTONG 初级 2']]},
+ {hsk:2,ic:'<img src="assets/ic-hsk2.webp" alt="" width="121" height="58">',zh:'二级',books:[['hn1b','Giáo trình Hán ngữ Quyển 2','汉语教程 第一册（下）'],['xhsk2','Giáo trình New HSK 2','新HSK教程 2'],['boya1','Giáo trình Hán ngữ BOYA Sơ cấp 1','博雅汉语 初级起步篇 1'],['hsk2','Giáo trình chuẩn HSK 2','HSK标准教程 2'],['mst2','Msutong Sơ cấp 2','MSUTONG 初级 2']]},
  {hsk:3,ic:'🏞️',zh:'三级',books:[['hn2a','Giáo trình Hán ngữ 2 · Tập 1','汉语教程 第二册（上）'],['hn2b','Giáo trình Hán ngữ 2 · Tập 2','汉语教程 第二册（下）'],['hsk3','Giáo trình chuẩn HSK 3','HSK标准教程 3'],['mst3','Msutong Sơ cấp 3','MSUTONG 初级 3'],['mst4','Msutong Sơ cấp 4','MSUTONG 初级 4']]},
  {hsk:4,ic:'🏯',zh:'四级',books:[['hn3a','Giáo trình Hán ngữ 3 · Tập 1','汉语教程 第三册（上）'],['hn3b','Giáo trình Hán ngữ 3 · Tập 2','汉语教程 第三册（下）'],['hsk4a','Giáo trình chuẩn HSK 4 · Thượng','HSK标准教程 4（上）'],['hsk4b','Giáo trình chuẩn HSK 4 · Hạ','HSK标准教程 4（下）'],['msti1','Msutong Trung cấp 1','MSUTONG 中级 1'],['msti2','Msutong Trung cấp 2','MSUTONG 中级 2']]},
  {hsk:5,ic:'<img src="assets/ic-hsk5.webp" alt="" width="121" height="58">',zh:'五级',books:[['hsk5a','Giáo trình chuẩn HSK 5 · Thượng','HSK标准教程 5（上）'],['hsk5b','Giáo trình chuẩn HSK 5 · Hạ','HSK标准教程 5（下）'],['msti3','Msutong Trung cấp 3','MSUTONG 中级 3'],['msti4','Msutong Trung cấp 4','MSUTONG 中级 4']]}];
@@ -611,7 +619,7 @@ function goCourses(){setBg(themeBg(HSK));warmBg(HSK);inCourses=true;const G=shel
   lv.innerHTML=G.map(g=>{const have=g.books.filter(b=>b.i!=null);
    return `<button class="lv crs hsk${have.length?'':' soon'}" ${have.length?`data-h="${g.hsk}"`:'data-soon="1"'} aria-label="HSK ${g.hsk}"><span class="bk">${g.ic}</span><span class="zh">HSK ${g.hsk}</span><div class="vi">${g.zh?g.zh+' · ':''}${have.length?have.length+' giáo trình':'sắp có'}</div><div class="py">${have.length?'Chọn giáo trình để ôn':'Cô đang cập nhật nha'}</div><span class="go${have.length?'':' wait'}">${have.length?'Chọn sách':'Sắp có'}</span></button>`}).join('');
   show('map');return}
- $('#mttl').innerHTML=`HSK ${g.hsk} · <span class="zh">选课本</span>`;lv.classList.toggle('palace',THEME[g.hsk]===5);
+ $('#mttl').innerHTML=`HSK ${g.hsk} · <span class="zh">选课本</span>`;lv.classList.toggle('palace',!!THEME[g.hsk]);
  lv.innerHTML=g.books.filter(b=>b.i!=null).map(b=>{if(b.i==null)return `<button class="lv crs soon" data-soon="1" aria-label="${esc(b.name)}: cô đang cập nhật"><span class="bk">📘</span><span class="zh">${esc(b.zh)}</span><div class="vi">${esc(b.name)}</div><div class="py">Chưa có bài ôn</div><span class="go wait">Cô đang cập nhật nha</span></button>`;
   const c=CRS[b.i],st=(S.cs&&S.cs[c.id])||[],done=c.LV.filter((l,k)=>st[k]>0).length;
   return `<button class="lv crs" data-c="${b.i}" aria-label="${esc(b.name)}"><span class="bk">📘</span><span class="zh">${esc(b.zh||'课本')}</span><div class="vi">${esc(b.name)}</div><div class="py">${c.LV.length} bài · đã qua ${done}/${c.LV.length}</div><div class="pg"><i style="width:${c.LV.length?done/c.LV.length*100:0}%"></i></div><span class="go">${done?'Ôn tiếp':'Bắt đầu ôn'}</span></button>`}).join('');
@@ -623,7 +631,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.snd')){S.mute=!S.mut
 drawSnd();
 
 /* ---------- level map ---------- */
-function goMap(){setBg(MODE?themeBg(MODE.hsk):2);inCourses=false;const S0=ST();$('#lvls').classList.toggle('cmode',!!MODE);$('#lvls').classList.remove('cpick','palace');
+function goMap(){document.body.classList.toggle('nopy',NOPY());setBg(MODE?themeBg(MODE.hsk):2);inCourses=false;const S0=ST();$('#lvls').classList.toggle('cmode',!!MODE);$('#lvls').classList.remove('cpick','palace');
  $('#mttl').innerHTML=MODE?`${esc(MODE.name)}`:'Chọn màn · <span class="zh">选关</span>';
  $('#lvls').innerHTML=LV.map((l,i)=>{const lock=!MODE&&!GOD()&&i>0&&!(S0[i-1]>0),st=S0[i]||0;
   return `<button class="lv${lock?' lock':''}" data-i="${i}" ${lock?'aria-disabled="true"':''} aria-label="${MODE?'':'Màn '+(i+1)+': '}${l.vi}"><span class="n">${i+1}</span>${lock?IC.lock:''}<span class="zh">${l.zh}</span><div class="py">${l.py}</div><div class="vi">${l.vi}</div><div class="st">${[1,2,3].map(k=>IC.star(k<=st)).join('')}</div></button>`}).join('')+(MODE?'':`<div class="lv lock soon" aria-label="Màn mới sắp ra mắt"><span class="n">…</span><span class="zh">敬请期待</span><div class="py">jìngqǐng qīdài</div><div class="vi">Màn mới sắp ra mắt</div><div class="st">🐼✨</div></div>`);
@@ -632,7 +640,7 @@ $('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;if(b.dataset
 
 /* ---------- game ---------- */
 let G=null;
-function start(i){godMark();G={lv:i,qs:buildQ(i),qi:0,hearts:3,score:0,streak:0,best:0,right:0,lock:false,t0:Date.now(),logged:false};setBg(LV[i].bg);G.qs.forEach(q=>{if(q.t==='write')[...q.h].forEach(c=>hzLoad(c).catch(()=>{}))});show('play');hud();renderQ();SFX.open()}
+function start(i){godMark();document.body.classList.toggle('nopy',NOPY());G={lv:i,qs:buildQ(i),qi:0,hearts:3,score:0,streak:0,best:0,right:0,lock:false,t0:Date.now(),logged:false};setBg(LV[i].bg);G.qs.forEach(q=>{if(q.t==='write')[...q.h].forEach(c=>hzLoad(c).catch(()=>{}))});show('play');hud();renderQ();SFX.open()}
 function hud(lost){const l=LV[G.lv],n=G.qs.length;
  $('#hlv').innerHTML=MODE?`Bài ${G.lv+1} · <span class="zh">${l.zh}</span>`:`Màn ${G.lv+1} · <span class="zh">${l.zh}</span> <span class="vi">${l.vi}</span>`;
  $('#hearts').innerHTML=[0,1,2].map(k=>`<span class="${k>=G.hearts?'gone':''}">${IC.heart}</span>`).join('');
@@ -782,11 +790,11 @@ function answer(ok,q){G.lock=true;let gain=0,lostStreak=G.streak;
  const tp=$('#think .pb');if(tp)tp.className='pb '+(ok?'a-happy':'a-sad');
  setTimeout(()=>feedback(ok,q,gain,lostStreak),ok?650:1000)}
 function summary(q){
- if(q.t==='sent')return `<span class="zh">${esc(q.h)}</span><br>${esc(q.p)} – ${esc(q.a)}`;
- if(q.t==='match'||q.t==='memo')return q.pairs.map(p=>`<span class="zh">${p[0]}</span> ${p[1]} – ${esc(p[2])}`).join('<br>');
- if(q.t==='fill')return `<span class="zh">${q.s[0]+q.a+q.s[1]}</span><br>${esc(q.p)} – ${esc(q.v)}`;
- if(q.t==='order')return `<span class="zh">${q.ans[0]}</span><br>${esc(q.p)} – ${esc(q.v)}`;
- return `<span class="zh">${q.h}</span> ${q.p||q.a} – ${esc(q.v||q.a)}`}
+ if(q.t==='sent')return `<span class="zh">${esc(q.h)}</span><br><span class="py">${esc(q.p)} – </span>${esc(q.a)}`;
+ if(q.t==='match'||q.t==='memo')return q.pairs.map(p=>`<span class="zh">${p[0]}</span> <span class="py">${p[1]}</span> – ${esc(p[2])}`).join('<br>');
+ if(q.t==='fill')return `<span class="zh">${q.s[0]+q.a+q.s[1]}</span><br><span class="py">${esc(q.p)} – </span>${esc(q.v)}`;
+ if(q.t==='order')return `<span class="zh">${q.ans[0]}</span><br><span class="py">${esc(q.p)} – </span>${esc(q.v)}`;
+ return `<span class="zh">${q.h}</span> ${q.p?`<span class="py">${q.p}</span>`:esc(q.a)} – ${esc(q.v||q.a)}`}
 const sayText=q=>(q.t==='match'||q.t==='memo')?q.pairs.map(p=>p[0]).join('，'):q.t==='fill'?q.s[0]+q.a+q.s[1]:q.t==='order'?q.ans[0]:q.h;
 function feedback(ok,q,gain,lost){const b=$('#fbb'),angry=!ok&&lost>=3;
  const n=ok?rnd(HAPPY):angry?7:6;
