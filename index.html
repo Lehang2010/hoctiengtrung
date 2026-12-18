@@ -212,6 +212,23 @@ body.nopy #lvls .lv:not(.crs) .py,body.nopy #play .py,body.nopy #play .mt small,
 .lv.lock{filter:grayscale(.7);opacity:.75}
 .lv.lock::after{content:"";position:absolute;inset:0;border-radius:24px;background:rgba(255,255,255,.25)}
 .lk{position:absolute;right:12px;top:12px;width:28px;height:28px;color:var(--ink2)}
+
+/* ----- giáo trình: thẻ gọn dồn xuống dưới để thấy ảnh nền (mọi cấp HSK, cả điện thoại và máy tính) ----- */
+#lvls.hpick{margin:auto 0 0;width:min(1100px,100%);grid-template-columns:repeat(5,minmax(0,1fr));justify-content:stretch;gap:12px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#lvls.hpick .lv.crs{padding:12px 8px;gap:2px;border-radius:20px;border-width:3px;background:rgba(255,248,232,.94);box-shadow:0 5px 0 var(--wood2),0 10px 18px rgba(40,30,10,.22)}
+#lvls.hpick .lv.crs .bk{font-size:30px}#lvls.hpick .lv.crs .bk img{height:40px}
+#lvls.hpick .lv.crs.hsk>.zh{font-size:22px}#lvls.hpick .lv.crs .vi{font-size:12.5px;line-height:1.3}
+#lvls.hpick .lv.crs .py{display:none}#lvls.hpick .lv.crs .go{margin-top:4px;padding:4px 12px;font-size:12.5px}
+#lvls.strip{margin:auto 0 0;width:min(1240px,100%);display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:none;grid-auto-columns:210px;gap:12px;overflow-x:auto;overflow-y:hidden;padding:14px 12px max(16px,env(safe-area-inset-bottom));scroll-snap-type:x proximity;scrollbar-width:thin;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+#lvls.strip .lv{scroll-snap-align:start;padding:9px 10px 8px 12px;border-radius:18px;border-width:3px;text-align:left;background:rgba(255,248,232,.95);box-shadow:0 4px 0 var(--wood2),0 8px 16px rgba(40,30,10,.22)}
+#lvls.strip .lv:hover{transform:translateY(-2px)}
+#lvls.strip .lv .n{width:28px;height:28px;font-size:14px;left:-6px;top:-8px;box-shadow:0 3px 0 var(--green2)}
+#lvls.strip.cmode .lv .zh{font-size:18px;line-height:1.25;margin:0 0 2px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lvls.strip .lv .py{display:none}
+#lvls.strip .lv .vi{font-size:12.5px;line-height:1.3;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+#lvls.strip .lv .st{justify-content:flex-start;margin-top:4px}#lvls.strip .lv .st svg{width:16px;height:16px}
+#lvls.strip .lv.now{border-color:var(--green)}
+@media (max-width:700px){#lvls.hpick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#lvls.hpick .lv.crs .go{display:none}#lvls.hpick .lv.crs.hsk>.zh{font-size:19px}#lvls.strip{grid-auto-columns:158px;gap:10px;padding-left:10px;padding-right:10px}#lvls.strip.cmode .lv .zh{font-size:16px}}
 </style>
 <section id="map" class="scr" aria-label="Chọn màn">
   <div class="top"><button class="rbtn" id="mback" aria-label="Về trang chính"></button><h2 id="mttl">Chọn màn · <span class="zh">选关</span></h2><button class="rbtn snd" aria-label="Bật/tắt âm thanh"></button></div>
@@ -381,6 +398,18 @@ body.god .op[data-ok="1"],body.god .chip.godok,body.god .tfb .godok{outline:3px 
 <section id="res" class="scr" aria-label="Kết quả"><div class="box sign" id="rbox"></div></section>
 <div id="fx"></div>
 <div class="toast" id="toast"></div>
+<div id="wipe" aria-hidden="true"><div class="wl"><span class="wpd"></span><b>Đang mở</b></div></div>
+<style>
+/* chuyển cảnh radial wipe khi mở một cấp HSK */
+#wipe{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:radial-gradient(circle at 50% 42%,#fffaf0 0,#fbe9c2 55%,#efcf8e 100%);pointer-events:none}
+#wipe.on{display:grid;pointer-events:auto}
+#wipe .wl{display:grid;justify-items:center;gap:6px;font:800 18px var(--ui);color:var(--ink);opacity:0;transition:opacity .2s}
+#wipe.load .wl{opacity:1}
+#wipe .wpd svg{width:120px;height:auto;display:block;animation:wbob 1s ease-in-out infinite}
+#wipe b::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:wdot 1.2s steps(4) infinite}
+@keyframes wbob{50%{transform:translateY(-8px)}}
+@keyframes wdot{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+</style>
 
 <script src="config.js"></script>
 <script src="pandas.js"></script>
@@ -541,12 +570,12 @@ const drawSnd=()=>$$('.snd').forEach(b=>b.innerHTML=S.mute?IC.mute:IC.spk);
 const URL_={};
 const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.dataset.scr=id};
 let vidOK=false;
-function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');if(v&&v.play&&!window.VID_NOTAP)v.play().catch(()=>{});if(vidOK){st.classList.remove('img');return}n=3}const k='bg'+n+(n>=4&&innerWidth<900&&innerHeight>innerWidth?'-m':'');$('#bgi').style.backgroundImage=`url("${URL_[k]||'assets/'+k+'.webp'+(n>=6?'?v='+BGV:'')}")`;st.classList.add('img')}
+function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');if(v&&v.play&&!window.VID_NOTAP)v.play().catch(()=>{});if(vidOK){st.classList.remove('img');return}n=3}const k='bg'+n+(n>=4&&innerWidth<900&&innerHeight>innerWidth?'-m':'');$('#bgi').style.backgroundImage=`url("${URL_[k]||'assets/'+k+'.webp'+(n>=4?'?v='+BGV:'')}")`;st.classList.add('img')}
 /* nền riêng theo cấp HSK: HSK 5 là cung điện (bg4 hành lang, bg5 điện chính); điện thoại dọc dùng bản cắt dọc nhẹ hơn */
 /* HSK 2: Tây Du Ký (bg8 cả ảnh cầu Thiên Đình cho danh sách sách và bài (máy tính), cận cảnh trên điện thoại; trong bài dùng bg7 Thiên Đình hồ sen) */
-const BGV='20261217c';/* đổi khi thay ảnh nền để trình duyệt tải ảnh mới */
+const BGV='20261218b';/* đổi khi thay ảnh nền để trình duyệt tải ảnh mới */
 const THEME={5:5,2:8},THEME_BG={5:[4,5],2:[8,6,7]};const themeBg=h=>THEME[h]||2;
-function warmBg(h){if(!THEME_BG[h])return;const m=innerWidth<900&&innerHeight>innerWidth?'-m':'';THEME_BG[h].forEach(n=>{const i=new Image();i.src=`assets/bg${n}${m}.webp`+(n>=6?'?v='+BGV:'')})}
+function warmBg(h){if(!THEME_BG[h])return;const m=innerWidth<900&&innerHeight>innerWidth?'-m':'';THEME_BG[h].forEach(n=>{const i=new Image();i.src=`assets/bg${n}${m}.webp`+(n>=4?'?v='+BGV:'')})}
 addEventListener('resize',()=>{const n=+$('#stage').dataset.n;if(n>=4)setBg(n)})
 
 /* ---------- loading ---------- */
@@ -613,13 +642,13 @@ function shelf(){const known=new Set(),G=CATALOG.map(g=>({hsk:g.hsk,ic:g.ic,zh:g
  CRS.forEach((c,i)=>{if(known.has(c.id))return;let g=G.find(x=>x.hsk===(c.hsk||1));if(!g){g={hsk:c.hsk,ic:'📘',zh:'',books:[]};G.push(g)}g.books.push({i,name:c.name,zh:c.zh})});
  return G.sort((a,b)=>a.hsk-b.hsk)}
 let inCourses=false,HSK=null;
-function goCourses(){setBg(themeBg(HSK));warmBg(HSK);inCourses=true;const G=shelf(),lv=$('#lvls');lv.classList.remove('cmode','palace');lv.classList.add('cpick');
+function goCourses(){setBg(themeBg(HSK));warmBg(HSK);inCourses=true;const G=shelf(),lv=$('#lvls');lv.classList.remove('cmode','palace','strip','hpick');lv.classList.add('cpick');
  const g=HSK!=null&&G.find(x=>x.hsk===HSK);
- if(!g){HSK=null;$('#mttl').innerHTML='Ôn theo giáo trình · <span class="zh">课本</span>';
+ if(!g){HSK=null;lv.classList.add('hpick');$('#mttl').innerHTML='Ôn theo giáo trình · <span class="zh">课本</span>';
   lv.innerHTML=G.map(g=>{const have=g.books.filter(b=>b.i!=null);
    return `<button class="lv crs hsk${have.length?'':' soon'}" ${have.length?`data-h="${g.hsk}"`:'data-soon="1"'} aria-label="HSK ${g.hsk}"><span class="bk">${g.ic}</span><span class="zh">HSK ${g.hsk}</span><div class="vi">${g.zh?g.zh+' · ':''}${have.length?have.length+' giáo trình':'sắp có'}</div><div class="py">${have.length?'Chọn giáo trình để ôn':'Cô đang cập nhật nha'}</div><span class="go${have.length?'':' wait'}">${have.length?'Chọn sách':'Sắp có'}</span></button>`}).join('');
   show('map');return}
- $('#mttl').innerHTML=`HSK ${g.hsk} · <span class="zh">选课本</span>`;lv.classList.toggle('palace',!!THEME[g.hsk]);
+ $('#mttl').innerHTML=`HSK ${g.hsk} · <span class="zh">选课本</span>`;lv.classList.add('palace');
  lv.innerHTML=g.books.filter(b=>b.i!=null).map(b=>{if(b.i==null)return `<button class="lv crs soon" data-soon="1" aria-label="${esc(b.name)}: cô đang cập nhật"><span class="bk">📘</span><span class="zh">${esc(b.zh)}</span><div class="vi">${esc(b.name)}</div><div class="py">Chưa có bài ôn</div><span class="go wait">Cô đang cập nhật nha</span></button>`;
   const c=CRS[b.i],st=(S.cs&&S.cs[c.id])||[],done=c.LV.filter((l,k)=>st[k]>0).length;
   return `<button class="lv crs" data-c="${b.i}" aria-label="${esc(b.name)}"><span class="bk">📘</span><span class="zh">${esc(b.zh||'课本')}</span><div class="vi">${esc(b.name)}</div><div class="py">${c.LV.length} bài · đã qua ${done}/${c.LV.length}</div><div class="pg"><i style="width:${c.LV.length?done/c.LV.length*100:0}%"></i></div><span class="go">${done?'Ôn tiếp':'Bắt đầu ôn'}</span></button>`}).join('');
@@ -631,12 +660,35 @@ document.addEventListener('click',e=>{if(e.target.closest('.snd')){S.mute=!S.mut
 drawSnd();
 
 /* ---------- level map ---------- */
-function goMap(){document.body.classList.toggle('nopy',NOPY());setBg(MODE?themeBg(MODE.hsk):2);inCourses=false;const S0=ST();$('#lvls').classList.toggle('cmode',!!MODE);$('#lvls').classList.remove('cpick','palace');
+function goMap(){document.body.classList.toggle('nopy',NOPY());setBg(MODE?themeBg(MODE.hsk):2);inCourses=false;const S0=ST();$('#lvls').classList.toggle('cmode',!!MODE);$('#lvls').classList.remove('strip');$('#lvls').classList.remove('cpick','palace','hpick');
  $('#mttl').innerHTML=MODE?`${esc(MODE.name)}`:'Chọn màn · <span class="zh">选关</span>';
  $('#lvls').innerHTML=LV.map((l,i)=>{const lock=!MODE&&!GOD()&&i>0&&!(S0[i-1]>0),st=S0[i]||0;
   return `<button class="lv${lock?' lock':''}" data-i="${i}" ${lock?'aria-disabled="true"':''} aria-label="${MODE?'':'Màn '+(i+1)+': '}${l.vi}"><span class="n">${i+1}</span>${lock?IC.lock:''}<span class="zh">${l.zh}</span><div class="py">${l.py}</div><div class="vi">${l.vi}</div><div class="st">${[1,2,3].map(k=>IC.star(k<=st)).join('')}</div></button>`}).join('')+(MODE?'':`<div class="lv lock soon" aria-label="Màn mới sắp ra mắt"><span class="n">…</span><span class="zh">敬请期待</span><div class="py">jìngqǐng qīdài</div><div class="vi">Màn mới sắp ra mắt</div><div class="st">🐼✨</div></div>`);
- show('map')}
-$('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;if(b.dataset.c){SFX.pop();pickCourse(+b.dataset.c);return}if(b.dataset.h){SFX.pop();HSK=+b.dataset.h;goCourses();return}if(b.dataset.soon){SFX.no();toast('Cô đang cập nhật nha!');return}if(b.dataset.i==null)return;if(b.classList.contains('lock')){SFX.no();toast('Hoàn thành màn trước để mở khóa nhé!');return}SFX.pop();start(+b.dataset.i)};
+ show('map');
+ if(MODE){/* dải bài ngang: cuộn tới bài đang học */const L=$('#lvls');L.scrollLeft=0;const k=LV.findIndex((l,i)=>!(S0[i]>0)),b=k>0&&L.querySelector(`.lv[data-i="${k}"]`);if(b){b.classList.add('now');requestAnimationFrame(()=>{L.scrollLeft=Math.max(0,b.offsetLeft-L.clientWidth/2+b.offsetWidth/2)})}}}
+/* chuyển cảnh radial wipe: vòng tròn phủ kín từ ô HSK vừa bấm, tải sẵn ảnh nền của cấp đó, rồi khoét vòng tròn mở ra màn mới */
+function bgSrc(n){const k='bg'+n+(n>=4&&innerWidth<900&&innerHeight>innerWidth?'-m':'');return URL_[k]||'assets/'+k+'.webp'+(n>=4?'?v='+BGV:'')}
+function loadImg(src,ms){return new Promise(r=>{const i=new Image();let d=0;const f=()=>{if(!d){d=1;r()}};i.onload=()=>{(i.decode?i.decode():Promise.resolve()).then(f,f)};i.onerror=f;setTimeout(f,ms);i.src=src})}
+function preHsk(h){return Promise.all([...new Set([themeBg(h),...(THEME_BG[h]||[])])].map(n=>loadImg(bgSrc(n),3000)))}
+let wiping=false;
+async function wipeTo(x,y,work,pre){if(wiping)return;wiping=true;const w=$('#wipe');
+ try{const R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+30,rm=false;/* luôn chạy hiệu ứng (kể cả máy bật giảm chuyển động) vì chỉ ~1 giây */
+  if(!w.dataset.p&&typeof PANDA!=='undefined'){w.querySelector('.wpd').innerHTML=PANDA[2]||'';w.dataset.p=1}
+  const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  const anim=(ms,fn)=>new Promise(res=>{if(rm){fn(1);return res()}const t0=performance.now();const st=t=>{const p=Math.min(1,(t-t0)/ms);fn(ease(p));p<1?requestAnimationFrame(st):res()};requestAnimationFrame(st)});
+  mask('none');clip(`circle(0px at ${x}px ${y}px)`);w.classList.add('on');
+  let slow=setTimeout(()=>w.classList.add('load'),550);
+  await Promise.all([anim(420,p=>clip(`circle(${p*R}px at ${x}px ${y}px)`)),pre]);
+  clearTimeout(slow);work();
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  w.classList.remove('load');clip('none');
+  await anim(560,p=>{const r=p*R;mask(`radial-gradient(circle at 50% 50%, transparent ${r}px, #000 ${r+1}px)`)});
+ }finally{w.classList.remove('on','load');clip('');mask('none');wiping=false}
+ function mask(v){w.style.webkitMaskImage=v;w.style.maskImage=v}
+ function clip(v){w.style.webkitClipPath=v;w.style.clipPath=v}}
+/* máy tính: lăn chuột dọc để cuộn dải bài ngang */
+$('#lvls').addEventListener('wheel',e=>{const L=e.currentTarget;if(!L.classList.contains('strip')||L.scrollWidth<=L.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;L.scrollLeft+=e.deltaY;e.preventDefault()},{passive:false});
+$('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;if(b.dataset.c){SFX.pop();pickCourse(+b.dataset.c);return}if(b.dataset.h){SFX.pop();const r=b.getBoundingClientRect(),h=+b.dataset.h;wipeTo(r.left+r.width/2,r.top+r.height/2,()=>{HSK=h;goCourses()},preHsk(h));return}if(b.dataset.soon){SFX.no();toast('Cô đang cập nhật nha!');return}if(b.dataset.i==null)return;if(b.classList.contains('lock')){SFX.no();toast('Hoàn thành màn trước để mở khóa nhé!');return}SFX.pop();start(+b.dataset.i)};
 
 /* ---------- game ---------- */
 let G=null;
