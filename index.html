@@ -311,6 +311,8 @@ body.nopy #lvls .lv:not(.crs) .py,body.nopy #play .py,body.nopy #play .mt small,
 [data-l]::before{content:attr(data-l);position:absolute;top:4px;left:5px;width:19px;height:19px;display:grid;place-items:center;border-radius:7px;background:rgba(255,255,255,.75);color:#5a3b10;font:800 12px var(--ui);line-height:1}
 .big .rv.py2{font-family:var(--ui);color:var(--green2);font-size:clamp(30px,7vw,46px)}
 .opts.one{grid-template-columns:1fr}.opts.one .op{font-size:17px;min-height:54px}
+.opts.zs .op{font-size:19px;text-align:left;justify-content:flex-start;padding:10px 16px}.sent.half .blank{min-width:3em}
+.ftime{height:12px;border-radius:9px;background:#f3e3c4;overflow:hidden;margin:0 0 10px;border:2px solid var(--wood2)}.ftime i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f26b5b,#ffcf4a)}
 .memo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 /* viết chữ thư pháp */
 .wr{display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -415,6 +417,7 @@ body.god .op[data-ok="1"],body.god .chip.godok,body.god .tfb .godok{outline:3px 
 <script src="pandas.js"></script>
 <script src="outfit.js"></script>
 <script src="wukong.js"></script>
+<script src="qin.js"></script>
 <script src="questions.js"></script>
 <script>
 {
@@ -440,22 +443,22 @@ setBankData({free:HTQB.DEFAULT,courses:HTQB.COURSES});
 /* sao đạt được: chế độ Phiêu lưu lưu ở S.stars, mỗi giáo trình lưu riêng ở S.cs[mã giáo trình] */
 const ST=()=>{if(!MODE)return S.stars;S.cs=S.cs||{};return S.cs[MODE.id]||(S.cs[MODE.id]=[])};
 const NOPY=()=>!!(MODE&&MODE.hsk>=3);
-const buildQ=i=>HTQB.buildQ(LV[i],{nopy:NOPY()});
+const buildQ=i=>HTQB.buildQ(LV[i],{nopy:NOPY(),nowrite:!!(MODE&&MODE.hsk===4),extra:!!(MODE&&MODE.hsk===4)});
 async function loadBank(){const C=window.HT_CFG||{};if(!C.url||!C.key)return;
  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3500);
   const h={apikey:C.key};if(!/^sb_/.test(C.key))h.Authorization='Bearer '+C.key;
   const r=await fetch(`${C.url.replace(/\/$/,'')}/rest/v1/question_bank?id=eq.${encodeURIComponent((C.env||'main')+':published')}&select=data`,{headers:h,signal:ctl.signal});clearTimeout(to);
   if(!r.ok)return;const j=await r.json(),bank=j[0]&&j[0].data;
   if(bank&&!HTQB.validate(bank).length)setBankData(bank)}catch(e){}}
-const TAG={mean:'看字选义 · Chọn nghĩa',listen:'听一听 · Nghe và chọn',tone:'拼音 · Chọn pinyin',match:'连一连 · Nối cặp',fill:'填空 · Điền từ',tf:'对不对 · Đúng hay sai',rev:'选汉字 · Chọn chữ Hán',order:'排句子 · Xếp câu',py:'看拼音 · Nhìn pinyin',lmean:'听意思 · Nghe hiểu',sent:'读句子 · Hiểu câu',memo:'翻翻乐 · Lật thẻ',write:'写一写 · Viết chữ'};
-const ASK={mean:'Chữ này nghĩa là gì nhỉ?',listen:'Dỏng tai lên nghe nè, là chữ nào?',tone:'Pinyin nào mới đúng ta?',match:'Nối chữ Hán với nghĩa cho đúng cặp nha',fill:'Chọn từ nhét vào chỗ trống nè',tf:'Gấu trúc nói vậy đúng hông?',rev:'Chữ Hán nào mang nghĩa này nè?',order:'Chạm từng từ để xếp thành câu nha',py:'Pinyin này là chữ Hán nào nè?',lmean:'Nghe gấu trúc đọc rồi chọn nghĩa nha',sent:'Câu này nghĩa là gì ta?',memo:'Lật 2 thẻ: chữ Hán và nghĩa của nó. Tìm hết các cặp nha!',write:'Cầm bút lông viết từng nét theo đúng thứ tự nha!'};
+const TAG={mean:'看字选义 · Chọn nghĩa',listen:'听一听 · Nghe và chọn',tone:'拼音 · Chọn pinyin',match:'连一连 · Nối cặp',fill:'填空 · Điền từ',tf:'对不对 · Đúng hay sai',rev:'选汉字 · Chọn chữ Hán',order:'排句子 · Xếp câu',py:'看拼音 · Nhìn pinyin',lmean:'听意思 · Nghe hiểu',sent:'读句子 · Hiểu câu',memo:'翻翻乐 · Lật thẻ',write:'写一写 · Viết chữ',pick:'找正确的句子 · Chọn câu đúng',half:'连句子 · Ghép nửa câu',lsent:'听句子 · Nghe câu',flash:'⚡ 闪电 · Tia chớp'};
+const ASK={mean:'Chữ này nghĩa là gì nhỉ?',listen:'Dỏng tai lên nghe nè, là chữ nào?',tone:'Pinyin nào mới đúng ta?',match:'Nối chữ Hán với nghĩa cho đúng cặp nha',fill:'Chọn từ nhét vào chỗ trống nè',tf:'Gấu trúc nói vậy đúng hông?',rev:'Chữ Hán nào mang nghĩa này nè?',order:'Chạm từng từ để xếp thành câu nha',py:'Pinyin này là chữ Hán nào nè?',lmean:'Nghe gấu trúc đọc rồi chọn nghĩa nha',sent:'Câu này nghĩa là gì ta?',memo:'Lật 2 thẻ: chữ Hán và nghĩa của nó. Tìm hết các cặp nha!',write:'Cầm bút lông viết từng nét theo đúng thứ tự nha!',pick:'Câu nào viết đúng nè? Chỉ một câu thôi đó!',half:'Chọn nửa sau để ghép thành câu hoàn chỉnh nha',lsent:'Nghe cả câu rồi chọn nghĩa đúng nha',flash:'Nhanh tay lên! 8 giây thôi, đúng được gấp đôi điểm!'};
 const THINK=[11,4,8,9,5], HAPPY=[2,3,12];
 const DECO={6:'<i class="drop d1"></i><i class="drop d2"></i>',7:'<i class="puff f1"></i><i class="puff f2"></i><i class="puff f3"></i>',2:'<i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i>',12:'<i class="spk s1"></i><i class="spk s2"></i>',3:'<i class="spk s2"></i><i class="spk s3"></i>'};
 /* HSK 5: gấu trúc mặc trang phục Tử Cấm Thành (outfit.js) */
 /* trang phục theo cấp: HSK 5 áo Tử Cấm Thành, HSK 2 Tôn Ngộ Không */
 const curHsk=()=>MODE?MODE.hsk:(inCourses?HSK:null);
-const costume=()=>{try{const h=curHsk();return h===5&&window.dressPanda?dressPanda:h===2&&window.dressWukong?dressWukong:null}catch(e){return null}};
-const pd=(n,anim,inn=true,delay=0)=>`<div class="pw${inn?' in':''}" style="animation-delay:${delay}s"><div class="pb a-${anim}" style="animation-delay:${delay}s">${(PANDA[n]&&costume()?costume()(PANDA[n],n,costume()!==window.dressWukong):PANDA[n])||''}${DECO[n]||''}</div></div>`;
+const costume=()=>{try{const h=curHsk();return h===5&&window.dressPanda?dressPanda:h===2&&window.dressWukong?dressWukong:h===4&&window.dressQin?dressQin:null}catch(e){return null}};
+const pd=(n,anim,inn=true,delay=0)=>`<div class="pw${inn?' in':''}" style="animation-delay:${delay}s"><div class="pb a-${anim}" style="animation-delay:${delay}s">${(PANDA[n]&&costume()?costume()(PANDA[n],n,costume()!==window.dressWukong&&costume()!==window.dressQin):PANDA[n])||''}${DECO[n]||''}</div></div>`;
 
 /* ---------- save ---------- */
 let S={stars:[],mute:false};
@@ -573,8 +576,9 @@ let vidOK=false;
 function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');if(v&&v.play&&!window.VID_NOTAP)v.play().catch(()=>{});if(vidOK){st.classList.remove('img');return}n=3}const k='bg'+n+(n>=4&&innerWidth<900&&innerHeight>innerWidth?'-m':'');$('#bgi').style.backgroundImage=`url("${URL_[k]||'assets/'+k+'.webp'+(n>=4?'?v='+BGV:'')}")`;st.classList.add('img')}
 /* nền riêng theo cấp HSK: HSK 5 là cung điện (bg4 hành lang, bg5 điện chính); điện thoại dọc dùng bản cắt dọc nhẹ hơn */
 /* HSK 2: Tây Du Ký (bg8 cả ảnh cầu Thiên Đình cho danh sách sách và bài (máy tính), cận cảnh trên điện thoại; trong bài dùng bg7 Thiên Đình hồ sen) */
-const BGV='20261218b';/* đổi khi thay ảnh nền để trình duyệt tải ảnh mới */
-const THEME={5:5,2:8},THEME_BG={5:[4,5],2:[8,6,7]};const themeBg=h=>THEME[h]||2;
+const BGV='20261221a';/* đổi khi thay ảnh nền để trình duyệt tải ảnh mới */
+/* HSK 4: Tần Thủy Hoàng (bg9 Vạn Lý Trường Thành cho danh sách, bg10 tượng binh mã trong bài) */
+const THEME={5:5,2:8,4:9},THEME_BG={5:[4,5],2:[8,6,7],4:[9,10]};const themeBg=h=>THEME[h]||2;
 function warmBg(h){if(!THEME_BG[h])return;const m=innerWidth<900&&innerHeight>innerWidth?'-m':'';THEME_BG[h].forEach(n=>{const i=new Image();i.src=`assets/bg${n}${m}.webp`+(n>=4?'?v='+BGV:'')})}
 addEventListener('resize',()=>{const n=+$('#stage').dataset.n;if(n>=4)setBg(n)})
 
@@ -635,7 +639,7 @@ const CATALOG=[
  {hsk:1,ic:'🐼',zh:'一级',books:[['hn1a','Giáo trình Hán ngữ 1 · Tập 1','汉语教程 第一册（上）'],['hsk1','Giáo trình chuẩn HSK 1','HSK标准教程 1'],['mst1','Msutong Sơ cấp 1','MSUTONG 初级 1']]},
  {hsk:2,ic:'<img src="assets/ic-hsk2.webp" alt="" width="121" height="58">',zh:'二级',books:[['hn1b','Giáo trình Hán ngữ Quyển 2','汉语教程 第一册（下）'],['xhsk2','Giáo trình New HSK 2','新HSK教程 2'],['boya1','Giáo trình Hán ngữ BOYA Sơ cấp 1','博雅汉语 初级起步篇 1'],['hsk2','Giáo trình chuẩn HSK 2','HSK标准教程 2'],['mst2','Msutong Sơ cấp 2','MSUTONG 初级 2']]},
  {hsk:3,ic:'🏞️',zh:'三级',books:[['hn2a','Giáo trình Hán ngữ 2 · Tập 1','汉语教程 第二册（上）'],['hn2b','Giáo trình Hán ngữ 2 · Tập 2','汉语教程 第二册（下）'],['hsk3','Giáo trình chuẩn HSK 3','HSK标准教程 3'],['mst3','Msutong Sơ cấp 3','MSUTONG 初级 3'],['mst4','Msutong Sơ cấp 4','MSUTONG 初级 4']]},
- {hsk:4,ic:'🏯',zh:'四级',books:[['hn3a','Giáo trình Hán ngữ 3 · Tập 1','汉语教程 第三册（上）'],['hn3b','Giáo trình Hán ngữ 3 · Tập 2','汉语教程 第三册（下）'],['hsk4a','Giáo trình chuẩn HSK 4 · Thượng','HSK标准教程 4（上）'],['hsk4b','Giáo trình chuẩn HSK 4 · Hạ','HSK标准教程 4（下）'],['msti1','Msutong Trung cấp 1','MSUTONG 中级 1'],['msti2','Msutong Trung cấp 2','MSUTONG 中级 2']]},
+ {hsk:4,ic:'<img src="assets/ic-hsk4.webp" alt="" width="121" height="58">',zh:'四级',books:[['hsk4a','Giáo trình chuẩn HSK 4 · Thượng','新HSK教程 4（上）'],['hsk4b','Giáo trình chuẩn HSK 4 · Hạ','新HSK教程 4（下）'],['hn3a','Giáo trình Hán ngữ 3 · Tập 1','汉语教程 第三册（上）'],['hn3b','Giáo trình Hán ngữ 3 · Tập 2','汉语教程 第三册（下）'],['msti1','Msutong Trung cấp 1','MSUTONG 中级 1'],['msti2','Msutong Trung cấp 2','MSUTONG 中级 2']]},
  {hsk:5,ic:'<img src="assets/ic-hsk5.webp" alt="" width="121" height="58">',zh:'五级',books:[['hsk5a','Giáo trình chuẩn HSK 5 · Thượng','HSK标准教程 5（上）'],['hsk5b','Giáo trình chuẩn HSK 5 · Hạ','HSK标准教程 5（下）'],['msti3','Msutong Trung cấp 3','MSUTONG 中级 3'],['msti4','Msutong Trung cấp 4','MSUTONG 中级 4']]}];
 /* ghép danh mục với các giáo trình đang có; giáo trình cô tự thêm ở trang quản trị thì xếp theo cấp HSK cô chọn */
 function shelf(){const known=new Set(),G=CATALOG.map(g=>({hsk:g.hsk,ic:g.ic,zh:g.zh,books:g.books.map(([id,name,zh])=>{known.add(id);const i=CRS.findIndex(c=>c.id===id);return i<0?{name,zh}:{i,name:CRS[i].name||name,zh:CRS[i].zh||zh}})}));
@@ -709,6 +713,10 @@ function renderQ(){const q=G.qs[G.qi];G.lock=false;
  if(q.t==='py'){h+=`<div class="big"><div class="rv py2">${esc(q.p)}</div></div>`+opts(q.h,q.o,x=>`<span class="zh">${x}</span>`)}
  if(q.t==='lmean'){h+=`<div class="big" style="border-style:solid;background:#eef8ff"><button class="spkbtn huge" data-say="${q.h}" aria-label="Nghe lại">${IC.spk}</button><button class="btn w" data-say="${q.h}" data-slow="1" style="min-height:44px;font-size:16px;padding:4px 16px"><span class="zh">慢</span> Chậm</button></div>`+opts(q.a,q.o,x=>esc(x));setTimeout(()=>say(q.h),450)}
  if(q.t==='sent'){h+=`<div class="sent"><span>${esc(q.h)}</span> <button class="spkbtn" data-say="${esc(q.h)}" aria-label="Nghe" style="vertical-align:middle">${IC.spk}</button><div class="py" style="font:700 16px var(--ui);color:var(--ink2)">${esc(q.p)}</div></div>`+opts(q.a,q.o,x=>esc(x)).replace('class="opts"','class="opts one"')}
+ if(q.t==='pick'){h+=`<div class="sub" style="margin:0 0 6px">${esc(q.v)}</div>`+opts(q.a,q.o,x=>`<span class="zh">${esc(x)}</span>`).replace('class="opts"','class="opts one zs"')}
+ if(q.t==='half'){h+=`<div class="sent half"><span>${esc(q.h)}</span><span class="blank">？</span></div><div class="sub">${esc(q.v)}</div>`+opts(q.a,q.o,x=>`<span class="zh">${esc(x)}</span>`).replace('class="opts"','class="opts one zs"')}
+ if(q.t==='lsent'){h+=`<div class="big" style="border-style:solid;background:#eef8ff"><button class="spkbtn huge" data-say="${esc(q.h)}" aria-label="Nghe lại">${IC.spk}</button><button class="btn w" data-say="${esc(q.h)}" data-slow="1" style="min-height:44px;font-size:16px;padding:4px 16px"><span class="zh">慢</span> Chậm</button></div>`+opts(q.a,q.o,x=>esc(x)).replace('class="opts"','class="opts one"');setTimeout(()=>say(q.h),450)}
+ if(q.t==='flash'){h+=`<div class="ftime"><i id="fbar"></i></div><div class="big"><div><div class="zh">${q.h}</div><div class="py">${q.p}</div></div><button class="spkbtn" data-say="${q.h}" aria-label="Nghe">${IC.spk}</button></div>`+opts(q.a,q.o,x=>esc(x))}
  if(q.t==='memo'){const cards=shuf(q.pairs.flatMap((p,i)=>[{i,f:`<span class="zh">${p[0]}</span><small>${esc(p[1])}</small>`},{i,f:esc(p[2])}]));G.mm={open:[],done:0,miss:0,busy:false};
   h+=`<div class="memo" id="memo">${cards.map(c=>`<button class="mc" data-i="${c.i}" aria-label="Thẻ úp"><span class="back">🐼</span><span class="front">${c.f}</span></button>`).join('')}</div><div class="sub" id="mmsub">Sai tối đa 3 lần nha</div>`}
  if(q.t==='write'){h+=`<div class="wr"><div class="wrh"><div class="wrw" id="wrw">${[...q.h].map((c,i)=>`<span class="${i?'':'cur'}">${i?'？':c}</span>`).join('')}</div><div><div class="py">${esc(q.p)}</div><div class="vi">${esc(q.v)}</div></div><button class="spkbtn" data-say="${q.h}" aria-label="Nghe">${IC.spk}</button></div>
@@ -722,7 +730,10 @@ function renderQ(){const q=G.qs[G.qi];G.lock=false;
   h+=`<div class="mt" id="mt"><div>${L.map(([i,p])=>`<button data-s="L" data-i="${i}"><span class="zh">${p[0]}</span><small>${p[1]}</small></button>`).join('')}</div><div>${R.map(([i,p])=>`<button data-s="R" data-i="${i}">${esc(p[2])}</button>`).join('')}</div></div>`}
  if(q.t==='order'){G.o=[];h+=`<div class="line" id="line" aria-label="Câu của bạn"></div><div class="sub">${esc(q.v)}</div><div class="chips" id="bank">${shuf(q.w.map((w,i)=>[i,w])).map(([i,w])=>`<button class="chip" data-i="${i}">${w}</button>`).join('')}</div><div class="act"><button class="btn" id="chk" disabled>检查 · Kiểm tra</button></div>`}
  card.innerHTML=h;card.scrollTop=0;if(DEV)devLabel(q,card);if(GOD())godHint(q,card);card.style.animation='none';void card.offsetWidth;card.style.animation='pop .5s cubic-bezier(.34,1.56,.64,1)';
- bind(q);if(q.t==='write')W8.init(q)}
+ bind(q);if(q.t==='write')W8.init(q);clearTimeout(G.ft);if(q.t==='flash')flashGo(q)}
+/* tia chớp: thanh thời gian 8 giây, hết giờ tính sai */
+function flashGo(q){const b=$('#fbar'),T=8000;if(!b)return;b.style.transition='none';b.style.width='100%';void b.offsetWidth;b.style.transition=`width ${T}ms linear`;b.style.width='0%';
+ G.ft=setTimeout(()=>{if(G.lock||G.qs[G.qi]!==q)return;SFX.no();$$('.op').forEach(x=>{if(x.dataset.ok==='1')x.classList.add('ok');else x.classList.add('dim')});const o=$('#opts');if(o)o.classList.add('done');toast('Hết giờ rồi!');answer(false,q)},T)}
 /* ---------- viết chữ thư pháp ---------- */
 /* Nét chữ: dữ liệu Make Me a Hanzi (Arphic PL) lưu sẵn ở assets/hz, mỗi chữ một file */
 const HZ={};
@@ -833,21 +844,22 @@ function match(b,q){const m=G.m;if(b.classList.contains('hit'))return;
  const a=m.sel;a.classList.remove('sel');m.sel=null;
  if(a.dataset.i===b.dataset.i){a.classList.add('hit');b.classList.add('hit');SFX.pop();m.done++;if(m.done===q.pairs.length){const ok=m.miss===0;(ok?SFX.ok:SFX.no)();answer(ok,q)}}
  else{m.miss++;SFX.no();[a,b].forEach(x=>{x.classList.remove('bad');void x.offsetWidth;x.classList.add('bad')});setTimeout(()=>[a,b].forEach(x=>x.classList.remove('bad')),500)}}
-function answer(ok,q){G.lock=true;let gain=0,lostStreak=G.streak;
+function answer(ok,q){G.lock=true;clearTimeout(G.ft);const fb=$('#fbar');if(fb){const w=getComputedStyle(fb).width;fb.style.transition='none';fb.style.width=w}let gain=0,lostStreak=G.streak;
  G.ans=(G.ans||0)+1;
  track('answers',{course:MODE?MODE.id:null,player_id:S.pid,session_id:SID,name:S.name||'',level:G.lv+1,q_index:G.qi+1,q_type:q.t,q_text:sayText(q).slice(0,80),correct:ok});
- if(ok){G.streak++;G.right++;G.best=Math.max(G.best,G.streak);gain=100+Math.min(100,20*(G.streak-1));G.score+=gain;$('#hscore').classList.remove('bump');void $('#hscore').offsetWidth;$('#hscore').classList.add('bump')}
+ if(ok){G.streak++;G.right++;G.best=Math.max(G.best,G.streak);gain=(100+Math.min(100,20*(G.streak-1)))*(q.t==='flash'?2:1);G.score+=gain;$('#hscore').classList.remove('bump');void $('#hscore').offsetWidth;$('#hscore').classList.add('bump')}
  else{if(!GOD())G.hearts--;G.streak=0}
  G.qi++;hud();G.qi--;
  const tp=$('#think .pb');if(tp)tp.className='pb '+(ok?'a-happy':'a-sad');
  setTimeout(()=>feedback(ok,q,gain,lostStreak),ok?650:1000)}
 function summary(q){
- if(q.t==='sent')return `<span class="zh">${esc(q.h)}</span><br><span class="py">${esc(q.p)} – </span>${esc(q.a)}`;
+ if(q.t==='sent'||q.t==='lsent'||q.t==='pick')return `<span class="zh">${esc(q.h)}</span><br>${q.p?`<span class="py">${esc(q.p)} – </span>`:''}${esc(q.v||q.a)}`;
+ if(q.t==='half')return `<span class="zh">${esc(q.full)}</span><br>${esc(q.v)}`;
  if(q.t==='match'||q.t==='memo')return q.pairs.map(p=>`<span class="zh">${p[0]}</span> <span class="py">${p[1]}</span> – ${esc(p[2])}`).join('<br>');
  if(q.t==='fill')return `<span class="zh">${q.s[0]+q.a+q.s[1]}</span><br><span class="py">${esc(q.p)} – </span>${esc(q.v)}`;
  if(q.t==='order')return `<span class="zh">${q.ans[0]}</span><br><span class="py">${esc(q.p)} – </span>${esc(q.v)}`;
  return `<span class="zh">${q.h}</span> ${q.p?`<span class="py">${q.p}</span>`:esc(q.a)} – ${esc(q.v||q.a)}`}
-const sayText=q=>(q.t==='match'||q.t==='memo')?q.pairs.map(p=>p[0]).join('，'):q.t==='fill'?q.s[0]+q.a+q.s[1]:q.t==='order'?q.ans[0]:q.h;
+const sayText=q=>q.t==='half'?q.full:(q.t==='match'||q.t==='memo')?q.pairs.map(p=>p[0]).join('，'):q.t==='fill'?q.s[0]+q.a+q.s[1]:q.t==='order'?q.ans[0]:q.h;
 function feedback(ok,q,gain,lost){const b=$('#fbb'),angry=!ok&&lost>=3;
  const n=ok?rnd(HAPPY):angry?7:6;
  const C=[['答对了！',`Đúng rồi nè ${NM()} ơi!`],['太棒了！','Giỏi xỉu luôn á!'],['真棒！','Gấu trúc vỗ tay bộp bộp!'],['厉害！','Đỉnh của chóp luôn!'],['好极了！',`${NM()} học bài kỹ ghê!`]];
