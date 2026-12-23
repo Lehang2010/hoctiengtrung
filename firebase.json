@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "tiengtrungcohang",
+    "site": "tiengtrungcohang-dev",
     "public": ".",
     "ignore": [
       "firebase.json",

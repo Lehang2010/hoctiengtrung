@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.png" sizes="256x256" type="image/png"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Học Tiếng Trung cùng cô Hằng</title>
+<title>[DEV] Học Tiếng Trung cùng cô Hằng</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="description" content="Game quiz tiếng Trung HSK1 của lớp cô Hằng: 5 màn chơi, nghe phát âm, chọn nghĩa, xếp câu cùng gấu trúc.">
 <meta property="og:type" content="website">
@@ -46,7 +46,7 @@ body[data-scr=map] #inapp,body[data-scr=play] #inapp,body[data-scr=res] #inapp,b
 #inapp .btn{min-height:40px;padding:4px 16px;font-size:15px;text-decoration:none}
 #inapp .ia-x{margin-left:auto;width:40px;height:40px;border-radius:12px;font-size:24px;color:#8a6a4c}
 </style>
-</head>
+<meta name="robots" content="noindex"></head>
 <body>
 
 <style>
@@ -372,6 +372,7 @@ body.god .op[data-ok="1"],body.god .chip.godok,body.god .tfb .godok{outline:3px 
     <div class="pill" id="hlv"></div>
     <div class="pill" id="hearts" aria-label="Số tim"></div>
     <div class="pill" id="hscore">0</div>
+    <button id="skip" aria-label="Qua màn ngay">⚡ Qua màn</button>
     <button class="rbtn snd" aria-label="Bật/tắt âm thanh"></button>
   </div>
   <div class="prog"><i id="pbar"></i><b id="pnum"></b></div>
@@ -628,9 +629,9 @@ async function grab(url,size,onp){try{const r=await fetch(url);if(!r.ok||!r.body
 $('#go1').onclick=()=>{ac();SFX.pop();clearInterval(tipT);say('你好！',.9);enter()};
 const NM=()=>esc(S.name||'bạn');
 /* DEV: tài khoản Quân có toàn quyền: mở mọi màn, không mất tim, nút qua màn, gợi ý đáp án */
-/* Môi trường DEV (link dev3008 hoặc máy local): hiện đáp án ngay cạnh câu hỏi */
-const DEV=false;
-const GOD=()=>false;
+/* Môi trường DEV (link tiengtrungcohang-dev hoặc máy local): hiện đáp án ngay cạnh câu hỏi */
+const DEV=/^(tiengtrungcohang-dev\..+|localhost|127\.0\.0\.1)$/.test(location.hostname);
+const GOD=()=>!!S.uid&&(/^qu[aâ]n$/.test((S.name||'').normalize('NFC').trim().toLowerCase())||S.user==='quan');
 const godMark=()=>document.body.classList.toggle('god',GOD());
 function goWho(){setBg(0);$('#wp').innerHTML=pd(rnd([13,5]),'hop');$('#un').value=S.user||'';$('#pw').value='';show('who');setTimeout(()=>$(S.user?'#pw':'#un').focus(),300)}
 /* tài khoản học viên do cô tạo trong trang quản lý (bảng students, đăng nhập qua hàm student_login) */

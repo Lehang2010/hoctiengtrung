@@ -1,9 +1,9 @@
-# Đẩy nhánh "firebase" lên Firebase Hosting (project tiengtrungcohang-bc12a) mỗi khi có thay đổi.
+# Đẩy nhánh "firebase-dev" (bản thử) lên Firebase Hosting (project tiengtrungcohang-bc12a) mỗi khi có thay đổi.
 # Đăng nhập Google bằng Workload Identity Federation: không dùng file khóa, chỉ repo này mới dùng được.
-name: Deploy Firebase
+name: Deploy Firebase dev
 on:
   push:
-    branches: [firebase]
+    branches: [firebase-dev]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,5 +17,10 @@ jobs:
         with:
           workload_identity_provider: projects/572994874123/locations/global/workloadIdentityPools/github/providers/repo
           service_account: github-deploy@tiengtrungcohang-bc12a.iam.gserviceaccount.com
+      - name: Tạo site dev nếu chưa có
+        run: |
+          if ! npx --yes firebase-tools@latest hosting:sites:get tiengtrungcohang-dev --project tiengtrungcohang-bc12a --non-interactive; then
+            npx --yes firebase-tools@latest hosting:sites:create tiengtrungcohang-dev --project tiengtrungcohang-bc12a --non-interactive || { echo "::error::Không tạo được site tiengtrungcohang-dev"; exit 1; }
+          fi
       - name: Đẩy lên Firebase Hosting
         run: npx --yes firebase-tools@latest deploy --only hosting --project tiengtrungcohang-bc12a --non-interactive
