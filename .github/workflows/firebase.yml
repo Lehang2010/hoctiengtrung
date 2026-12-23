@@ -18,7 +18,4 @@ jobs:
           workload_identity_provider: projects/572994874123/locations/global/workloadIdentityPools/github/providers/repo
           service_account: github-deploy@tiengtrungcohang-bc12a.iam.gserviceaccount.com
       - name: Đẩy lên Firebase Hosting
-        run: |
-          set -o pipefail
-          npx --yes firebase-tools@latest deploy --only hosting --project tiengtrungcohang-bc12a --non-interactive 2>&1 | tee deploy.log || {
-            grep -iE 'error|denied|permission|not found' deploy.log firebase-debug.log 2>/dev/null | tail -8 | while read -r l; do echo "::error::$l"; done; exit 1; }
+        run: npx --yes firebase-tools@latest deploy --only hosting --project tiengtrungcohang-bc12a --non-interactive
