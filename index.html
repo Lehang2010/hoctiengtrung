@@ -137,19 +137,25 @@ body[data-scr=map] #inapp,body[data-scr=play] #inapp,body[data-scr=res] #inapp,b
 #who h2{margin:0;font:400 clamp(26px,5vw,34px)/1.15 var(--fun);color:var(--green2)}
 #who p{margin:0;font-weight:700;color:var(--ink2)}
 #nm{width:100%;min-height:56px;padding:8px 18px;border-radius:20px;border:4px solid var(--wood);background:#fff;font:700 20px var(--ui);color:var(--ink);text-align:center;outline:none;user-select:text}
-#nm:focus{border-color:var(--green)}
-#nm::placeholder{font-size:16px;font-weight:600;color:#b39a82}
-#nm.bad{border-color:var(--red);animation:nope .45s}
+#un,#pw{width:100%;min-height:56px;padding:8px 18px;border-radius:20px;border:4px solid var(--wood);background:#fff;font:700 20px var(--ui);color:var(--ink);text-align:center;outline:none;user-select:text}
+.pwbox{position:relative;width:100%}.pwbox #pw{padding:8px 52px}#pwe{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:20px;padding:6px;opacity:.6}
+#whof .btn[disabled]{opacity:.6}
+#acct{font-weight:800;font-size:15px;color:var(--ink);background:rgba(255,248,236,.94);padding:4px 6px 4px 14px;border-radius:99px;box-shadow:0 4px 0 var(--wood2);display:flex;align-items:center;gap:8px;max-width:92vw}
+#acct b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#acct button{font-weight:700;font-size:13px;color:#fff;background:var(--pink);padding:4px 12px;border-radius:99px;box-shadow:0 3px 0 var(--wood2);min-height:34px;white-space:nowrap}
+#nm:focus,#un:focus,#pw:focus{border-color:var(--green)}
+#nm::placeholder,#un::placeholder,#pw::placeholder{font-size:16px;font-weight:600;color:#b39a82}
+#un.bad,#pw.bad{border-color:var(--red);animation:nope .45s}
 .hi{font-weight:800;font-size:18px;color:var(--ink);background:rgba(255,248,236,.94);padding:4px 6px 4px 16px;border-radius:99px;box-shadow:0 4px 0 var(--wood2);display:flex;align-items:center;gap:8px}
 .hi button{font-weight:700;font-size:14px;color:#fff;background:var(--pink);padding:4px 12px;border-radius:99px;box-shadow:0 3px 0 var(--wood2);min-height:36px}
 </style>
-<section id="who" class="scr" aria-label="Nhập tên">
-  <form class="box sign" id="whof" autocomplete="off">
+<section id="who" class="scr" aria-label="Đăng nhập">
+  <form class="box sign" id="whof">
     <div id="wp"></div>
     <span class="cls">Lớp cô Hằng</span>
-    <h2><span class="zh">你叫什么名字？</span><br>Bạn tên là gì nè?</h2>
-    <p>Các bạn nhập đúng họ và tên để cô biết nhen</p>
-    <input id="nm" maxlength="40" placeholder="Họ và tên của bạn" aria-label="Tên học viên" enterkeyhint="go">
+    <h2><span class="zh">欢迎来上课！</span><br>Đăng nhập vào lớp nha</h2>
+    <p>Cô Hằng sẽ gửi tài khoản cho bạn nhé</p>
+    <input id="un" maxlength="32" placeholder="Tên đăng nhập" aria-label="Tên đăng nhập" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" enterkeyhint="next">
+    <div class="pwbox"><input id="pw" type="password" maxlength="64" placeholder="Mật khẩu" aria-label="Mật khẩu" autocomplete="current-password" enterkeyhint="go"><button type="button" id="pwe" aria-label="Hiện mật khẩu">👁</button></div>
     <button class="btn o" type="submit">Vào lớp thôi!</button>
   </form>
 </section>
@@ -163,6 +169,7 @@ body[data-scr=map] #inapp,body[data-scr=play] #inapp,body[data-scr=res] #inapp,b
 #home .pw{height:clamp(150px,34vh,300px)}
 #home .crew>div:last-child .pw{height:clamp(120px,26vh,230px)}
 .say{position:absolute;top:-6%;left:56%;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:6px 14px;font-weight:700;white-space:nowrap;animation:bob 2s ease-in-out infinite;z-index:2}
+@media(max-width:760px){#hsay{white-space:normal;width:max-content;max-width:46vw;left:50%;padding:4px 12px;font-size:14px;line-height:1.25;top:auto;bottom:82%}}
 .say::after{content:"";position:absolute;left:12px;bottom:-12px;border:8px solid transparent;border-top-color:var(--ink)}
 @keyframes bob{50%{transform:translateY(-6px)}}
 #home .row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;align-items:center;margin-top:8px}
@@ -191,6 +198,7 @@ body[data-scr=map] #inapp,body[data-scr=play] #inapp,body[data-scr=res] #inapp,b
 <section id="home" class="scr" aria-label="Màn hình chính">
   <div class="ttl sign"><h1 class="gt">Học Tiếng Trung cùng cô Hằng</h1><p>Tiếng Trung HSK1</p></div>
   <div class="crew"><div style="position:relative"><div class="say" id="hsay"></div><div id="hp1"></div></div></div>
+  <div id="acct"><b id="acn"></b><button id="blo" type="button">Đăng xuất</button></div>
   <div class="row"><button class="btn o" id="bplay">冒险 · Phiêu lưu</button><button class="btn" id="bcourse">课本 · Ôn theo giáo trình</button><button class="rbtn snd" aria-label="Bật/tắt âm thanh"></button></div>
 </section>
 
@@ -617,19 +625,39 @@ async function grab(url,size,onp){try{const r=await fetch(url);if(!r.ok||!r.body
  await new Promise(r=>setTimeout(r,Math.max(0,300-(Date.now()-t0))));
  $('#load .bar').style.display='none';$('#go1').style.display='inline-flex';$('#go1').focus();
 })();
-$('#go1').onclick=()=>{ac();SFX.pop();clearInterval(tipT);say('你好！',.9);goWho()};
+$('#go1').onclick=()=>{ac();SFX.pop();clearInterval(tipT);say('你好！',.9);enter()};
 const NM=()=>esc(S.name||'bạn');
 /* DEV: tài khoản Quân có toàn quyền: mở mọi màn, không mất tim, nút qua màn, gợi ý đáp án */
 /* Môi trường DEV (link dev3008 hoặc máy local): hiện đáp án ngay cạnh câu hỏi */
 const DEV=false;
 const GOD=()=>false;
 const godMark=()=>document.body.classList.toggle('god',GOD());
-function goWho(){setBg(0);$('#wp').innerHTML=pd(rnd([13,5]),'hop');$('#nm').value=S.name||'';show('who');setTimeout(()=>$('#nm').focus(),300)}
-$('#whof').onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim().replace(/\s+/g,' ');
- if(!v){$('#nm').classList.remove('bad');void $('#nm').offsetWidth;$('#nm').classList.add('bad');SFX.no();toast('Nhập tên trước nha~');return}
- S.name=v;save();track('sessions',Object.assign({player_id:S.pid,id:SID,name:v},envInfo()));SFX.ok();say('欢迎！',.9);goHome()};
+function goWho(){setBg(0);$('#wp').innerHTML=pd(rnd([13,5]),'hop');$('#un').value=S.user||'';$('#pw').value='';show('who');setTimeout(()=>$(S.user?'#pw':'#un').focus(),300)}
+/* tài khoản học viên do cô tạo trong trang quản lý (bảng students, đăng nhập qua hàm student_login) */
+async function rpc(fn,body){const r=await fetch(`${CFG.url.replace(/\/$/,'')}/rest/v1/rpc/${fn}`,{method:'POST',headers:Object.assign({apikey:CFG.key,'Content-Type':'application/json'},/^sb_/.test(CFG.key)?{}:{Authorization:'Bearer '+CFG.key}),body:JSON.stringify(body)});if(!r.ok)throw new Error('net');return r.json()}
+function shake(el){el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');SFX.no()}
+/* tiến độ (sao) lưu riêng theo từng tài khoản trên máy này */
+function useAcc(id,user,name){S.byU=S.byU||{};if(S.uid!==id){if(S.uid)S.byU[S.uid]={stars:S.stars,cs:S.cs};const p=S.byU[id];if(p){S.stars=p.stars||[];S.cs=p.cs||{}}else if(S.uid||Object.keys(S.byU).length){S.stars=[];S.cs={}}}
+ S.uid=id;S.pid=id;S.user=user;S.name=name;save()}
+$('#pwe').onclick=()=>{const i=$('#pw');i.type=i.type==='password'?'text':'password';i.focus()};
+$('#whof').onsubmit=async e=>{e.preventDefault();const u=$('#un').value.trim().toLowerCase(),p=$('#pw').value;
+ if(!u){shake($('#un'));toast('Nhập tên đăng nhập trước nha~');return}
+ if(!p){shake($('#pw'));toast('Nhập mật khẩu nữa nha~');return}
+ const bt=$('#whof .btn');bt.disabled=true;
+ try{const r=(await rpc('student_login',{p_user:u,p_pass:p}))[0]||{};
+  if(!r.id){shake($(r.err==='wrong'?'#pw':'#un'));toast(r.err==='locked'?'Sai nhiều lần quá, đợi 5 phút rồi thử lại nha':r.err==='inactive'?'Tài khoản đang tạm khoá, nhắn cô Hằng nhé':'Sai tên đăng nhập hoặc mật khẩu rồi~');return}
+  useAcc(r.id,r.username,r.name);$('#pw').value='';
+  track('sessions',Object.assign({player_id:S.pid,id:SID,name:S.name},envInfo()));SFX.ok();say('欢迎！',.9);goHome()}
+ catch(err){toast('Không kết nối được, kiểm tra mạng rồi thử lại nha')}
+ finally{bt.disabled=false}};
+$('#blo').onclick=()=>{SFX.tap();if(S.uid){S.byU=S.byU||{};S.byU[S.uid]={stars:S.stars,cs:S.cs}}S.uid=null;S.name='';save();goWho()};
+/* vào game: đã đăng nhập trên máy này thì kiểm tra tài khoản còn hoạt động rồi vào thẳng */
+async function enter(){if(!S.uid)return goWho();
+ try{const r=(await rpc('student_check',{p_id:S.uid}))[0];if(!r){S.byU=S.byU||{};S.byU[S.uid]={stars:S.stars,cs:S.cs};S.uid=null;S.name='';save();toast('Tài khoản đã bị khoá hoặc xoá, đăng nhập lại nha');return goWho()}
+  S.name=r.name;S.user=r.username;save()}catch(e){/* mất mạng: vẫn cho chơi */}
+ track('sessions',Object.assign({player_id:S.pid,id:SID,name:S.name},envInfo()));say('欢迎！',.9);goHome()}
 function goHome(){setBg(0);const n=rnd([13,5]);$('#hp1').innerHTML=pd(n,n===13?'wave':'hop');
- $('#hsay').innerHTML=`<span class="zh">你好！</span> Chào ${NM()}!`;show('home')}
+ $('#hsay').innerHTML=`<span class="zh">你好！</span> Chào ${NM()}!`;$('#acn').textContent='👤 '+(S.name||'');show('home')}
 $('#bplay').onclick=()=>{SFX.tap();MODE=null;LV=FREE;goMap()};
 $('#bcourse').onclick=()=>{SFX.tap();MODE=null;HSK=null;goCourses()};
 function pickCourse(i){MODE=CRS[i];LV=MODE.LV;goMap()}
