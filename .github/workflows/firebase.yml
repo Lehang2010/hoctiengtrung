@@ -1,22 +1,21 @@
-# Đẩy nhánh "firebase" lên Firebase Hosting mỗi khi có thay đổi.
-# Cần 1 secret trong repo: FIREBASE_SERVICE_ACCOUNT (nội dung file khóa JSON tải từ Firebase).
+# Đẩy nhánh "firebase" lên Firebase Hosting (project tiengtrungcohang-bc12a) mỗi khi có thay đổi.
+# Đăng nhập Google bằng Workload Identity Federation: không dùng file khóa, chỉ repo này mới dùng được.
 name: Deploy Firebase
 on:
   push:
     branches: [firebase]
   workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/572994874123/locations/global/workloadIdentityPools/github/providers/repo
+          service_account: github-deploy@tiengtrungcohang-bc12a.iam.gserviceaccount.com
       - name: Đẩy lên Firebase Hosting
-        env:
-          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: |
-          if [ -z "$SA" ]; then echo "Chưa có secret FIREBASE_SERVICE_ACCOUNT"; exit 1; fi
-          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          PROJECT=$(jq -r .project_id "$RUNNER_TEMP/sa.json")
-          echo "Project: $PROJECT"
-          npx --yes firebase-tools@13 deploy --only hosting --project "$PROJECT" --non-interactive
+        run: npx --yes firebase-tools@13 deploy --only hosting --project tiengtrungcohang-bc12a --non-interactive
