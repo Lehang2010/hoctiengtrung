@@ -335,6 +335,21 @@ body.nopy #lvls .lv:not(.crs) .py,body.nopy #play .py,body.nopy #play .mt small,
 .wtools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .wtools button{min-height:40px;padding:4px 14px;font-size:15px}
 .wpad.yay{animation:pop .5s}
+html,body,.card{overscroll-behavior:none}
+.wpad,.wpad canvas{-webkit-touch-callout:none;-webkit-user-drag:none}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  body.wq .thinker{display:none}
+  body.wq .pm{grid-template-rows:minmax(0,1fr)}
+  body.wq .card{padding:12px;gap:8px}
+  body.wq .card .q{font-size:16px}
+  body.wq .wr{gap:6px}
+  body.wq .wrw span{width:40px;height:40px;font-size:26px}
+  body.wq .wrh{gap:8px}body.wq .wrh .py{font-size:17px}
+  body.wq .wrh .spkbtn{width:44px;height:44px}
+  body.wq .wtools button{min-height:36px;padding:2px 10px;font-size:14px}
+}
+@media (max-height:640px) and (max-width:760px){body.wq .card .q{display:none}}
+@media (max-width:360px){.hud{gap:6px;flex-wrap:nowrap}.pill{padding:0 10px;height:40px}#hscore{min-width:0;padding:0 10px}#hearts svg{width:21px;height:21px}#hlv{font-size:14px}.hud .rbtn{width:40px;height:40px;flex:none}}
 .lv.soon:not(.crs){border-style:dashed;opacity:.75;cursor:default}.lv.soon .st{font-size:20px}
 .mc{position:relative;min-height:96px;border-radius:18px;border:3px solid var(--wood);background:#fff;box-shadow:0 4px 0 var(--wood2);font:800 17px var(--ui);color:var(--ink);padding:6px;transition:transform .25s}
 .mc .back{font-size:38px}.mc .front{display:none;flex-direction:column;align-items:center}
@@ -579,7 +594,13 @@ const drawSnd=()=>$$('.snd').forEach(b=>b.innerHTML=S.mute?IC.mute:IC.spk);
 
 /* ---------- screens & backgrounds ---------- */
 const URL_={};
-const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.dataset.scr=id};
+const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.dataset.scr=id;if(id==='map'||id==='play'||id==='res')armBack()};
+/* trình duyệt điện thoại: vuốt mép màn hình / nút back sẽ quay lại trong game thay vì thoát hẳn khỏi trang */
+let backArm=false;function armBack(){if(backArm)return;try{history.pushState({ht:1},'');backArm=true}catch(e){}}
+addEventListener('popstate',()=>{backArm=false;const s=document.body.dataset.scr;
+ if(s==='play'){armBack();if(!$('#fb').classList.contains('on'))toast('Muốn thoát màn thì bấm nút ‹ ở góc trên nha');return}
+ if(s==='map'){armBack();$('#mback').click();return}
+ if(s==='res'){armBack();goMap()}});
 let vidOK=false;
 function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');if(v&&v.play&&!window.VID_NOTAP)v.play().catch(()=>{});if(vidOK){st.classList.remove('img');return}n=3}const k='bg'+n+(n>=4&&innerWidth<900&&innerHeight>innerWidth?'-m':'');$('#bgi').style.backgroundImage=`url("${URL_[k]||'assets/'+k+'.webp'+(n>=4?'?v='+BGV:'')}")`;st.classList.add('img')}
 /* nền riêng theo cấp HSK: HSK 5 là cung điện (bg4 hành lang, bg5 điện chính); điện thoại dọc dùng bản cắt dọc nhẹ hơn */
@@ -732,7 +753,7 @@ function hud(lost){const l=LV[G.lv],n=G.qs.length;
  $('#hscore').textContent=G.score;
  $('#pbar').style.width=(G.qi/n*100)+'%';$('#pnum').textContent=`${Math.min(G.qi+1,n)}/${n}`}
 const BUB=['？','嗯…','想一想','是什么？'];
-function renderQ(){const q=G.qs[G.qi];G.lock=false;
+function renderQ(){const q=G.qs[G.qi];G.lock=false;document.body.classList.toggle('wq',q.t==='write');
  $('#think').innerHTML=`${pd(THINK[G.qi%THINK.length],'think')}<div class="tb">${rnd(BUB)}</div>`;
  let h=`<span class="tag zh">${TAG[q.t]}</span><p class="q">${ASK[q.t]}</p>`;
  const card=$('#card');
@@ -786,7 +807,13 @@ const W8=(()=>{
   p.style.strokeDasharray=`${L} ${L}`;p.style.strokeDashoffset=L;g.appendChild(p);
   return new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>{p.style.transition=`stroke-dashoffset ${ms}ms cubic-bezier(.35,.1,.3,1)`;p.style.strokeDashoffset=0;setTimeout(res,ms)})))}
  function size(){if(!pad||!pad.isConnected)return;S=pad.clientWidth||300;const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(S*dpr);cv.height=Math.round(S*dpr);ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0)}
- addEventListener('resize',()=>{if(cv&&cv.isConnected)size()});
+ /* khung viết tự co cho vừa màn hình: màn thấp (iPhone SE, trình duyệt Zalo/Facebook) không bị khuất nửa dưới */
+ function fit(){if(!pad||!pad.isConnected)return;const card=$('#card');pad.style.width='';
+  let w=pad.offsetWidth;const over=card.scrollHeight-card.clientHeight;
+  if(over>0)w=Math.max(170,w-over-2);pad.style.width=w+'px';size()}
+ let rt;const onRs=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(cv&&cv.isConnected&&!stroke){fit();if(data)redrawAll()}},120)};
+ addEventListener('resize',onRs);if(window.visualViewport)visualViewport.addEventListener('resize',onRs);
+ function redrawAll(){const st=stamps;stamps=[];ctx.fillStyle=INK;st.forEach(s=>dot(...s))}
  const R=()=>S*.047;
  function dot(x,y,r){ctx.beginPath();ctx.arc(x,y,Math.max(.4,r),0,7);ctx.fill();stamps.push([x,y,r])}
  function seg(x1,y1,r1,x2,y2,r2){const d=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.ceil(d/(Math.min(r1,r2)*.18+.35)));for(let i=1;i<=n;i++){const t=i/n;dot(x1+(x2-x1)*t,y1+(y2-y1)*t,r1+(r2-r1)*t)}}
@@ -826,7 +853,9 @@ const W8=(()=>{
   miss++;missK++;SFX.no();redraw('#e2553f');setTimeout(()=>cv.classList.add('fade'),250);
   if(j==='rev')msg('Ngược chiều rồi nè! Viết lại theo hướng mũi tên đỏ nha');else status();
   if(j==='rev'||missK>=2)hint()}
- function init(q0){q=q0;chars=[...q.h];ci=0;miss=0;pad=$('#wpad');cv=$('#wcv');size();
+ function init(q0){q=q0;chars=[...q.h];ci=0;miss=0;pad=$('#wpad');cv=$('#wcv');fit();requestAnimationFrame(fit);
+  /* iOS (Safari, Zalo, Facebook): chặn cuộn/vuốt trang khi đặt bút lên khung viết */
+  const stop=e=>{if(e.cancelable)e.preventDefault()};['touchstart','touchmove','gesturestart'].forEach(ev=>pad.addEventListener(ev,stop,{passive:false}));
   cv.onpointerdown=e=>{if(busy||G.lock||!data)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}clearCv();stroke=[];add(e,true)};
   cv.onpointermove=e=>{if(!stroke)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[];(ev.length?ev:[e]).forEach(x=>add(x))};
   cv.onpointerup=cv.onpointercancel=e=>{if(!stroke)return;tail();const s=stroke;stroke=null;B=null;if(!W8.free)end(s)};
