@@ -1,0 +1,22 @@
+# Đẩy nhánh "firebase" lên Firebase Hosting mỗi khi có thay đổi.
+# Cần 1 secret trong repo: FIREBASE_SERVICE_ACCOUNT (nội dung file khóa JSON tải từ Firebase).
+name: Deploy Firebase
+on:
+  push:
+    branches: [firebase]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đẩy lên Firebase Hosting
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "Chưa có secret FIREBASE_SERVICE_ACCOUNT"; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          PROJECT=$(jq -r .project_id "$RUNNER_TEMP/sa.json")
+          echo "Project: $PROJECT"
+          npx --yes firebase-tools@13 deploy --only hosting --project "$PROJECT" --non-interactive
