@@ -87,7 +87,7 @@ main{max-width:1240px;margin:0 auto;padding:18px max(3vw,12px) 40px;display:flex
 <div id="app" hidden>
 <header>
   <h1>Quản trị<span class="hide-m"> · Học Tiếng Trung cùng cô Hằng</span></h1>
-  <nav class="tabs"><button data-tab="stats" class="on">Thống kê</button><button data-tab="bank">Bộ câu hỏi</button></nav>
+  <nav class="tabs"><button data-tab="stats" class="on">Thống kê</button><button data-tab="bank">Bộ câu hỏi</button><button data-tab="acc">Tài khoản</button></nav>
   <span id="upd"></span>
   <button class="btn w" id="bref">Làm mới</button>
   <button class="btn w" id="bout">Đăng xuất</button>
@@ -121,7 +121,7 @@ td{white-space:nowrap}
 .st{display:inline-block;padding:1px 10px;border-radius:99px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
 .st.win{background:var(--green)}.st.lose{background:var(--red)}.st.quit{background:#b8a58c}
 .empty{padding:26px;text-align:center;color:var(--ink2)}
-@media(max-width:700px){table{font-size:14px}.hide-m{display:none}#upd{display:none}.tools h2{flex-basis:100%}}
+@media(max-width:700px){table{font-size:14px}.hide-m{display:none}#upd{display:none}.tools h2{flex-basis:100%}header .tabs{order:5;flex-basis:100%;justify-content:space-between}header .tabs button{flex:1;padding:4px 8px}}
 </style>
   <div class="card">
     <div class="tools"><h2>Học viên <span class="muted" id="pc"></span></h2><input id="q" type="search" placeholder="Tìm tên học viên" aria-label="Tìm tên"><button class="btn w" id="csv1">Tải CSV</button></div>
@@ -202,6 +202,36 @@ td{white-space:nowrap}
   <div class="card sec" id="secW"></div>
   <div class="card sec" id="secF"></div>
   <div class="card sec" id="secO"></div>
+</main>
+<style>
+#tAcc{display:flex;flex-direction:column;gap:16px}
+#af{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;align-items:end}
+#af label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--ink2)}
+#af input,#tAcc .tools input{min-height:44px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:16px;width:100%}
+.pwrow{display:flex;gap:6px}.pwrow input{flex:1;min-width:0}
+#aerr{color:#c0392b;font-weight:700;min-height:1.2em;grid-column:1/-1}
+#anew{display:none;background:#eaf7e6;border:2px dashed var(--green);border-radius:16px;padding:12px 14px;font-size:15px}
+#anew.on{display:block}#anew code{font-size:17px;font-weight:800;background:#fff;padding:2px 8px;border-radius:8px}
+#at td .btn{min-height:34px;padding:2px 12px;font-size:14px}
+#at tr.off td{opacity:.5}#at tr.off td:last-child{opacity:1}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+<main id="tAcc" hidden>
+  <div class="card"><h2>Tạo tài khoản học viên</h2>
+    <form id="af" autocomplete="off">
+      <label>Họ và tên<input id="aname" maxlength="60" placeholder="VD: Nguyễn Minh Anh" required></label>
+      <label>Tên đăng nhập<input id="auser" maxlength="32" placeholder="VD: minhanh" autocapitalize="none" spellcheck="false" required></label>
+      <label>Mật khẩu<span class="pwrow"><input id="apass" maxlength="64" placeholder="Ít nhất 4 ký tự" autocomplete="new-password" required><button type="button" class="btn w sm" id="agen" title="Tạo mật khẩu ngẫu nhiên">🎲</button></span></label>
+      <label>Ghi chú (lớp, SĐT…)<input id="anote" maxlength="120" placeholder="Không bắt buộc"></label>
+      <button class="btn" id="abtn" style="justify-content:center">＋ Tạo tài khoản</button>
+      <div id="aerr" role="alert"></div>
+    </form>
+    <div id="anew"></div>
+  </div>
+  <div class="card">
+    <div class="tools" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0;flex:1 1 220px">Danh sách tài khoản <span id="acnt" class="muted"></span></h2><input id="aq" placeholder="Tìm theo tên…" style="width:min(260px,100%)"></div>
+    <div style="overflow:auto"><table id="at"><thead><tr><th>Họ và tên</th><th>Tên đăng nhập</th><th>Ghi chú</th><th>Đăng nhập gần nhất</th><th>Tạo lúc</th><th></th></tr></thead><tbody></tbody></table></div>
+  </div>
 </main>
 </div>
 
@@ -393,7 +423,41 @@ $('#bhist').onclick=async()=>{let v=[];try{if(!DEMO)v=await api(`question_bank_v
  <div class="hist">${v.length?v.map(x=>`<div><span><b>${fmt(x.created_at)}</b><br>${esc(x.note||'')} · ${esc(x.created_by||'')}</span><button class="btn w sm" data-ver="${x.id}">Chép vào nháp</button></div>`).join(''):'<p class="muted">Chưa có lần publish nào.</p>'}</div>`;
  $('#dr').classList.add('on');$('#drx').onclick=close;
  $('#drp').querySelectorAll('[data-ver]').forEach(b=>b.onclick=async()=>{const r=await api(`question_bank_versions?id=eq.${b.dataset.ver}&select=data`);if(r[0]&&confirm('Chép bản này vào bản nháp? Bản nháp hiện tại sẽ bị thay thế.')){B=HTQB.normalize(clone(r[0].data));SET='free';cur=0;close();touchBank(1)}})};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#tStats').hidden=b.dataset.tab!=='stats';$('#tBank').hidden=b.dataset.tab!=='bank';$('#bref').hidden=b.dataset.tab!=='stats';if(b.dataset.tab==='bank'&&!B)bankLoad()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#tStats').hidden=b.dataset.tab!=='stats';$('#tBank').hidden=b.dataset.tab!=='bank';$('#tAcc').hidden=b.dataset.tab!=='acc';if(b.dataset.tab==='acc')accLoad();$('#bref').hidden=b.dataset.tab!=='stats';if(b.dataset.tab==='bank'&&!B)bankLoad()});
+
+/* ---------- tài khoản học viên ---------- */
+let ACC=[];
+const slug=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,'');
+function genPass(){const a='abcdefghjkmnpqrstuvwxyz',d='23456789',r=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;let p='';for(let i=0;i<4;i++)p+=a[r(a.length)];for(let i=0;i<4;i++)p+=d[r(d.length)];return p}
+async function rpcA(fn,body){return api('rpc/'+fn,{method:'POST',body:JSON.stringify(body)})}
+async function accLoad(){if(DEMO){ACC=[];return accRender()}
+ try{ACC=await api('students?select=id,username,name,note,active,last_login,created_at&order=created_at.desc')||[];accRender()}
+ catch(e){if(e.message==='auth')return showLogin('Phiên đăng nhập đã hết, đăng nhập lại nhé.');$('#aerr').textContent='Không tải được danh sách: '+e.message}}
+function accRender(){const f=slug($('#aq').value);const L=ACC.filter(a=>!f||slug(a.name+' '+a.username+' '+a.note).includes(f));
+ $('#acnt').textContent=`(${ACC.filter(a=>a.active).length} đang dùng / ${ACC.length})`;
+ $('#at tbody').innerHTML=L.length?L.map(a=>`<tr data-id="${a.id}" class="${a.active?'':'off'}"><td class="nm">${esc(a.name)}</td><td><b>${esc(a.username)}</b></td><td>${esc(a.note)}</td><td>${a.last_login?fmt(a.last_login):'—'}</td><td>${fmt(a.created_at)}</td><td><div class="acts"><button class="btn w sm" data-a="pw">Đổi mật khẩu</button><button class="btn w sm" data-a="tg">${a.active?'Khoá':'Mở khoá'}</button><button class="btn w sm" data-a="del">Xoá</button></div></td></tr>`).join(''):`<tr><td colspan="6" class="muted">${ACC.length?'Không có ai khớp.':'Chưa có tài khoản nào. Tạo ở khung phía trên nhé.'}</td></tr>`}
+function showNew(name,user,pass,title){$('#anew').innerHTML=`<b>${title}</b> Gửi cho <b>${esc(name)}</b>:<br>Tên đăng nhập: <code>${esc(user)}</code> · Mật khẩu: <code>${esc(pass)}</code> <button class="btn w sm" id="acopy" type="button">📋 Chép</button><div class="muted" style="margin-top:4px">Mật khẩu chỉ hiện lần này. Quên thì bấm “Đổi mật khẩu” để đặt lại.</div>`;$('#anew').classList.add('on');
+ $('#acopy').onclick=()=>{navigator.clipboard?.writeText(`Học Tiếng Trung cùng cô Hằng\nLink: ${location.origin}${location.pathname.replace(/admin\/?(index\.html)?$/,'')}\nTên đăng nhập: ${user}\nMật khẩu: ${pass}`);$('#acopy').textContent='✓ Đã chép'}}
+let userTouched=false;
+$('#aname').oninput=()=>{if(!userTouched)$('#auser').value=slug($('#aname').value).slice(0,32)};
+$('#auser').oninput=()=>{userTouched=!!$('#auser').value;$('#auser').value=$('#auser').value.toLowerCase().replace(/[^a-z0-9._-]/g,'')};
+$('#agen').onclick=()=>{$('#apass').value=genPass()};
+$('#aq').oninput=accRender;
+$('#af').onsubmit=async e=>{e.preventDefault();$('#aerr').textContent='';const name=$('#aname').value.trim(),user=$('#auser').value.trim(),pass=$('#apass').value;
+ if(!/^[a-z0-9._-]{3,32}$/.test(user))return $('#aerr').textContent='Tên đăng nhập 3–32 ký tự, chỉ gồm chữ thường không dấu, số, dấu chấm, gạch.';
+ if(pass.length<4)return $('#aerr').textContent='Mật khẩu cần ít nhất 4 ký tự.';
+ if(DEMO)return $('#aerr').textContent='Chưa kết nối Supabase.';
+ $('#abtn').disabled=true;
+ try{await rpcA('admin_create_student',{p_user:user,p_pass:pass,p_name:name,p_note:$('#anote').value.trim()});showNew(name,user,pass,'✅ Đã tạo tài khoản.');
+  $('#af').reset();userTouched=false;accLoad()}
+ catch(err){$('#aerr').textContent=/duplicate|unique/i.test(err.message)?'Tên đăng nhập này đã có người dùng, chọn tên khác nhé.':'Không tạo được: '+err.message}
+ finally{$('#abtn').disabled=false}};
+$('#at').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('tr').dataset.id,a=ACC.find(x=>x.id===id);if(!a)return;
+ try{if(b.dataset.a==='pw'){const p=prompt(`Mật khẩu mới cho ${a.name} (${a.username}):`,genPass());if(p==null)return;if(p.length<4)return alert('Mật khẩu cần ít nhất 4 ký tự.');
+   await rpcA('admin_set_password',{p_id:id,p_pass:p});showNew(a.name,a.username,p,'🔑 Đã đổi mật khẩu.');scrollTo({top:0,behavior:'smooth'})}
+  else if(b.dataset.a==='tg'){await api('students?id=eq.'+id,{method:'PATCH',body:JSON.stringify({active:!a.active})});accLoad()}
+  else if(b.dataset.a==='del'){if(!confirm(`Xoá hẳn tài khoản ${a.name} (${a.username})? Kết quả học cũ vẫn còn trong Thống kê.`))return;await api('students?id=eq.'+id,{method:'DELETE'});accLoad()}}
+ catch(err){if(err.message==='auth')return showLogin('Phiên đăng nhập đã hết, đăng nhập lại nhé.');alert('Lỗi: '+err.message)}};
 addEventListener('beforeunload',e=>{if(saving||saveT&&!DRAFTAT){e.preventDefault()}});
 
 /* ---------- sample data when not connected ---------- */
