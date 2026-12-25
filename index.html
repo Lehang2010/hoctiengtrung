@@ -714,7 +714,7 @@ function goCourses(){setBg(themeBg(HSK));warmBg(HSK);inCourses=true;const G=shel
  show('map')}
 $('#mback').innerHTML=IC.back;$('#pback').innerHTML=IC.back;
 $('#mback').onclick=()=>{SFX.tap();if(MODE&&!inCourses){MODE=null;goCourses()}else if(inCourses&&HSK!=null){HSK=null;goCourses()}else{MODE=null;HSK=null;LV=FREE;goHome()}};
-$('#pback').onclick=()=>{SFX.tap();if(G&&!G.logged)logPlay('quit');hush();goMap()};
+$('#pback').onclick=()=>{SFX.tap();if(PV){parent.postMessage({type:'pvclose'},location.origin);return}if(G&&!G.logged)logPlay('quit');hush();goMap()};
 document.addEventListener('click',e=>{if(e.target.closest('.snd')){S.mute=!S.mute;save();drawSnd();if(S.mute)hush();else SFX.pop()}});
 drawSnd();
 
@@ -751,6 +751,15 @@ $('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;if(b.dataset
 
 /* ---------- game ---------- */
 let G=null;
+/* xem thử từ trang quản lý (?pv): nhận câu hỏi qua postMessage, hiện y như game thật, không ghi dữ liệu */
+const PV=new URLSearchParams(location.search).has('pv');
+if(PV){CFG.track=false;document.documentElement.classList.add('pv')}
+function pvShow(d){const l={zh:d.zh||'预览',vi:d.vi||'Xem thử',py:'',bg:d.bg||1};LV=[l];MODE=d.hsk?{id:'pv',hsk:+d.hsk,name:'',zh:'',LV}:null;HSK=d.hsk?+d.hsk:null;
+ if(!S.name)S.name='Học viên';document.body.classList.toggle('nopy',NOPY());
+ G={lv:0,qs:d.qs,qi:d.i||0,hearts:3,score:0,streak:0,best:0,right:0,lock:false,t0:Date.now(),logged:true};setBg(l.bg);
+ G.qs.forEach(q=>{if(q.t==='write')[...q.h].forEach(c=>hzLoad(c).catch(()=>{}))});show('play');hud();renderQ()}
+if(PV)addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='pv')pvShow(e.data)});
+if(PV)addEventListener('load',()=>parent.postMessage({type:'pvready'},location.origin));
 function start(i){godMark();document.body.classList.toggle('nopy',NOPY());G={lv:i,qs:buildQ(i),qi:0,hearts:3,score:0,streak:0,best:0,right:0,lock:false,t0:Date.now(),logged:false};setBg(LV[i].bg);G.qs.forEach(q=>{if(q.t==='write')[...q.h].forEach(c=>hzLoad(c).catch(()=>{}))});show('play');hud();renderQ();SFX.open()}
 function hud(lost){const l=LV[G.lv],n=G.qs.length;
  $('#hlv').innerHTML=MODE?`Bài ${G.lv+1} · <span class="zh">${l.zh}</span>`:`Màn ${G.lv+1} · <span class="zh">${l.zh}</span> <span class="vi">${l.vi}</span>`;
@@ -946,6 +955,7 @@ function feedback(ok,q,gain,lost){const b=$('#fbb'),angry=!ok&&lost>=3;
  ok?confetti():rain();setTimeout(()=>say(sayText(q)),350);
  $('#fbgo').onclick=next}
 function next(){SFX.tap();$('#fb').classList.remove('on');hush()
+ if(PV){G.qi=(G.qi+1)%G.qs.length;G.hearts=Math.max(G.hearts,1);G.lock=false;hud();renderQ();return}
  if(G.hearts<=0)return result(false);
  G.qi++;if(G.qi>=G.qs.length)return result(true);
  /* màn dài (30–40 câu): qua mỗi 10 câu được tặng 1 tim (tối đa 5) */

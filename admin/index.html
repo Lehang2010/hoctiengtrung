@@ -237,6 +237,21 @@ td{white-space:nowrap}
 </div>
 
 <style>
+
+.pvl{display:flex;flex-direction:column;gap:10px}
+.pvc{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
+.pvc:hover{border-color:var(--green)}.pvt{font-weight:800;color:var(--green2);font-size:14px}
+.pvq{font-size:16px}.pvq.big{font-size:20px}.pvq .blank{background:#dff3d4;color:#2d6b16;font-weight:800;border-bottom:3px solid #6bb64a;padding:0 4px;border-radius:4px}
+.pvo{display:flex;flex-wrap:wrap;gap:6px}.pvo>span{background:#f6ecdc;border-radius:10px;padding:4px 10px;font-size:15px}
+.pvo>span.ok{background:#dff3d4;color:#2d6b16;font-weight:800;box-shadow:inset 0 0 0 2px #6bb64a}.pvo small{opacity:.6;margin-right:2px}
+.pvv{color:var(--ink2);font-size:14px}.pvgo{align-self:flex-end;font-size:13px;font-weight:800;color:var(--blue,#3b82c4)}
+.pvn{background:#eef6ff;border-radius:10px;font-weight:800;color:#2f6fb0;line-height:1.1;padding:2px 0;min-height:40px;cursor:pointer}
+#pvbox{position:fixed;inset:0;z-index:40;background:rgba(40,28,12,.55);display:none;align-items:center;justify-content:center;padding:10px}
+#pvbox.on{display:flex}
+.pvph{display:flex;flex-direction:column;gap:8px;height:min(860px,100%);aspect-ratio:390/820;max-width:100%}
+.pvbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bg);border-radius:14px;padding:6px 10px}.pvbar b{flex:1}.pvbar .muted{font-size:12px;flex-basis:100%;order:3}
+#pvif{flex:1;width:100%;border:10px solid #222;border-radius:34px;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+@media(max-width:600px){#pvbox{padding:0}.pvph{height:100%;width:100%;aspect-ratio:auto}#pvif{border:0;border-radius:0}.pvbar{border-radius:0}}
 #dr{position:fixed;inset:0;background:rgba(50,35,15,.4);display:none;justify-content:flex-end;z-index:20}
 #dr.on{display:flex}
 #dr .pane{width:min(520px,100%);height:100%;overflow:auto;background:var(--bg);padding:20px;box-shadow:-10px 0 30px rgba(0,0,0,.2);animation:slide .25s ease}
@@ -375,7 +390,7 @@ function renderBank(){if(!B)return;if(SET!=='free'&&!B.courses[SET])SET='free';c
  ['W','F','O'].forEach(k=>{const S=SEC[k],rows=(L&&L[k])||[];
   $('#sec'+k).innerHTML=`<h2>${S.title} <small>${rows.length} ${k==='W'?'từ':'câu'}</small></h2><p class="hint">${S.hint}</p>
   <div class="scroll"><div class="rows2"><div class="grid g${k} hd"><span></span>${S.cols.map(c=>`<span>${c[1]}</span>`).join('')}<span></span></div>
-  ${rows.map((r,i)=>`<div class="grid g${k}"><span class="n">${i+1}</span>${S.cols.map(([f,lab,cls,fm])=>`<input aria-label="${lab}" class="${cls||''}" data-k="${k}" data-i="${i}" data-f="${f}" data-fm="${fm||''}" value="${esc(fmtIn(r[f],fm))}">`).join('')}<button class="del" data-del="${k}" data-i="${i}" aria-label="Xoá dòng ${i+1}">×</button></div>`).join('')}</div></div>
+  ${rows.map((r,i)=>`<div class="grid g${k}">${k==='W'?`<span class="n">${i+1}</span>`:`<button class="n pvn" data-pvrow="${k}" data-i="${i}" title="Xem câu này như trong game">${i+1}<br>▶</button>`}${S.cols.map(([f,lab,cls,fm])=>`<input aria-label="${lab}" class="${cls||''}" data-k="${k}" data-i="${i}" data-f="${f}" data-fm="${fm||''}" value="${esc(fmtIn(r[f],fm))}">`).join('')}<button class="del" data-del="${k}" data-i="${i}" aria-label="Xoá dòng ${i+1}">×</button></div>`).join('')}</div></div>
   <div class="addrow"><button class="btn w sm" data-add="${k}">+ Thêm ${k==='W'?'từ':'câu'}</button><button class="btn w sm" data-bulkbtn="${k}">Dán nhiều dòng</button></div>
   <div class="bulk" id="bulk${k}"><div class="hint" style="margin:0">${S.bulk}</div><textarea id="bt${k}"></textarea><div><button class="btn sm" data-bulkadd="${k}">Thêm vào danh sách</button></div></div>`});
  status()}
@@ -383,6 +398,7 @@ $('#tBank').addEventListener('input',e=>{const t=e.target;if(!B)return;if(t.data
  if(t.dataset.lk){L[t.dataset.lk]=t.dataset.lk==='bg'?+t.value:t.value;if(t.dataset.lk==='vi'){const b=$(`#lvtabs [data-lv="${cur}"]`);if(b)b.firstChild.textContent=`${SET==='free'?(cur+1)+'. ':''}${t.value||'Mới'} `}touchBank();return}
  if(t.dataset.k){L[t.dataset.k][+t.dataset.i][t.dataset.f]=fmtOut(t.value,t.dataset.fm);touchBank()}});
 $('#tBank').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!B)return;const V=LVS(),L=V[cur];
+ if(t.dataset.pvrow){const c=HTQB.compile([L])[0],q=(c&&c[t.dataset.pvrow]||[])[+t.dataset.i];if(!q){alert('Câu này chưa đủ thông tin (cần đáp án và 3 lựa chọn nhiễu, hoặc ít nhất 2 mảnh để xếp).');return}pvGame([q],0);return}
  if(t.dataset.set){SET=t.dataset.set==='free'?'free':+t.dataset.set;cur=0;renderBank();return}
  if(t.dataset.addset){B.courses.push({id:'c'+Date.now().toString(36),name:'',zh:'',levels:[]});SET=B.courses.length-1;cur=0;touchBank(1);const i=$('#setform input');if(i)i.focus();return}
  if(t.dataset.delset){const c=B.courses[SET];if(confirm(`Xoá giáo trình "${c.name||'chưa đặt tên'}" cùng toàn bộ ${(c.levels||[]).length} bài?`)){B.courses.splice(SET,1);SET='free';cur=0;touchBank(1)}return}
@@ -402,23 +418,47 @@ $('#bpub').onclick=async()=>{const errs=HTQB.validate(B);if(errs.length)return s
   PUB=clone(B);PUBAT=DRAFTAT=new Date().toISOString();setNames(PUB);alert('Đã publish xong!')}catch(e){alert('Publish chưa được: '+e.message.slice(0,200))}
  b.textContent='Publish';status()};
 $('#breset').onclick=()=>{if(confirm('Bỏ hết thay đổi trong bản nháp, quay về bộ câu hỏi đang chạy?')){B=clone(live());touchBank(1)}};
+/* ---------- Xem thử: liệt kê đủ đáp án (đúng tô xanh) + bấm để xem y như trong game ---------- */
+const HS=()=>SET==='free'?0:(+(B.courses[SET]||{}).hsk||0);
+const QOPT=h=>({n:!h?20:h>=5?40:h>=3?30:20,nopy:h>=3,nowrite:h===4,extra:h===3||h===4});
+const QT={mean:'Chọn nghĩa',listen:'Nghe chọn chữ',rev:'Chọn chữ Hán',tone:'Chọn pinyin',tf:'Đúng hay sai',match:'Nối cặp',fill:'Điền từ',order:'Xếp câu',py:'Nhìn pinyin',lmean:'Nghe hiểu',sent:'Hiểu câu',memo:'Lật thẻ',write:'Viết chữ',pick:'Chọn câu đúng',half:'Ghép nửa câu',lsent:'Nghe câu',flash:'⚡ Tia chớp'};
+const zh=t=>`<span class="zh">${esc(t)}</span>`;
+function pvOpts(ok,bad,isZh){const f=isZh?zh:esc;return`<div class="pvo"><span class="ok">✓ ${f(ok)}</span>${(bad||[]).map(x=>`<span>${f(x)}</span>`).join('')}</div>`}
+function pvCard(q){const vi=q.v?`<div class="pvv">${esc(q.v)}</div>`:'';
+ switch(q.t){
+  case 'mean':case 'flash':return`<div class="pvq">${zh(q.h)} <span class="muted">${esc(q.p)}</span> nghĩa là gì?</div>${pvOpts(q.a,q.o)}`;
+  case 'lmean':return`<div class="pvq">🔊 Nghe ${zh(q.h)} <span class="muted">${esc(q.p)}</span> → chọn nghĩa</div>${pvOpts(q.a,q.o)}`;
+  case 'listen':return`<div class="pvq">🔊 Nghe ${zh(q.h)} <span class="muted">${esc(q.p)}</span> → chọn chữ</div>${pvOpts(q.h,q.o,1)}${vi}`;
+  case 'rev':return`<div class="pvq">"${esc(q.v)}" là chữ nào?</div>${pvOpts(q.h,q.o,1)}`;
+  case 'py':return`<div class="pvq">Pinyin <b>${esc(q.p)}</b> là chữ nào?</div>${pvOpts(q.h,q.o,1)}${vi}`;
+  case 'tone':return`<div class="pvq">${zh(q.h)} đọc là?</div>${pvOpts(q.a,q.o)}${vi}`;
+  case 'tf':return`<div class="pvq">${zh(q.h)} = "${esc(q.c)}"?</div><div class="pvo"><span class="${q.ok?'ok':''}">${q.ok?'✓ ':''}Đúng</span><span class="${q.ok?'':'ok'}">${q.ok?'':'✓ '}Sai</span></div><div class="pvv">Nghĩa đúng: ${esc(q.v)}</div>`;
+  case 'fill':return`<div class="pvq zh big">${esc(q.s[0])}<span class="blank">${esc(q.a)}</span>${esc(q.s[1])}</div>${pvOpts(q.a,q.o,1)}${vi}`;
+  case 'pick':return`<div class="pvq">Câu nào viết đúng?</div>${pvOpts(q.a,q.o,1)}${vi}`;
+  case 'half':return`<div class="pvq">${zh(q.h)} … ghép với?</div>${pvOpts(q.a,q.o,1)}${vi}`;
+  case 'sent':return`<div class="pvq">${zh(q.h)} nghĩa là?</div>${pvOpts(q.a,q.o)}`;
+  case 'lsent':return`<div class="pvq">🔊 Nghe ${zh(q.h)} → chọn nghĩa</div>${pvOpts(q.a,q.o)}`;
+  case 'order':return`<div class="pvq">Xếp đúng:</div><div class="pvo">${q.w.map((t,i)=>`<span class="ok"><small>${i+1}</small> ${zh(t)}</span>`).join('')}</div>${q.ans.length>1?`<div class="pvv">Cũng đúng: ${q.ans.slice(1).map(zh).join(' / ')}</div>`:''}${vi}`;
+  case 'match':case 'memo':return`<div class="pvq">Các cặp đúng:</div><div class="pvo">${q.pairs.map(p=>`<span class="ok">${zh(p[0])} ↔ ${esc(p[2])}</span>`).join('')}</div>`;
+  case 'write':return`<div class="pvq">Viết ${zh(q.h)} <span class="muted">${esc(q.p)}</span></div>${vi}`;
+  default:return`<div class="pvq">${esc(JSON.stringify(q)).slice(0,200)}</div>`}}
+/* khung điện thoại chạy chính game thật ở chế độ xem thử */
+let PVF=null,PVREADY=false,PVMSG=null;
+function pvGame(qs,i,meta){const L=meta||LVS()[cur]||{};PVMSG={type:'pv',qs,i:i||0,hsk:meta?meta.hsk||0:HS()||0,bg:+L.bg||1,zh:L.zh||'',vi:L.vi||''};
+ let box=$('#pvbox');if(!box){box=document.createElement('div');box.id='pvbox';box.innerHTML=`<div class="pvph"><div class="pvbar"><b>Xem như trên điện thoại</b><span class="muted">Trả lời thử được · bấm “Tiếp tục” sang câu sau</span><button class="btn w sm" id="pvx">Đóng</button></div><iframe id="pvif" title="Xem thử như trong game" src="../index.html?pv=1"></iframe></div>`;document.body.appendChild(box);
+  $('#pvx').onclick=()=>box.classList.remove('on');box.onclick=e=>{if(e.target===box)box.classList.remove('on')};PVF=$('#pvif')}
+ box.classList.add('on');if(PVREADY)PVF.contentWindow.postMessage(PVMSG,location.origin)}
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.type==='pvready'){PVREADY=true;if(PVMSG&&PVF)PVF.contentWindow.postMessage(PVMSG,location.origin)}if(e.data.type==='pvclose'){const b=$('#pvbox');if(b)b.classList.remove('on')}});
+let PVQS=[];
 $('#bprev').onclick=()=>{const l=HTQB.compile(LVS())[cur];if(!l)return;const errs=HTQB.checkLevels([LVS()[cur]],'Mục này:');
  if(errs.length){alert('Màn này chưa đủ câu để xem thử:\n'+errs.join('\n'));return}
- const T={mean:'Chọn nghĩa',listen:'Nghe chọn chữ',rev:'Chọn chữ Hán',tone:'Chọn pinyin',tf:'Đúng hay sai',match:'Nối cặp',fill:'Điền từ',order:'Xếp câu',py:'Nhìn pinyin',lmean:'Nghe hiểu',sent:'Hiểu câu',memo:'Lật thẻ',write:'Viết chữ'};
- const qs=HTQB.buildQ(l),txt=q=>q.t==='mean'?`<span class="zh">${esc(q.h)}</span> → <b>${esc(q.a)}</b> <span class="muted">(nhiễu: ${q.o.map(esc).join(', ')})</span>`:
-  q.t==='listen'?`Nghe "${esc(q.p)}" → <b class="zh">${esc(q.h)}</b> <span class="muted">(nhiễu: ${q.o.map(esc).join(', ')})</span>`:
-  q.t==='rev'?`"${esc(q.v)}" → <b class="zh">${esc(q.h)}</b> <span class="muted">(nhiễu: ${q.o.map(esc).join(', ')})</span>`:
-  q.t==='tone'?`<span class="zh">${esc(q.h)}</span> → <b>${esc(q.a)}</b> <span class="muted">(nhiễu: ${q.o.map(esc).join(', ')})</span>`:
-  q.t==='tf'?`<span class="zh">${esc(q.h)}</span> = ${esc(q.c)}? → <b>${q.ok?'Đúng':'Sai'}</b>`:
-  q.t==='py'?`${esc(q.p)} → <b class="zh">${esc(q.h)}</b> <span class="muted">(nhiễu: ${q.o.map(esc).join(', ')})</span>`:
-  q.t==='lmean'?`Nghe "<span class="zh">${esc(q.h)}</span>" → <b>${esc(q.a)}</b> <span class="muted">(nhiễu: ${q.o.map(esc).join(', ')})</span>`:
-  q.t==='write'?`Viết <b class="zh">${esc(q.h)}</b> ${esc(q.p)} – ${esc(q.v)}`:
-  q.t==='sent'?`<span class="zh">${esc(q.h)}</span> → <b>${esc(q.a)}</b>`:
-  (q.t==='match'||q.t==='memo')?q.pairs.map(p=>`<span class="zh">${esc(p[0])}</span> – ${esc(p[2])}`).join(' · '):
-  q.t==='fill'?`<span class="zh">${esc(q.s[0])}<b>[${esc(q.a)}]</b>${esc(q.s[1])}</span> <span class="muted">(nhiễu: ${q.o.map(esc).join(', ')})</span>`:
-  `<b class="zh">${esc(q.ans[0])}</b> – ${esc(q.v)}`;
- $('#drp').innerHTML=`<div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1;margin:0">Xem thử: ${esc(l.vi)}</h2><button class="btn w" id="drx">Đóng</button></div><p class="muted">Một lượt chơi ngẫu nhiên gồm 8 câu, theo bản nháp hiện tại. Bấm lại để ra bộ khác.</p><div class="pv">${qs.map((q,i)=>`<div><b class="t">${i+1}. ${T[q.t]}</b> ${txt(q)}</div>`).join('')}</div><p><button class="btn" id="drre">Bốc bộ khác</button></p>`;
- $('#dr').classList.add('on');$('#drx').onclick=close;$('#drre').onclick=()=>$('#bprev').click()};
+ PVQS=HTQB.buildQ(l,QOPT(HS()));
+ $('#drp').innerHTML=`<div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1;margin:0">Xem thử: ${esc(l.vi)}</h2><button class="btn w" id="drx">Đóng</button></div>
+ <p class="muted">Một lượt chơi ngẫu nhiên ${PVQS.length} câu theo bản nháp. Đáp án đúng tô xanh ✓. Bấm vào câu bất kỳ để xem y như trong game.</p>
+ <p><button class="btn" id="drplay">▶ Chơi thử cả lượt như trong game</button> <button class="btn w" id="drre">Bốc bộ khác</button></p>
+ <div class="pvl">${PVQS.map((q,i)=>`<button class="pvc" data-pvi="${i}"><span class="pvt">${i+1}. ${QT[q.t]||q.t}</span>${pvCard(q)}<span class="pvgo">▶ Xem trong game</span></button>`).join('')}</div>`;
+ $('#dr').classList.add('on');$('#drx').onclick=close;$('#drre').onclick=()=>$('#bprev').click();$('#drplay').onclick=()=>pvGame(PVQS,0);
+ $('#drp').querySelectorAll('[data-pvi]').forEach(b=>b.onclick=()=>pvGame(PVQS,+b.dataset.pvi))};
 $('#bhist').onclick=async()=>{let v=[];try{if(!DEMO)v=await api(`question_bank_versions?env=eq.${ENV}&select=id,created_at,created_by,note&order=created_at.desc&limit=30`)}catch(e){}
  $('#drp').innerHTML=`<div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1;margin:0">Lịch sử publish</h2><button class="btn w" id="drx">Đóng</button></div><p class="muted">Chọn một bản cũ để chép vào bản nháp, xem lại rồi bấm Publish nếu muốn dùng lại.</p>
  <div class="hist">${v.length?v.map(x=>`<div><span><b>${fmt(x.created_at)}</b><br>${esc(x.note||'')} · ${esc(x.created_by||'')}</span><button class="btn w sm" data-ver="${x.id}">Chép vào nháp</button></div>`).join(''):'<p class="muted">Chưa có lần publish nào.</p>'}</div>`;
@@ -449,16 +489,19 @@ function revRender(){if(!RV)return;const c=RV.find(x=>x.id===$('#rset').value)||
   const W=L.W.map((w,i)=>{const a=revWarnW(w,i,L);if(!hit(w.h,w.p,w.v)||(only&&!a.length))return'';nW++;if(a.length)nWarn++;
    return`<tr class="${a.length?'warn':''}"><td class="i">${i+1}</td><td class="zh" style="font-size:20px">${esc(w.h)}</td><td>${esc(w.p)}</td><td>${esc(w.v)}${wn(a)}</td></tr>`}).join('');
   const F=L.F.map((f,i)=>{const a=revWarnF(f,L);if(!hit(f.s0,f.a,f.s1,f.v,(f.o||[]).join(' '),f.p)||(only&&!a.length))return'';nF++;if(a.length)nWarn++;
-   return`<tr class="${a.length?'warn':''}"><td class="i">${i+1}</td><td><div class="zh" style="font-size:18px">${esc(f.s0)}<span class="ans">${esc(f.a)}</span>${esc(f.s1)}</div><div class="vi">${esc(f.v)}</div>${wn(a)}</td><td>${(f.o||[]).map(x=>`<span class="op zh">${esc(x)}</span>`).join('')}</td></tr>`}).join('');
+   return`<tr class="${a.length?'warn':''}"><td class="i"><button class="pvn" data-rv="${li}|F|${i}" title="Xem như trong game">${i+1}<br>▶</button></td><td><div class="zh" style="font-size:18px">${esc(f.s0)}<span class="ans">${esc(f.a)}</span>${esc(f.s1)}</div><div class="vi">${esc(f.v)}</div>${wn(a)}</td><td>${pvOpts(f.a,f.o||[],1)}</td></tr>`}).join('');
   const O=L.O.map((o,i)=>{const a=revWarnO(o);if(!hit((o.w||[]).join(''),(o.alt||[]).join(' '),o.v,o.p)||(only&&!a.length))return'';nO++;if(a.length)nWarn++;
-   return`<tr class="${a.length?'warn':''}"><td class="i">${i+1}</td><td><div class="zh" style="font-size:18px">${(o.w||[]).map(t=>`<span class="tk">${esc(t)}</span>`).join('')}</div><div class="vi">${esc(o.v)}</div>${(o.alt||[]).length?`<div class="muted">Cũng đúng: <span class="zh">${o.alt.map(esc).join(' / ')}</span></div>`:''}${wn(a)}</td></tr>`}).join('');
+   return`<tr class="${a.length?'warn':''}"><td class="i"><button class="pvn" data-rv="${li}|O|${i}" title="Xem như trong game">${i+1}<br>▶</button></td><td><div class="zh" style="font-size:18px">${(o.w||[]).map(t=>`<span class="tk">${esc(t)}</span>`).join('')}</div><div class="vi">${esc(o.v)}</div>${(o.alt||[]).length?`<div class="muted">Cũng đúng: <span class="zh">${o.alt.map(esc).join(' / ')}</span></div>`:''}${wn(a)}</td></tr>`}).join('');
   if(!W&&!F&&!O)return'';
-  return`<section class="card"><h3><span class="zh">${esc(L.zh)}</span>${esc(L.vi||('Bài '+(li+1)))}</h3>
+  return`<section class="card"><h3 style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1"><span class="zh">${esc(L.zh)}</span>${esc(L.vi||('Bài '+(li+1)))}</span><button class="btn sm" data-rvplay="${li}">▶ Chơi thử bài này</button></h3>
    ${W?`<h4>Từ vựng</h4><table><thead><tr><th>#</th><th>Chữ</th><th>Pinyin</th><th>Nghĩa</th></tr></thead><tbody>${W}</tbody></table>`:''}
-   ${F?`<h4>Điền từ — đáp án tô xanh</h4><table><thead><tr><th>#</th><th>Câu (đáp án) · nghĩa</th><th>Lựa chọn nhiễu</th></tr></thead><tbody>${F}</tbody></table>`:''}
+   ${F?`<h4>Điền từ — đáp án tô xanh</h4><table><thead><tr><th>#</th><th>Câu (đáp án) · nghĩa</th><th>4 lựa chọn (✓ là đúng)</th></tr></thead><tbody>${F}</tbody></table>`:''}
    ${O?`<h4>Xếp câu — thứ tự đúng</h4><table><thead><tr><th>#</th><th>Câu đúng · nghĩa</th></tr></thead><tbody>${O}</tbody></table>`:''}</section>`}).join('');
  $('#rsum').innerHTML=`${esc(c.name)}: ${nW} từ · ${nF} câu điền từ · ${nO} câu xếp — ${nWarn?`<span class="bad">${nWarn} mục có cảnh báo</span>`:'không có cảnh báo'}`;
  $('#rout').innerHTML=html||'<div class="card muted">Không có mục nào khớp.</div>'}
+$('#rout').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=RV.find(x=>x.id===$('#rset').value)||RV[0],hsk=c.id==='free'?0:+((live().courses.find(x=>x.id===c.id)||(B&&B.courses.find(x=>x.id===c.id))||{}).hsk||0);
+ if(b.dataset.rvplay!=null){const L=c.levels[+b.dataset.rvplay],l=HTQB.compile([L])[0];const errs=HTQB.checkLevels([L],'Bài này:');if(errs.length){alert(errs.join('\n'));return}pvGame(HTQB.buildQ(l,QOPT(hsk)),0,{...L,hsk});return}
+ if(b.dataset.rv){const[li,k,i]=b.dataset.rv.split('|'),L=c.levels[+li],q=(HTQB.compile([L])[0][k]||[])[+i];if(!q){alert('Câu này chưa đủ thông tin để xem thử.');return}pvGame([q],0,{...L,hsk})}};
 $('#rset').onchange=()=>{$('#rlv').value='all';revLvs();$('#rlv').value='all';revRender()};$('#rlv').onchange=revRender;$('#rwarn').onchange=revRender;
 $('#rsrc').onchange=()=>{revSets();revRender()};let rqT;$('#rq').oninput=()=>{clearTimeout(rqT);rqT=setTimeout(revRender,200)};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#tStats').hidden=b.dataset.tab!=='stats';$('#tBank').hidden=b.dataset.tab!=='bank';$('#tRev').hidden=b.dataset.tab!=='rev';if(b.dataset.tab==='rev')revInit();$('#bref').hidden=b.dataset.tab!=='stats';if(b.dataset.tab==='bank'&&!B)bankLoad()});
