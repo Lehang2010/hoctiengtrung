@@ -87,7 +87,7 @@ main{max-width:1240px;margin:0 auto;padding:18px max(3vw,12px) 40px;display:flex
 <div id="app" hidden>
 <header>
   <h1>Quản trị<span class="hide-m"> · Học Tiếng Trung cùng cô Hằng</span></h1>
-  <nav class="tabs"><button data-tab="stats" class="on">Thống kê</button><button data-tab="bank">Bộ câu hỏi</button></nav>
+  <nav class="tabs"><button data-tab="stats" class="on">Thống kê</button><button data-tab="bank">Bộ câu hỏi</button><button data-tab="rev">Kiểm tra đáp án</button></nav>
   <span id="upd"></span>
   <button class="btn w" id="bref">Làm mới</button>
   <button class="btn w" id="bout">Đăng xuất</button>
@@ -187,6 +187,37 @@ td{white-space:nowrap}
 .hist div span{flex:1}
 @media(max-width:700px){#tBank .bar2{top:auto;position:static}}
 </style>
+<main id="tRev" hidden>
+<style>
+#tRev{display:flex;flex-direction:column;gap:14px}
+#tRev .rbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#tRev select,#tRev input[type=search]{min-height:44px;border-radius:14px;border:2px solid var(--line);background:#fff;padding:4px 12px;font-size:16px;max-width:100%}
+#tRev input[type=search]{flex:1 1 200px}
+#tRev label.ck{display:flex;gap:6px;align-items:center;font-weight:700;min-height:44px}
+#rsum{font-weight:700}#rsum .bad{color:var(--red)}
+#tRev h3{margin:0 0 8px;font-size:18px}#tRev h3 .zh{font-size:20px;margin-right:6px}
+#tRev h4{margin:14px 0 6px;font-size:15px;color:var(--ink2)}
+#tRev table{font-size:15px}#tRev td,#tRev th{white-space:normal;cursor:default}
+#tRev td.i{color:var(--ink2);width:28px;text-align:right}
+#tRev .zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+#tRev .ans{background:#dff3d4;color:#2d6b16;font-weight:800;border-radius:6px;padding:0 4px}
+#tRev .op{display:inline-block;background:#f6ecdc;border-radius:6px;padding:0 6px;margin:1px 2px}
+#tRev .tk{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin:1px;background:#fff}
+#tRev tr.warn td{background:#fff1ec}
+#tRev .wn{color:var(--red);font-weight:700;font-size:13px}
+#tRev .vi{color:var(--ink2)}
+@media(max-width:700px){#tRev table,#tRev tbody,#tRev tr,#tRev td{display:block;width:100%}#tRev thead{display:none}#tRev tr{border-bottom:1px solid var(--line);padding:6px 0}#tRev td{border:0;padding:2px 4px}#tRev td.i{text-align:left;width:auto}}
+</style>
+<div class="card rbar">
+  <select id="rset" aria-label="Bộ câu hỏi"></select>
+  <select id="rlv" aria-label="Bài"></select>
+  <select id="rsrc" aria-label="Nguồn"><option value="live">Bản học viên đang dùng</option><option value="draft">Bản nháp (tab Bộ câu hỏi)</option></select>
+  <input type="search" id="rq" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa…">
+  <label class="ck"><input type="checkbox" id="rwarn"> Chỉ câu có cảnh báo</label>
+  <div id="rsum" style="flex-basis:100%"></div>
+</div>
+<div id="rout"></div>
+</main>
 <main id="tBank" hidden class="ed">
   <div class="card bar2">
     <div id="bst">Đang tải bộ câu hỏi…</div>
@@ -340,7 +371,7 @@ function renderBank(){if(!B)return;if(SET!=='free'&&!B.courses[SET])SET='free';c
  $('#settabs').innerHTML=`<button data-set="free" class="${!isC?'on':''}">🐼 Phiêu lưu <small>${B.free.length} màn</small></button>`+B.courses.map((c,i)=>`<button data-set="${i}" class="${SET===i?'on':''}">📘 ${esc(c.name||'Giáo trình mới')} <small>${(c.levels||[]).length} bài</small></button>`).join('')+'<button data-addset="1">+ Thêm giáo trình</button>';
  $('#setform').innerHTML=isC?`<div class="lvform" style="margin-top:12px"><label>Tên giáo trình<input data-ck="name" value="${esc(B.courses[SET].name)}"></label><label>Tên chữ Hán (hiện trên thẻ)<input class="zh" data-ck="zh" value="${esc(B.courses[SET].zh||'')}"></label><label>Cấp HSK (để xếp vào menu)<select data-ck="hsk">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${(+B.courses[SET].hsk||1)===n?' selected':''}>HSK ${n}</option>`).join('')}</select></label><button class="btn w sm" data-delset="1" style="color:var(--red)">Xoá giáo trình này</button></div><p class="hint" style="margin:10px 0 0">Chế độ ôn theo giáo trình chỉ dùng từ và câu của giáo trình này. Học viên chọn bài nào cũng được, không cần mở khoá.</p>`:'<p class="hint" style="margin:10px 0 0">Chế độ Phiêu lưu: các màn mở lần lượt, qua màn trước mới mở màn sau.</p>';
  $('#lvtabs').innerHTML=V.map((l,i)=>`<button data-lv="${i}" class="${i===cur?'on':''}">${isC?'':(i+1)+'. '}${esc(l.vi||U+' mới')} <small>${(l.W||[]).length} từ · ${(l.F||[]).length+(l.O||[]).length} câu</small></button>`).join('')+`<button data-addlv="1">+ Thêm ${U.toLowerCase()}</button>`;
- $('#lvform').innerHTML=L?`<label>Tên ${U.toLowerCase()} (tiếng Việt)<input data-lk="vi" value="${esc(L.vi)}"></label><label>Tên ${U.toLowerCase()} (chữ Hán)<input class="zh" data-lk="zh" value="${esc(L.zh)}"></label><label>Pinyin tên ${U.toLowerCase()}<input data-lk="py" value="${esc(L.py)}"></label><label>Ảnh nền<select data-lk="bg">${[[1,'Rừng trúc và hồ sen'],[2,'Bãi cỏ hoa'],[3,'Bờ suối'],[4,'Hành lang cung điện (HSK 5)'],[5,'Cung điện (HSK 5)'],[6,'Cầu Thiên Đình (HSK 2)'],[7,'Thiên Đình hồ sen (HSK 2)'],[9,'Vạn Lý Trường Thành (HSK 4)'],[10,'Tượng binh mã (HSK 4)']].map(([v,n])=>`<option value="${v}" ${+L.bg===v?'selected':''}>${n}</option>`).join('')}</select></label><button class="btn w sm" data-dellv="1" style="color:var(--red)">Xoá ${U.toLowerCase()} này</button>`:'';
+ $('#lvform').innerHTML=L?`<label>Tên ${U.toLowerCase()} (tiếng Việt)<input data-lk="vi" value="${esc(L.vi)}"></label><label>Tên ${U.toLowerCase()} (chữ Hán)<input class="zh" data-lk="zh" value="${esc(L.zh)}"></label><label>Pinyin tên ${U.toLowerCase()}<input data-lk="py" value="${esc(L.py)}"></label><label>Ảnh nền<select data-lk="bg">${[[1,'Rừng trúc và hồ sen'],[2,'Bãi cỏ hoa'],[3,'Bờ suối'],[4,'Hành lang cung điện (HSK 5)'],[5,'Cung điện (HSK 5)'],[6,'Cầu Thiên Đình (HSK 2)'],[7,'Thiên Đình hồ sen (HSK 2)'],[9,'Vạn Lý Trường Thành (HSK 4)'],[10,'Tượng binh mã (HSK 4)'],[11,'Hỏa thiêu Xích Bích (HSK 3)'],[12,'Thuyền cỏ mượn tên (HSK 3)']].map(([v,n])=>`<option value="${v}" ${+L.bg===v?'selected':''}>${n}</option>`).join('')}</select></label><button class="btn w sm" data-dellv="1" style="color:var(--red)">Xoá ${U.toLowerCase()} này</button>`:'';
  ['W','F','O'].forEach(k=>{const S=SEC[k],rows=(L&&L[k])||[];
   $('#sec'+k).innerHTML=`<h2>${S.title} <small>${rows.length} ${k==='W'?'từ':'câu'}</small></h2><p class="hint">${S.hint}</p>
   <div class="scroll"><div class="rows2"><div class="grid g${k} hd"><span></span>${S.cols.map(c=>`<span>${c[1]}</span>`).join('')}<span></span></div>
@@ -393,7 +424,44 @@ $('#bhist').onclick=async()=>{let v=[];try{if(!DEMO)v=await api(`question_bank_v
  <div class="hist">${v.length?v.map(x=>`<div><span><b>${fmt(x.created_at)}</b><br>${esc(x.note||'')} · ${esc(x.created_by||'')}</span><button class="btn w sm" data-ver="${x.id}">Chép vào nháp</button></div>`).join(''):'<p class="muted">Chưa có lần publish nào.</p>'}</div>`;
  $('#dr').classList.add('on');$('#drx').onclick=close;
  $('#drp').querySelectorAll('[data-ver]').forEach(b=>b.onclick=async()=>{const r=await api(`question_bank_versions?id=eq.${b.dataset.ver}&select=data`);if(r[0]&&confirm('Chép bản này vào bản nháp? Bản nháp hiện tại sẽ bị thay thế.')){B=HTQB.normalize(clone(r[0].data));SET='free';cur=0;close();touchBank(1)}})};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#tStats').hidden=b.dataset.tab!=='stats';$('#tBank').hidden=b.dataset.tab!=='bank';$('#bref').hidden=b.dataset.tab!=='stats';if(b.dataset.tab==='bank'&&!B)bankLoad()});
+
+/* ---------- Kiểm tra đáp án: xem toàn bộ câu hỏi + đáp án, tự gắn cảnh báo ---------- */
+let RV=null;
+async function revInit(){if(!B)await bankLoad();revSets();revRender()}
+function revData(){const d=$('#rsrc').value==='draft'&&B?B:live();return[{id:'free',name:'Phiêu lưu',levels:d.free},...d.courses.map(c=>({id:c.id,name:(c.hsk?'HSK'+c.hsk+' · ':'')+c.name,levels:c.levels||[]}))]}
+function revSets(){RV=revData();const cur=$('#rset').value;
+ $('#rset').innerHTML=RV.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.levels.length} bài)</option>`).join('');if(cur&&RV.some(c=>c.id===cur))$('#rset').value=cur;revLvs()}
+function revLvs(){const c=RV.find(x=>x.id===$('#rset').value)||RV[0];const cur=$('#rlv').value;
+ $('#rlv').innerHTML='<option value="all">Tất cả bài</option>'+c.levels.map((l,i)=>`<option value="${i}">${esc(l.vi||('Bài '+(i+1)))}</option>`).join('');if(cur&&cur<c.levels.length)$('#rlv').value=cur}
+const nz=v=>String(v??'').trim();
+function revWarnW(w,i,L){const o=[];if(!nz(w.h))o.push('thiếu chữ Hán');if(!nz(w.p))o.push('thiếu pinyin');if(!nz(w.v))o.push('thiếu nghĩa');
+ if(L.W.findIndex(x=>x.h===w.h)!==i)o.push('trùng từ trong bài');return o}
+function revWarnF(f,L){const o=[],ops=(f.o||[]).map(nz),a=nz(f.a);if(!a)o.push('thiếu đáp án');if(ops.length!==3)o.push('cần đúng 3 lựa chọn nhiễu');
+ if(ops.includes(a))o.push('đáp án nằm trong lựa chọn nhiễu');if(new Set(ops).size!==ops.length)o.push('lựa chọn nhiễu bị trùng');
+ if(!nz(f.v))o.push('thiếu nghĩa');return o}
+function revWarnO(q){const o=[],w=(q.w||[]).map(nz).filter(Boolean),j=w.join('');if(w.length<3)o.push('câu chỉ có '+w.length+' mảnh, dễ đoán');
+ (q.alt||[]).forEach(a=>{if(nz(a)===j)o.push('cách xếp khác trùng câu gốc');if(nz(a)&&[...nz(a)].sort().join('')!==[...j].sort().join(''))o.push(`cách xếp khác “${a}” không dùng đúng các chữ của câu`)});
+ if(!nz(q.v))o.push('thiếu nghĩa');return o}
+function revRender(){if(!RV)return;const c=RV.find(x=>x.id===$('#rset').value)||RV[0],lvSel=$('#rlv').value,q=nz($('#rq').value).toLowerCase(),only=$('#rwarn').checked;
+ const hit=(...t)=>!q||t.join(' ').toLowerCase().includes(q);let nW=0,nF=0,nO=0,nWarn=0;
+ const wn=a=>a.length?`<div class="wn">⚠ ${a.map(esc).join(' · ')}</div>`:'';
+ const html=c.levels.map((L,li)=>{if(lvSel!=='all'&&+lvSel!==li)return'';L={W:L.W||[],F:L.F||[],O:L.O||[],...L};
+  const W=L.W.map((w,i)=>{const a=revWarnW(w,i,L);if(!hit(w.h,w.p,w.v)||(only&&!a.length))return'';nW++;if(a.length)nWarn++;
+   return`<tr class="${a.length?'warn':''}"><td class="i">${i+1}</td><td class="zh" style="font-size:20px">${esc(w.h)}</td><td>${esc(w.p)}</td><td>${esc(w.v)}${wn(a)}</td></tr>`}).join('');
+  const F=L.F.map((f,i)=>{const a=revWarnF(f,L);if(!hit(f.s0,f.a,f.s1,f.v,(f.o||[]).join(' '),f.p)||(only&&!a.length))return'';nF++;if(a.length)nWarn++;
+   return`<tr class="${a.length?'warn':''}"><td class="i">${i+1}</td><td><div class="zh" style="font-size:18px">${esc(f.s0)}<span class="ans">${esc(f.a)}</span>${esc(f.s1)}</div><div class="vi">${esc(f.v)}</div>${wn(a)}</td><td>${(f.o||[]).map(x=>`<span class="op zh">${esc(x)}</span>`).join('')}</td></tr>`}).join('');
+  const O=L.O.map((o,i)=>{const a=revWarnO(o);if(!hit((o.w||[]).join(''),(o.alt||[]).join(' '),o.v,o.p)||(only&&!a.length))return'';nO++;if(a.length)nWarn++;
+   return`<tr class="${a.length?'warn':''}"><td class="i">${i+1}</td><td><div class="zh" style="font-size:18px">${(o.w||[]).map(t=>`<span class="tk">${esc(t)}</span>`).join('')}</div><div class="vi">${esc(o.v)}</div>${(o.alt||[]).length?`<div class="muted">Cũng đúng: <span class="zh">${o.alt.map(esc).join(' / ')}</span></div>`:''}${wn(a)}</td></tr>`}).join('');
+  if(!W&&!F&&!O)return'';
+  return`<section class="card"><h3><span class="zh">${esc(L.zh)}</span>${esc(L.vi||('Bài '+(li+1)))}</h3>
+   ${W?`<h4>Từ vựng</h4><table><thead><tr><th>#</th><th>Chữ</th><th>Pinyin</th><th>Nghĩa</th></tr></thead><tbody>${W}</tbody></table>`:''}
+   ${F?`<h4>Điền từ — đáp án tô xanh</h4><table><thead><tr><th>#</th><th>Câu (đáp án) · nghĩa</th><th>Lựa chọn nhiễu</th></tr></thead><tbody>${F}</tbody></table>`:''}
+   ${O?`<h4>Xếp câu — thứ tự đúng</h4><table><thead><tr><th>#</th><th>Câu đúng · nghĩa</th></tr></thead><tbody>${O}</tbody></table>`:''}</section>`}).join('');
+ $('#rsum').innerHTML=`${esc(c.name)}: ${nW} từ · ${nF} câu điền từ · ${nO} câu xếp — ${nWarn?`<span class="bad">${nWarn} mục có cảnh báo</span>`:'không có cảnh báo'}`;
+ $('#rout').innerHTML=html||'<div class="card muted">Không có mục nào khớp.</div>'}
+$('#rset').onchange=()=>{$('#rlv').value='all';revLvs();$('#rlv').value='all';revRender()};$('#rlv').onchange=revRender;$('#rwarn').onchange=revRender;
+$('#rsrc').onchange=()=>{revSets();revRender()};let rqT;$('#rq').oninput=()=>{clearTimeout(rqT);rqT=setTimeout(revRender,200)};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#tStats').hidden=b.dataset.tab!=='stats';$('#tBank').hidden=b.dataset.tab!=='bank';$('#tRev').hidden=b.dataset.tab!=='rev';if(b.dataset.tab==='rev')revInit();$('#bref').hidden=b.dataset.tab!=='stats';if(b.dataset.tab==='bank'&&!B)bankLoad()});
 addEventListener('beforeunload',e=>{if(saving||saveT&&!DRAFTAT){e.preventDefault()}});
 
 /* ---------- sample data when not connected ---------- */

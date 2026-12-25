@@ -205,7 +205,7 @@ body[data-scr=map] #inapp,body[data-scr=play] #inapp,body[data-scr=res] #inapp,b
 .lv .zh{display:block;font-size:44px;font-weight:700;line-height:1.1}
 .lv .py{color:var(--ink2);font-weight:600}
 /* HSK3 trở lên: ẩn phiên âm */
-body.nopy #lvls .lv:not(.crs) .py,body.nopy #play .py,body.nopy #play .mt small,body.nopy #play .memo small,body.nopy #fb .py{display:none!important}
+body.nopy #lvls .lv:not(.crs) .py,body.nopy #play .py,body.nopy #play .mt small,body.nopy #play .memo small{display:none!important}
 .lv .vi{font-weight:800;font-size:18px}
 .lv .st{display:flex;justify-content:center;gap:4px;margin-top:6px}
 .lv .st svg{width:26px;height:26px}
@@ -242,6 +242,8 @@ body.nopy #lvls .lv:not(.crs) .py,body.nopy #play .py,body.nopy #play .mt small,
 #hlv{flex:1 1 0;justify-content:flex-start;white-space:nowrap;overflow:hidden}
 #hearts{display:flex;gap:2px}
 #hearts svg{width:26px;height:26px;transition:transform .3s}
+@keyframes hgift{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.5) rotate(10deg)}100%{transform:scale(1)}}
+#hearts .newh svg{animation:hgift .8s cubic-bezier(.3,1.6,.5,1)}#hearts.gift{animation:pop .6s}
 #hearts .gone{filter:grayscale(1);opacity:.35;animation:break .6s}
 @keyframes break{30%{transform:scale(1.5) rotate(-15deg)}100%{transform:scale(1)}}
 #hscore{min-width:92px;justify-content:center}
@@ -462,6 +464,7 @@ body.god .op[data-ok="1"],body.god .chip.godok,body.god .tfb .godok{outline:3px 
 <script src="outfit.js"></script>
 <script src="wukong.js"></script>
 <script src="qin.js"></script>
+<script src="zhuge.js"></script>
 <script src="questions.js"></script>
 <script>
 {
@@ -487,7 +490,9 @@ setBankData({free:HTQB.DEFAULT,courses:HTQB.COURSES});
 /* sao đạt được: chế độ Phiêu lưu lưu ở S.stars, mỗi giáo trình lưu riêng ở S.cs[mã giáo trình] */
 const ST=()=>{if(!MODE)return S.stars;S.cs=S.cs||{};return S.cs[MODE.id]||(S.cs[MODE.id]=[])};
 const NOPY=()=>!!(MODE&&MODE.hsk>=3);
-const buildQ=i=>HTQB.buildQ(LV[i],{nopy:NOPY(),nowrite:!!(MODE&&MODE.hsk===4),extra:!!(MODE&&MODE.hsk===4)});
+/* số câu mỗi màn: HSK3–4: 30 câu, HSK5 trở lên: 40 câu, còn lại 20 câu */
+const NQ_OF=()=>!MODE?20:MODE.hsk>=5?40:MODE.hsk>=3?30:20;
+const buildQ=i=>HTQB.buildQ(LV[i],{n:NQ_OF(),nopy:NOPY(),nowrite:!!(MODE&&MODE.hsk===4),extra:!!(MODE&&(MODE.hsk===3||MODE.hsk===4))});
 async function loadBank(){const C=window.HT_CFG||{};if(!C.url||!C.key)return;
  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3500);
   const h={apikey:C.key};if(!/^sb_/.test(C.key))h.Authorization='Bearer '+C.key;
@@ -501,8 +506,8 @@ const DECO={6:'<i class="drop d1"></i><i class="drop d2"></i>',7:'<i class="puff
 /* HSK 5: gấu trúc mặc trang phục Tử Cấm Thành (outfit.js) */
 /* trang phục theo cấp: HSK 5 áo Tử Cấm Thành, HSK 2 Tôn Ngộ Không */
 const curHsk=()=>MODE?MODE.hsk:(inCourses?HSK:null);
-const costume=()=>{try{const h=curHsk();return h===5&&window.dressPanda?dressPanda:h===2&&window.dressWukong?dressWukong:h===4&&window.dressQin?dressQin:null}catch(e){return null}};
-const pd=(n,anim,inn=true,delay=0)=>`<div class="pw${inn?' in':''}" style="animation-delay:${delay}s"><div class="pb a-${anim}" style="animation-delay:${delay}s">${(PANDA[n]&&costume()?costume()(PANDA[n],n,costume()!==window.dressWukong&&costume()!==window.dressQin):PANDA[n])||''}${DECO[n]||''}</div></div>`;
+const costume=()=>{try{const h=curHsk();return h===5&&window.dressPanda?dressPanda:h===2&&window.dressWukong?dressWukong:h===4&&window.dressQin?dressQin:h===3&&window.dressZhuge?dressZhuge:null}catch(e){return null}};
+const pd=(n,anim,inn=true,delay=0)=>`<div class="pw${inn?' in':''}" style="animation-delay:${delay}s"><div class="pb a-${anim}" style="animation-delay:${delay}s">${(PANDA[n]&&costume()?costume()(PANDA[n],n,costume()!==window.dressWukong&&costume()!==window.dressQin&&costume()!==window.dressZhuge):PANDA[n])||''}${DECO[n]||''}</div></div>`;
 
 /* ---------- save ---------- */
 let S={stars:[],mute:false};
@@ -519,7 +524,7 @@ function envInfo(){const u=navigator.userAgent,ip=/iPad|Tablet|Tab\b/i.test(u)||
  return {device:ip?'Máy tính bảng':mob?'Điện thoại':'Máy tính',os,browser:br,screen:`${screen.width}x${screen.height}`,ua:u.slice(0,300)}}
 function track(table,row){if(!CFG.url||!CFG.key||CFG.track===false)return;try{fetch(`${CFG.url.replace(/\/$/,'')}/rest/v1/${table}`,{method:'POST',keepalive:true,headers:Object.assign({apikey:CFG.key,'Content-Type':'application/json',Prefer:'return=minimal'},/^sb_/.test(CFG.key)?{}:{Authorization:'Bearer '+CFG.key}),body:JSON.stringify(row)}).catch(()=>{})}catch(e){}}
 function logPlay(status){if(!G||G.logged)return;G.logged=true;const l=LV[G.lv];
- track('plays',{course:MODE?MODE.id:null,player_id:S.pid,session_id:SID,name:S.name||'',level:G.lv+1,level_name:l.vi,status,score:G.score,correct:G.right,answered:G.ans||0,total:G.qs.length,stars:status==='win'?G.hearts:0,hearts_left:Math.max(0,G.hearts),best_streak:G.best,duration_sec:Math.round((Date.now()-G.t0)/1000)})}
+ track('plays',{course:MODE?MODE.id:null,player_id:S.pid,session_id:SID,name:S.name||'',level:G.lv+1,level_name:l.vi,status,score:G.score,correct:G.right,answered:G.ans||0,total:G.qs.length,stars:status==='win'?Math.min(3,G.hearts):0,hearts_left:Math.max(0,G.hearts),best_streak:G.best,duration_sec:Math.round((Date.now()-G.t0)/1000)})}
 addEventListener('pagehide',()=>{if(G&&!G.logged&&$('#play').classList.contains('on'))logPlay('quit')});
 
 /* ---------- sound ---------- */
@@ -626,9 +631,9 @@ let vidOK=false;
 function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');if(v&&v.play&&!window.VID_NOTAP)v.play().catch(()=>{});if(vidOK){st.classList.remove('img');return}n=3}const k='bg'+n+(n>=4&&innerWidth<900&&innerHeight>innerWidth?'-m':'');$('#bgi').style.backgroundImage=`url("${URL_[k]||'assets/'+k+'.webp'+(n>=4?'?v='+BGV:'')}")`;st.classList.add('img')}
 /* nền riêng theo cấp HSK: HSK 5 là cung điện (bg4 hành lang, bg5 điện chính); điện thoại dọc dùng bản cắt dọc nhẹ hơn */
 /* HSK 2: Tây Du Ký (bg8 cả ảnh cầu Thiên Đình cho danh sách sách và bài (máy tính), cận cảnh trên điện thoại; trong bài dùng bg7 Thiên Đình hồ sen) */
-const BGV='20261221a';/* đổi khi thay ảnh nền để trình duyệt tải ảnh mới */
+const BGV='20261224a';/* đổi khi thay ảnh nền để trình duyệt tải ảnh mới */
 /* HSK 4: Tần Thủy Hoàng (bg9 Vạn Lý Trường Thành cho danh sách, bg10 tượng binh mã trong bài) */
-const THEME={5:5,2:8,4:9},THEME_BG={5:[4,5],2:[8,6,7],4:[9,10]};const themeBg=h=>THEME[h]||2;
+const THEME={5:5,2:8,4:9,3:11},THEME_BG={5:[4,5],2:[8,6,7],4:[9,10],3:[11,12]};const themeBg=h=>THEME[h]||2;
 function warmBg(h){if(!THEME_BG[h])return;const m=innerWidth<900&&innerHeight>innerWidth?'-m':'';THEME_BG[h].forEach(n=>{const i=new Image();i.src=`assets/bg${n}${m}.webp`+(n>=4?'?v='+BGV:'')})}
 addEventListener('resize',()=>{const n=+$('#stage').dataset.n;if(n>=4)setBg(n)})
 
@@ -688,7 +693,7 @@ function pickCourse(i){MODE=CRS[i];LV=MODE.LV;goMap()}
 const CATALOG=[
  {hsk:1,ic:'🐼',zh:'一级',books:[['hn1a','Giáo trình Hán ngữ 1 · Tập 1','汉语教程 第一册（上）'],['hsk1','Giáo trình chuẩn HSK 1','HSK标准教程 1'],['mst1','Msutong Sơ cấp 1','MSUTONG 初级 1']]},
  {hsk:2,ic:'<img src="assets/ic-hsk2.webp" alt="" width="121" height="58">',zh:'二级',books:[['hn1b','Giáo trình Hán ngữ Quyển 2','汉语教程 第一册（下）'],['xhsk2','Giáo trình New HSK 2','新HSK教程 2'],['boya1','Giáo trình Hán ngữ BOYA Sơ cấp 1','博雅汉语 初级起步篇 1'],['hsk2','Giáo trình chuẩn HSK 2','HSK标准教程 2'],['mst2','Msutong Sơ cấp 2','MSUTONG 初级 2']]},
- {hsk:3,ic:'🏞️',zh:'三级',books:[['hn2a','Giáo trình Hán ngữ 2 · Tập 1','汉语教程 第二册（上）'],['hn2b','Giáo trình Hán ngữ 2 · Tập 2','汉语教程 第二册（下）'],['hsk3','Giáo trình chuẩn HSK 3','HSK标准教程 3'],['mst3','Msutong Sơ cấp 3','MSUTONG 初级 3'],['mst4','Msutong Sơ cấp 4','MSUTONG 初级 4']]},
+ {hsk:3,ic:'<img src="assets/ic-hsk3.webp" alt="" width="121" height="58">',zh:'三级',books:[['hsk3a','Giáo trình chuẩn HSK 3','新HSK教程 3'],['hn2a','Giáo trình Hán ngữ 2 · Tập 1','汉语教程 第二册（上）'],['hn2b','Giáo trình Hán ngữ 2 · Tập 2','汉语教程 第二册（下）'],['mst3','Msutong Sơ cấp 3','MSUTONG 初级 3'],['mst4','Msutong Sơ cấp 4','MSUTONG 初级 4']]},
  {hsk:4,ic:'<img src="assets/ic-hsk4.webp" alt="" width="121" height="58">',zh:'四级',books:[['hsk4a','Giáo trình chuẩn HSK 4 · Thượng','新HSK教程 4（上）'],['hsk4b','Giáo trình chuẩn HSK 4 · Hạ','新HSK教程 4（下）'],['hn3a','Giáo trình Hán ngữ 3 · Tập 1','汉语教程 第三册（上）'],['hn3b','Giáo trình Hán ngữ 3 · Tập 2','汉语教程 第三册（下）'],['msti1','Msutong Trung cấp 1','MSUTONG 中级 1'],['msti2','Msutong Trung cấp 2','MSUTONG 中级 2']]},
  {hsk:5,ic:'<img src="assets/ic-hsk5.webp" alt="" width="121" height="58">',zh:'五级',books:[['hsk5a','Giáo trình chuẩn HSK 5 · Thượng','HSK标准教程 5（上）'],['hsk5b','Giáo trình chuẩn HSK 5 · Hạ','HSK标准教程 5（下）'],['msti3','Msutong Trung cấp 3','MSUTONG 中级 3'],['msti4','Msutong Trung cấp 4','MSUTONG 中级 4']]}];
 /* ghép danh mục với các giáo trình đang có; giáo trình cô tự thêm ở trang quản trị thì xếp theo cấp HSK cô chọn */
@@ -749,7 +754,7 @@ let G=null;
 function start(i){godMark();document.body.classList.toggle('nopy',NOPY());G={lv:i,qs:buildQ(i),qi:0,hearts:3,score:0,streak:0,best:0,right:0,lock:false,t0:Date.now(),logged:false};setBg(LV[i].bg);G.qs.forEach(q=>{if(q.t==='write')[...q.h].forEach(c=>hzLoad(c).catch(()=>{}))});show('play');hud();renderQ();SFX.open()}
 function hud(lost){const l=LV[G.lv],n=G.qs.length;
  $('#hlv').innerHTML=MODE?`Bài ${G.lv+1} · <span class="zh">${l.zh}</span>`:`Màn ${G.lv+1} · <span class="zh">${l.zh}</span> <span class="vi">${l.vi}</span>`;
- $('#hearts').innerHTML=[0,1,2].map(k=>`<span class="${k>=G.hearts?'gone':''}">${IC.heart}</span>`).join('');
+ $('#hearts').innerHTML=Array.from({length:Math.max(3,G.hearts)},(_,k)=>`<span class="${k>=G.hearts?'gone':''}${k===G.bonusK?' newh':''}">${IC.heart}</span>`).join('');G.bonusK=-1;
  $('#hearts').setAttribute('aria-label',`Còn ${G.hearts} tim`);
  $('#hscore').textContent=G.score;
  $('#pbar').style.width=(G.qi/n*100)+'%';$('#pnum').textContent=`${Math.min(G.qi+1,n)}/${n}`}
@@ -943,8 +948,13 @@ function feedback(ok,q,gain,lost){const b=$('#fbb'),angry=!ok&&lost>=3;
 function next(){SFX.tap();$('#fb').classList.remove('on');hush()
  if(G.hearts<=0)return result(false);
  G.qi++;if(G.qi>=G.qs.length)return result(true);
- hud();renderQ()}
-function result(win){logPlay(win?'win':'lose');const l=LV[G.lv],stars=win?G.hearts:0,box=$('#rbox');
+ /* màn dài (30–40 câu): qua mỗi 10 câu được tặng 1 tim (tối đa 5) */
+ let gift=false;if(G.qs.length>20&&G.qi%10===0&&G.hearts<HMAX){G.hearts++;G.bonusK=G.hearts-1;gift=true}
+ hud();renderQ();if(gift)heartGift()}
+const HMAX=5;
+function heartGift(){SFX.ok();toast(`${MODE&&MODE.hsk===3?'🪶 Khổng Minh':'🎁 Qua '+G.qi+' câu rồi,'} tặng ${NM()} 1 tim! Giờ có ${G.hearts} tim ❤️`);
+ const h=$('#hearts');h.classList.remove('gift');void h.offsetWidth;h.classList.add('gift')}
+function result(win){logPlay(win?'win':'lose');const l=LV[G.lv],stars=win?Math.min(3,G.hearts):0,box=$('#rbox');
  if(win&&stars>(ST()[G.lv]||0)){ST()[G.lv]=stars;save()}
  $('#res').classList.toggle('lose',!win);setBg(l.bg);
  const last=G.lv===LV.length-1;
