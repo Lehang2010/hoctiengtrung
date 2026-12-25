@@ -87,7 +87,7 @@ main{max-width:1240px;margin:0 auto;padding:18px max(3vw,12px) 40px;display:flex
 <div id="app" hidden>
 <header>
   <h1>Quản trị<span class="hide-m"> · Học Tiếng Trung cùng cô Hằng</span></h1>
-  <nav class="tabs"><button data-tab="stats" class="on">Thống kê</button><button data-tab="bank">Bộ câu hỏi</button><button data-tab="rev">Kiểm tra đáp án</button></nav>
+  <nav class="tabs"><button data-tab="stats" class="on">Thống kê</button><button data-tab="rev">Câu hỏi &amp; đáp án</button></nav>
   <span id="upd"></span>
   <button class="btn w" id="bref">Làm mới</button>
   <button class="btn w" id="bout">Đăng xuất</button>
@@ -211,7 +211,7 @@ td{white-space:nowrap}
 <div class="card rbar">
   <select id="rset" aria-label="Bộ câu hỏi"></select>
   <select id="rlv" aria-label="Bài"></select>
-  <select id="rsrc" aria-label="Nguồn"><option value="live">Bản học viên đang dùng</option><option value="draft">Bản nháp (tab Bộ câu hỏi)</option></select>
+  <select id="rsrc" aria-label="Nguồn" hidden><option value="live">Bản học viên đang dùng</option></select>
   <input type="search" id="rq" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa…">
   <label class="ck"><input type="checkbox" id="rwarn"> Chỉ câu có cảnh báo</label>
   <div id="rsum" style="flex-basis:100%"></div>
