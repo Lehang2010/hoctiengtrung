@@ -328,6 +328,34 @@ body.nopy #lvls .lv:not(.crs) .py,body.nopy #play .py,body.nopy #play .mt small,
 .wtools button{min-height:40px;padding:4px 14px;font-size:15px}
 .wpad.yay{animation:pop .5s}
 html,body,.card{overscroll-behavior:none}
+/* điện thoại: khung câu hỏi + đáp án luôn vừa màn hình, không bao giờ phải cuộn.
+   JS fitCard() bật dần f1 (gọn chữ) → f2 (ẩn gấu suy nghĩ) → f3 (gọn hơn nữa) → cuối cùng thu nhỏ nội dung */
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  #play .card{overflow:hidden;touch-action:manipulation}
+  body.f1 .card{padding:12px;gap:8px}
+  body.f1 .q{font-size:17px}body.f1 .tag{font-size:13px;padding:2px 10px}
+  body.f1 .big{padding:6px;gap:10px}body.f1 .big .zh{font-size:46px}body.f1 .big .py{font-size:17px}
+  body.f1 .spkbtn{width:46px;height:46px}body.f1 .spkbtn.huge{width:84px;height:84px}body.f1 .spkbtn.huge svg{width:40px;height:40px}
+  body.f1 .opts{gap:9px}body.f1 .op{min-height:50px;padding:6px 10px;font-size:17px;box-shadow:0 4px 0 var(--d,#e0a240)}body.f1 .op .zh{font-size:26px}
+  body.f1 .opts.zs .op,body.f1 .opts.one .op{font-size:16px;padding:7px 12px;min-height:46px}
+  body.f1 .chips{gap:8px}body.f1 .chip{min-width:52px;min-height:46px;padding:2px 12px;font-size:24px;box-shadow:0 4px 0 var(--wood2)}
+  body.f1 .line{min-height:58px;gap:8px;padding:6px;background:repeating-linear-gradient(0deg,#fff 0 52px,#f3e2c6 52px 55px)}
+  body.f1 .sent{font-size:24px;line-height:1.4;padding:6px}body.f1 .sub{font-size:15px}
+  body.f1 .tf{padding:8px;gap:4px}body.f1 .tf .zh{font-size:40px}body.f1 .tf .eq{font-size:20px}
+  body.f1 .mt,body.f1 .mt>div{gap:8px}body.f1 .mt button{min-height:46px;padding:4px 8px;font-size:16px}body.f1 .mt .zh{font-size:22px}
+  body.f1 .memo{gap:8px}body.f1 .ftime{margin:0 0 4px}
+  body.wq.f1 .wtools{gap:5px}body.wq.f1 .wtools button{min-height:32px;padding:2px 8px;font-size:12.5px;white-space:nowrap;box-shadow:0 3px 0 var(--wood2)}
+  body.wq.f1 .wrh{gap:4px 8px}body.wq.f1 .wrh .vi{font-size:14px}body.wq.f1 .wrh .py{font-size:16px}body.wq.f1 .wrh .spkbtn{width:38px;height:38px}
+  body.wq.f1 #wsub{font-size:13px;margin:0}
+  body.f2 .thinker{display:none}body.f2 .pm{grid-template-rows:minmax(0,1fr)}
+  body.f3 .card{padding:10px;gap:6px}body.f3 .q{font-size:15px;line-height:1.2}
+  body.f3 .big .zh{font-size:38px}body.f3 .op{min-height:42px;font-size:15px}body.f3 .op .zh{font-size:22px}
+  body.f3 .opts.zs .op,body.f3 .opts.one .op{font-size:15px;padding:5px 10px;min-height:40px}
+  body.f3 .chip{min-height:40px;min-width:44px;font-size:21px;padding:2px 10px}body.f3 .line{min-height:50px}
+  body.f3 .sent{font-size:20px}body.f3 .sub{font-size:14px}body.f3 .tf .zh{font-size:34px}
+  body.f3 .mt button{min-height:40px;font-size:14px}body.f3 .mt .zh{font-size:19px}body.f3 .spkbtn.huge{width:68px;height:68px}
+}
+
 .wpad,.wpad canvas{-webkit-touch-callout:none;-webkit-user-drag:none}
 @media (max-width:760px),(max-aspect-ratio:1/1){
   body.wq .thinker{display:none}
@@ -726,7 +754,19 @@ function hud(lost){const l=LV[G.lv],n=G.qs.length;
  $('#hscore').textContent=G.score;
  $('#pbar').style.width=(G.qi/n*100)+'%';$('#pnum').textContent=`${Math.min(G.qi+1,n)}/${n}`}
 const BUB=['？','嗯…','想一想','是什么？'];
-function renderQ(){const q=G.qs[G.qi];G.lock=false;document.body.classList.toggle('wq',q.t==='write');
+/* thu gọn dần cho tới khi khung câu hỏi không còn tràn (chỉ trên điện thoại) */
+const MOBQ=matchMedia('(max-width:760px),(max-aspect-ratio:1/1)');
+function fitCard(grow){const c=$('#card'),b=document.body;if(!c||!c.isConnected)return;const kids=[...c.children];
+ if(!grow){kids.forEach(k=>k.style.zoom='');b.classList.remove('f1','f2','f3')}
+ if(!MOBQ.matches)return;const over=()=>c.scrollHeight-c.clientHeight>1;
+ for(const k of['f1','f2','f3']){if(!over())break;b.classList.add(k)}
+ if(over()&&!b.classList.contains('wq')){let z=+(kids[0]&&kids[0].style.zoom)||1;
+  for(let i=0;i<8&&over();i++){z=Math.max(.4,z*Math.min(.97,c.clientHeight/c.scrollHeight));kids.forEach(k=>k.style.zoom=z)}}
+ c.scrollTop=0}
+addEventListener('resize',()=>{if(document.body.dataset.scr==='play')requestAnimationFrame(()=>fitCard())});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#card'))requestAnimationFrame(()=>fitCard(true))});
+function renderQ(){renderQ0();fitCard();requestAnimationFrame(()=>fitCard(true));setTimeout(()=>fitCard(true),400)}
+function renderQ0(){const q=G.qs[G.qi];G.lock=false;document.body.classList.toggle('wq',q.t==='write');
  $('#think').innerHTML=`${pd(THINK[G.qi%THINK.length],'think')}<div class="tb">${rnd(BUB)}</div>`;
  let h=`<span class="tag zh">${TAG[q.t]}</span><p class="q">${ASK[q.t]}</p>`;
  const card=$('#card');
@@ -783,7 +823,7 @@ const W8=(()=>{
  /* khung viết tự co cho vừa màn hình: màn thấp (iPhone SE, trình duyệt Zalo/Facebook) không bị khuất nửa dưới */
  function fit(){if(!pad||!pad.isConnected)return;const card=$('#card');pad.style.width='';
   let w=pad.offsetWidth;const over=card.scrollHeight-card.clientHeight;
-  if(over>0)w=Math.max(170,w-over-2);pad.style.width=w+'px';size()}
+  if(over>0)w=Math.max(140,w-over-2);pad.style.width=w+'px';size()}
  let rt;const onRs=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(cv&&cv.isConnected&&!stroke){fit();if(data)redrawAll()}},120)};
  addEventListener('resize',onRs);if(window.visualViewport)visualViewport.addEventListener('resize',onRs);
  function redrawAll(){const st=stamps;stamps=[];ctx.fillStyle=INK;st.forEach(s=>dot(...s))}
