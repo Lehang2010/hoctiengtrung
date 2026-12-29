@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Học Tiếng Trung cùng cô Hằng",
+  "short_name": "Học Tiếng Trung",
+  "description": "Game học tiếng Trung HSK 1–5 cùng gấu trúc của lớp cô Hằng.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#cdeeb0",
+  "theme_color": "#6cc24a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

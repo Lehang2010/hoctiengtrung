@@ -2,7 +2,9 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="favicon.png" sizes="256x256" type="image/png"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.png" sizes="256x256" type="image/png"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Học Tiếng Trung">
+<script>/* Chrome báo "cài được app": giữ lại để thanh mời cài của game gọi */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.PWA_EV=e;window.pwaAsk&&pwaAsk()});</script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Học Tiếng Trung cùng cô Hằng</title>
@@ -259,6 +261,31 @@ body #go1.play:focus,body #go1.play:focus-visible{outline:0}
 .hi{font-weight:800;font-size:18px;color:var(--ink);background:rgba(255,248,236,.94);padding:4px 6px 4px 16px;border-radius:99px;box-shadow:0 4px 0 var(--wood2);display:flex;align-items:center;gap:8px}
 .hi button{font-weight:700;font-size:14px;color:#fff;background:var(--pink);padding:4px 12px;border-radius:99px;box-shadow:0 3px 0 var(--wood2);min-height:36px}
 </style>
+<style>
+/* thanh mời cài app ở mép trên, giống thanh của Chrome */
+#pwa{position:fixed;z-index:90;top:max(8px,env(safe-area-inset-top));left:50%;width:min(440px,calc(100vw - 20px));padding:12px 6px 12px 14px;border-radius:22px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25),0 8px 22px rgba(0,0,0,.22);color:#1f1f1f;transform:translate(-50%,-160%);visibility:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
+#pwa.on{transform:translate(-50%,0);visibility:visible;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+#pwa .prow{display:flex;align-items:center;gap:12px}
+#pwa img{width:46px;height:46px;border-radius:50%;flex:none}
+#pwa .ptx{flex:1;min-width:0;text-align:left}
+#pwa .ptx b{display:block;font:700 17px/1.25 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pwa .ptx span{display:block;font:500 13px/1.3 var(--ui);color:#5f6368;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pwaok{flex:none;min-height:44px;padding:0 10px;border-radius:12px;font:700 16px var(--ui);color:#1c7a1f}
+#pwano{flex:none;width:40px;height:44px;border-radius:12px;display:grid;place-items:center}
+#pwano svg{width:18px;height:18px;stroke:#5f6368;stroke-width:2.4;stroke-linecap:round}
+#pwa ol{margin:10px 8px 2px 0;padding:0;list-style:none;display:none;flex-direction:column;gap:6px;font:600 15px/1.35 var(--ui);text-align:left}
+#pwa.step ol{display:flex}#pwa.step #pwaok{display:none}
+#pwa li{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;background:#f1f4ee}
+@media (max-width:374px){#pwa{padding:10px 2px 10px 10px}#pwa .prow{gap:8px}#pwa img{width:40px;height:40px}#pwa .ptx b{font-size:15px}#pwa .ptx span{font-size:12px}#pwaok{padding:0 4px;font-size:15px}#pwano{width:34px}}
+#pwa li svg{width:24px;height:24px;flex:none;fill:none;stroke:#2f7de0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<div id="pwa" role="region" aria-label="Cài ứng dụng"><div class="prow">
+  <img src="icon-192.png" alt="" width="46" height="46">
+  <div class="ptx"><b>Cài Học Tiếng Trung</b><span id="pwah">lehang2010.github.io</span></div>
+  <button type="button" id="pwaok">Cài đặt</button>
+  <button type="button" id="pwano" aria-label="Đóng"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
+  <ol><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>Bấm nút Chia sẻ của Safari</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>Chọn "Thêm vào MH chính"</li></ol>
+</div>
 <section id="who" class="scr" aria-label="Nhập tên">
   <form class="box sign" id="whof" autocomplete="off">
     <div id="wp"></div>
@@ -746,7 +773,7 @@ const drawSnd=()=>$$('.snd').forEach(b=>b.innerHTML=S.mute?IC.mute:IC.spk);
 
 /* ---------- screens & backgrounds ---------- */
 const URL_={};
-const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.dataset.scr=id;if(id==='map'||id==='play'||id==='res')armBack()};
+const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.dataset.scr=id;if(id==='map'||id==='play'||id==='res'){armBack();$('#pwa').classList.remove('on')}};
 /* trình duyệt điện thoại: vuốt mép màn hình / nút back sẽ quay lại trong game thay vì thoát hẳn khỏi trang */
 let backArm=false;function armBack(){if(backArm)return;try{history.pushState({ht:1},'');backArm=true}catch(e){}}
 addEventListener('popstate',()=>{backArm=false;const s=document.body.dataset.scr;
@@ -762,18 +789,25 @@ function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid
 const BGV='20261224a';/* đổi khi thay ảnh nền để trình duyệt tải ảnh mới */
 /* HSK 4: Tần Thủy Hoàng (bg9 Vạn Lý Trường Thành cho danh sách, bg10 tượng binh mã trong bài) */
 const THEME={5:5,2:8,4:9,3:11},THEME_BG={5:[4,5],2:[8,6,7],4:[9,10],3:[11,12]};const themeBg=h=>THEME[h]||2;
-function warmBg(h){if(!THEME_BG[h])return;const m=innerWidth<900&&innerHeight>innerWidth?'-m':'';THEME_BG[h].forEach(n=>{const i=new Image();i.src=`assets/bg${n}${m}.webp`+(n>=4?'?v='+BGV:'')})}
+function warmBg(h){if(!THEME_BG[h])return;const m=innerWidth<900&&innerHeight>innerWidth?'-m':'';THEME_BG[h].forEach(n=>{if(URL_['bg'+n+m])return;const i=new Image();i.src=`assets/bg${n}${m}.webp`+(n>=4?'?v='+BGV:'')})}
 addEventListener('resize',()=>{const n=+$('#stage').dataset.n;if(n>=4)setBg(n)})
 
 /* ---------- loading ---------- */
-const FILES=[PORT()?['bg0-m','assets/bg0-m.webp',131042]:['bg0','assets/bg0.webp',344250]],LATER=[['bg3','assets/bg3.webp',186404],['bg2','assets/bg2.webp',223400],['bg1','assets/bg1.webp',148150]];
+const FILES=[PORT()?['bg0-m','assets/bg0-m.webp',131042]:['bg0','assets/bg0.webp',344250]];
+/* tải sẵn trong thanh tải: hình ở màn chọn HSK và nền của từng cấp HSK, để mở ra là có hình ngay */
+const TB=(o)=>Object.keys(o).map(n=>{const m=innerWidth<900&&innerHeight>innerWidth,k='bg'+n+(m?'-m':'');return[k,`assets/${k}.webp?v=${BGV}`,o[n][m?1:0]]});
+const PRE=[['bg2','assets/bg2.webp',223400],...TB({5:[136830,97150],8:[148062,70026],9:[152008,134228],11:[243918,166732]}),...[2,3,4,5].map(n=>['ic'+n,`assets/ic-hsk${n}.webp`,{2:6102,3:13660,4:10270,5:9666}[n]])];
+/* tải ngầm sau: nền trong bài */
+const LATER=[['bg3','assets/bg3.webp',186404],['bg1','assets/bg1.webp',148150],...TB({4:[124392,56512],6:[148062,65188],7:[121682,77398],10:[223320,155256],12:[280036,196444]})];
+const KEEP=[],keepImg=u=>{const i=new Image();i.src=u;KEEP.push(i);return i.decode?i.decode().catch(()=>{}):Promise.resolve()};
 const TIPS=['你好 nǐ hǎo = Xin chào','Chạm vào nút loa để nghe phát âm','Trả lời đúng liên tiếp để được điểm thưởng','Mỗi màn có 3 trái tim','谢谢 xièxie = Cảm ơn'];
 $('#lp1').innerHTML=pd(rnd([13,5]),'hop');
 let ti=0;const tipT=setInterval(()=>{$('#tip').textContent=TIPS[++ti%TIPS.length]},2200);
 async function grab(url,size,onp){try{const r=await fetch(url);if(!r.ok||!r.body)throw 0;const rd=r.body.getReader(),ch=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;onp(Math.min(got,size))}onp(size);return URL.createObjectURL(new Blob(ch,{type:url.endsWith('mp4')?'video/mp4':'image/webp'}))}catch(e){onp(size);return url}}
 (async()=>{
- /* màn tải chỉ chờ ảnh nền đầu tiên (~180 KB), bộ câu hỏi (tối đa 1,2 s) và phông chữ (tối đa 0,8 s) */
- const tot=FILES.reduce((a,f)=>a+f[2],0),got=FILES.map(()=>0);let vp=0;
+ /* màn tải chờ: ảnh nền, video nền (tối đa 15 s), bộ câu hỏi (tối đa 1,2 s) và phông chữ (tối đa 0,8 s) */
+ /* ảnh nền + video nền cùng nằm trong thanh tải: vào tới nút "Chạm để vào game" là video đã chạy sẵn */
+ let tot=FILES.reduce((a,f)=>a+f[2],0);const got=[...FILES.map(()=>0),0,...PRE.map(()=>0)];tot+=PRE.reduce((a,f)=>a+f[2],0);
  const upd=()=>{const p=Math.round((got.reduce((a,b)=>a+b,0)/tot)*100);$('#lbar').style.width=p+'%';$('#ltxt').textContent=`加载中… Đang tải ${Math.min(p,99)}%`};
  const t0=Date.now(),v=$('#vid');
  v.muted=true;v.defaultMuted=true;v.controls=false;try{v.disablePictureInPicture=true}catch(e){}
@@ -786,21 +820,51 @@ async function grab(url,size,onp){try{const r=await fetch(url);if(!r.ok||!r.body
  /* lỡ bị bật toàn màn hình thì thoát ra ngay */
  const unFull=()=>{let was=false;try{if(v.webkitDisplayingFullscreen){was=true;v.webkitExitFullscreen()}}catch(e){}try{if(document.fullscreenElement===v){was=true;document.exitFullscreen()}}catch(e){}if(was&&inApp)setTimeout(dropVid,300)};
  v.addEventListener('webkitbeginfullscreen',()=>setTimeout(unFull,0));document.addEventListener('fullscreenchange',unFull);document.addEventListener('webkitfullscreenchange',unFull);
- v.addEventListener('playing',()=>{vidOK=true;if(!$('#stage').dataset.n)$('#stage').classList.remove('img')},{once:true});
- /* Video nền KHÔNG chặn màn tải: game hiện ảnh nền trước, video tải sau và tự hiện khi chạy được.
-    Mạng yếu / tiết kiệm dữ liệu thì bỏ video. */
+ v.addEventListener('playing',()=>{vidOK=true;if(!vidLate&&!$('#stage').dataset.n)$('#stage').classList.remove('img')},{once:true});
+ /* Mạng yếu / tiết kiệm dữ liệu thì bỏ video, chỉ dùng ảnh nền. Mạng quá chậm (hết giờ chờ) thì vào game trước,
+    video không nhảy ra giữa chừng mà chỉ thay ảnh nền ở lần chuyển màn sau (vidLate). */
+ let vidLate=false;
  const cn=navigator.connection||{},slow=cn.saveData||/2g|3g/.test(cn.effectiveType||''),useVid=!inAppAndroid&&!slow;
  /* điện thoại dọc: bản cắt dọc 1260×1800; máy tính, máy tính bảng: 2560×1440 — đều nén lại từ bản gốc 4K cho nét */
- const vsrc=PORT()?'assets/bg-m.mp4':'assets/bg-2k.mp4';
+ const vsrc=PORT()?'assets/bg-m.mp4':'assets/bg-2k.mp4',vsize=PORT()?3864269:6444868;
  if(!useVid)v.remove();
  /* trong app: nếu sau 5 giây video vẫn chưa phát được tại chỗ thì dùng ảnh nền */
  const vidWatch=()=>{if(inApp)setTimeout(()=>{if(!vidOK&&document.body.contains(v))dropVid()},5000)};
- await Promise.all([Promise.race([loadBank(),new Promise(r=>setTimeout(r,1200))]),...FILES.map((f,i)=>Promise.race([grab(f[1],f[2],b=>{got[i]=b;upd()}).then(u=>URL_[f[0]]=u),new Promise(r=>setTimeout(r,2500))])),Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]).catch(()=>{})]);
- /* phần còn lại tải ngầm sau khi đã vào được game: ảnh nền màn chơi rồi tới video */
- setTimeout(async()=>{for(const f of LATER){URL_[f[0]]=await grab(f[1],f[2],()=>{})}if(useVid){v.preload='auto';v.src=vsrc;v.load();v.play().catch(()=>{});vidWatch()}},50);
+ const loadVid=()=>new Promise(done=>{
+  if(!useVid)return done();
+  tot+=vsize;const vi=FILES.length;
+  const fin=()=>{got[vi]=vsize;upd();done()};
+  setTimeout(()=>{if(!vidOK)vidLate=true;fin()},15000);
+  /* sau 5 giây mà chưa được 1/5 thì mạng quá chậm, không bắt chờ nữa */
+  setTimeout(()=>{if(!vidOK&&got[vi]<vsize*.2){vidLate=true;fin()}},5000);
+  v.addEventListener('playing',fin,{once:true});
+  const play=u=>{v.preload='auto';v.src=u;v.load();const r=v.play();if(r&&r.catch)r.catch(e=>{if(e&&e.name==='NotAllowedError')fin()});vidWatch()};
+  grab(vsrc,vsize,b=>{if(!vidLate){got[vi]=b;upd()}}).then(u=>{
+   if(u!==vsrc)v.addEventListener('error',()=>{if(v.getAttribute('src')===u)play(vsrc);else fin()});else v.addEventListener('error',fin,{once:true});
+   play(u)})});
+ const loadPre=Promise.race([Promise.all(PRE.map((f,i)=>grab(f[1],f[2],b=>{got[FILES.length+1+i]=b;upd()}).then(u=>{URL_[f[0]]=u;return keepImg(u)}))),new Promise(r=>setTimeout(r,8000))]);
+ await Promise.all([loadVid(),loadPre,Promise.race([loadBank(),new Promise(r=>setTimeout(r,1200))]),...FILES.map((f,i)=>Promise.race([grab(f[1],f[2],b=>{got[i]=b;upd()}).then(u=>{URL_[f[0]]=u;if(!$('#stage').dataset.n)setBg(0)}),new Promise(r=>setTimeout(r,2500))])),Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]).catch(()=>{})]);
+ /* phần còn lại tải ngầm sau khi đã vào được game: ảnh nền màn chơi */
+ setTimeout(async()=>{for(const f of LATER){const u=await grab(f[1],f[2],()=>{});URL_[f[0]]=u;await keepImg(u)}},50);
  await new Promise(r=>setTimeout(r,Math.max(0,300-(Date.now()-t0))));
- $('#load .bar').style.display='none';$('#go1').style.display='inline-flex';$('#go1').focus();
+ $('#load .bar').style.display='none';$('#go1').style.display='inline-flex';$('#go1').focus();pwaReady=true;pwaAsk();
 })();
+/* ---------- mời cài app (Chrome / Edge: hộp cài thật; Safari iPhone: hướng dẫn thêm vào màn hình chính) ----------
+   Hiện khi tải xong; bấm dấu X thì 3 ngày sau mới hỏi lại; đã cài thì không hỏi nữa */
+let pwaReady=false;
+const PWAK='htPwaLater',pwaGet=()=>{try{return +localStorage.getItem(PWAK)||0}catch(e){return 0}},pwaSet=v=>{try{localStorage.setItem(PWAK,v)}catch(e){}};
+const pwaHide=()=>$('#pwa').classList.remove('on');
+window.pwaAsk=()=>{
+ if(!pwaReady||INAPP||matchMedia('(display-mode:standalone)').matches||navigator.standalone||/[?&]pv/.test(location.search))return;
+ if(!/^(load|who|home)$/.test((document.querySelector('.scr.on')||{}).id||'load'))return;
+ const ios=IOS&&/Safari/.test(UA)&&!/CriOS|FxiOS|EdgiOS/.test(UA);
+ if(!window.PWA_EV&&!ios&&!window.PWA_DEMO)return;
+ if(!window.PWA_DEMO&&Date.now()<pwaGet())return;
+ $('#pwa').classList.add('on')};
+$('#pwano').onclick=()=>{SFX.tap();pwaSet(Date.now()+3*864e5);pwaHide()};
+$('#pwaok').onclick=async()=>{SFX.tap();const e=window.PWA_EV;if(!e&&IOS){$('#pwa').classList.add('step');return}pwaHide();if(!e){toast('Bản xem thử không cài được, lên web chính là cài được nha');return}
+ window.PWA_EV=null;pwaSet(Date.now()+3*864e5);try{await e.prompt()}catch(x){}};
+addEventListener('appinstalled',()=>{pwaSet(Date.now()+3650*864e5);pwaHide();toast('Đã cài xong, mở game từ màn hình chính nhé!')});
 $('#go1').onclick=()=>{ac();SFX.pop();clearInterval(tipT);say('你好！',.9);goWho()};
 const NM=()=>esc(S.name||'bạn');
 /* DEV: tài khoản Quân có toàn quyền: mở mọi màn, không mất tim, nút qua màn, gợi ý đáp án */
@@ -827,10 +891,10 @@ function pickCourse(i){const c=CRS[i],me=++picking;if(c.LV){MODE=c;LV=c.LV;goMap
 /* danh mục sách theo cấp HSK; sách nào có trong bộ câu hỏi (trùng id) thì mở, chưa có thì hiện "Cô đang cập nhật nha" */
 const CATALOG=[
  {hsk:1,ic:'🐼',zh:'一级',books:[['hn1a','Giáo trình Hán ngữ 1 · Tập 1','汉语教程 第一册（上）'],['hsk1','Giáo trình chuẩn HSK 1','HSK标准教程 1'],['mst1','Msutong Sơ cấp 1','MSUTONG 初级 1']]},
- {hsk:2,ic:'<img src="assets/ic-hsk2.webp" alt="" width="121" height="58">',zh:'二级',books:[['hn1b','Giáo trình Hán ngữ Quyển 2','汉语教程 第一册（下）'],['xhsk2','Giáo trình New HSK 2','新HSK教程 2'],['boya1','Giáo trình Hán ngữ BOYA Sơ cấp 1','博雅汉语 初级起步篇 1'],['hsk2','Giáo trình chuẩn HSK 2','HSK标准教程 2'],['mst2','Msutong Sơ cấp 2','MSUTONG 初级 2']]},
- {hsk:3,ic:'<img src="assets/ic-hsk3.webp" alt="" width="121" height="58">',zh:'三级',books:[['hsk3a','Giáo trình chuẩn HSK 3','新HSK教程 3'],['boya2','Giáo trình Hán ngữ BOYA Sơ cấp 2','博雅汉语 初级起步篇Ⅱ'],['hn2a','Giáo trình Hán ngữ 2 · Tập 1','汉语教程 第二册（上）'],['hn2b','Giáo trình Hán ngữ 2 · Tập 2','汉语教程 第二册（下）'],['mst3','Msutong Sơ cấp 3','MSUTONG 初级 3'],['mst4','Msutong Sơ cấp 4','MSUTONG 初级 4']]},
- {hsk:4,ic:'<img src="assets/ic-hsk4.webp" alt="" width="121" height="58">',zh:'四级',books:[['hsk4a','Giáo trình chuẩn HSK 4 · Thượng','新HSK教程 4（上）'],['hsk4b','Giáo trình chuẩn HSK 4 · Hạ','新HSK教程 4（下）'],['hn3a','Giáo trình Hán ngữ 3 · Tập 1','汉语教程 第三册（上）'],['hn3b','Giáo trình Hán ngữ 3 · Tập 2','汉语教程 第三册（下）'],['msti1','Msutong Trung cấp 1','MSUTONG 中级 1'],['msti2','Msutong Trung cấp 2','MSUTONG 中级 2']]},
- {hsk:5,ic:'<img src="assets/ic-hsk5.webp" alt="" width="121" height="58">',zh:'五级',books:[['hsk5a','Giáo trình chuẩn HSK 5 · Thượng','HSK标准教程 5（上）'],['hsk5b','Giáo trình chuẩn HSK 5 · Hạ','HSK标准教程 5（下）'],['msti3','Msutong Trung cấp 3','MSUTONG 中级 3'],['msti4','Msutong Trung cấp 4','MSUTONG 中级 4']]}];
+ {hsk:2,ic:'<img src="assets/ic-hsk2.webp" decoding="sync" alt="" width="121" height="58">',zh:'二级',books:[['hn1b','Giáo trình Hán ngữ Quyển 2','汉语教程 第一册（下）'],['xhsk2','Giáo trình New HSK 2','新HSK教程 2'],['boya1','Giáo trình Hán ngữ BOYA Sơ cấp 1','博雅汉语 初级起步篇 1'],['hsk2','Giáo trình chuẩn HSK 2','HSK标准教程 2'],['mst2','Msutong Sơ cấp 2','MSUTONG 初级 2']]},
+ {hsk:3,ic:'<img src="assets/ic-hsk3.webp" decoding="sync" alt="" width="121" height="58">',zh:'三级',books:[['hsk3a','Giáo trình chuẩn HSK 3','新HSK教程 3'],['boya2','Giáo trình Hán ngữ BOYA Sơ cấp 2','博雅汉语 初级起步篇Ⅱ'],['hn2a','Giáo trình Hán ngữ 2 · Tập 1','汉语教程 第二册（上）'],['hn2b','Giáo trình Hán ngữ 2 · Tập 2','汉语教程 第二册（下）'],['mst3','Msutong Sơ cấp 3','MSUTONG 初级 3'],['mst4','Msutong Sơ cấp 4','MSUTONG 初级 4']]},
+ {hsk:4,ic:'<img src="assets/ic-hsk4.webp" decoding="sync" alt="" width="121" height="58">',zh:'四级',books:[['hsk4a','Giáo trình chuẩn HSK 4 · Thượng','新HSK教程 4（上）'],['hsk4b','Giáo trình chuẩn HSK 4 · Hạ','新HSK教程 4（下）'],['hn3a','Giáo trình Hán ngữ 3 · Tập 1','汉语教程 第三册（上）'],['hn3b','Giáo trình Hán ngữ 3 · Tập 2','汉语教程 第三册（下）'],['msti1','Msutong Trung cấp 1','MSUTONG 中级 1'],['msti2','Msutong Trung cấp 2','MSUTONG 中级 2']]},
+ {hsk:5,ic:'<img src="assets/ic-hsk5.webp" decoding="sync" alt="" width="121" height="58">',zh:'五级',books:[['hsk5a','Giáo trình chuẩn HSK 5 · Thượng','HSK标准教程 5（上）'],['hsk5b','Giáo trình chuẩn HSK 5 · Hạ','HSK标准教程 5（下）'],['msti3','Msutong Trung cấp 3','MSUTONG 中级 3'],['msti4','Msutong Trung cấp 4','MSUTONG 中级 4']]}];
 /* ghép danh mục với các giáo trình đang có; giáo trình cô tự thêm ở trang quản trị thì xếp theo cấp HSK cô chọn */
 function shelf(){const known=new Set(),G=CATALOG.map(g=>({hsk:g.hsk,ic:g.ic,zh:g.zh,books:g.books.map(([id,name,zh])=>{known.add(id);const i=CRS.findIndex(c=>c.id===id);return i<0?{name,zh}:{i,name:CRS[i].name||name,zh:CRS[i].zh||zh}})}));
  CRS.forEach((c,i)=>{if(known.has(c.id))return;let g=G.find(x=>x.hsk===(c.hsk||1));if(!g){g={hsk:c.hsk,ic:'📘',zh:'',books:[]};G.push(g)}g.books.push({i,name:c.name,zh:c.zh})});
@@ -856,6 +920,7 @@ $('#bvocab').onclick=()=>{SFX.tap();inSurv=false;HSK=null;MODE=VOCABM;LV=VOCABM.
 function goCourses(){inSurv=false;setBg(themeBg(HSK));warmBg(HSK);inCourses=true;const G=shelf(),lv=$('#lvls');lv.classList.remove('cmode','palace','strip','hpick');lv.classList.add('cpick');
  const g=HSK!=null&&G.find(x=>x.hsk===HSK);
  if(!g){HSK=null;lv.classList.add('hpick');$('#mttl').innerHTML='Ôn theo giáo trình · <span class="zh">课本</span>';
+  G.forEach(g=>{if(URL_['ic'+g.hsk])g.ic=g.ic.replace(/src=\"[^\"]*\"/,`src=\"${URL_['ic'+g.hsk]}\"`)});
   lv.innerHTML=G.map(g=>{const have=g.books.filter(b=>b.i!=null);
    return `<button class="lv crs hsk${have.length?'':' soon'}" ${have.length?`data-h="${g.hsk}"`:'data-soon="1"'} aria-label="HSK ${g.hsk}"><span class="bk">${g.ic}</span><span class="zh">HSK ${g.hsk}</span><div class="vi">${g.zh?g.zh+' · ':''}${have.length?have.length+' giáo trình':'sắp có'}</div><div class="py">${have.length?'Chọn giáo trình để ôn':'Cô đang cập nhật nha'}</div><span class="go${have.length?'':' wait'}">${have.length?'Chọn sách':'Sắp có'}</span></button>`}).join('');
   show('map');return}
