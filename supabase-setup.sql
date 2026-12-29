@@ -1,4 +1,4 @@
--- Học Tiếng Trung cùng cô Hằng: cơ sở dữ liệu cho trang quản trị
+-- Học Tiếng Trung cùng cô Lê Hằng: cơ sở dữ liệu cho trang quản trị
 -- Chạy toàn bộ file này một lần trong Supabase: SQL Editor -> New query -> dán -> Run
 -- Nhớ sửa email ở dòng cuối thành email tài khoản quản trị của cô.
 
