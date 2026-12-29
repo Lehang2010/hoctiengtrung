@@ -268,8 +268,8 @@ td{white-space:nowrap}
   </div>
   <div class="card">
     <div class="tools" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0;flex:1 1 220px">Danh sách tài khoản <span id="acnt" class="muted"></span></h2><input id="aq" placeholder="Tìm theo tên…" style="width:min(260px,100%)"></div>
-    <p class="muted" style="margin:0 0 8px">Sửa thẳng vào ô rồi bấm <b>Lưu</b>. Mật khẩu cũ được mã hoá nên không xem lại được, gõ mật khẩu mới vào ô để đổi.</p>
-    <div style="overflow:auto"><table id="at"><thead><tr><th>Họ và tên</th><th>Tên đăng nhập</th><th>Số điện thoại</th><th>Mật khẩu mới</th><th>Ghi chú</th><th>Đăng nhập gần nhất</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="muted" style="margin:0 0 8px">Sửa thẳng vào ô rồi bấm <b>Lưu</b>. Ô mật khẩu ghi “Chưa rõ” là tài khoản tạo từ trước: học viên đăng nhập một lần là hiện, hoặc gõ mật khẩu mới vào.</p>
+    <div style="overflow:auto"><table id="at"><thead><tr><th>Họ và tên</th><th>Tên đăng nhập</th><th>Số điện thoại</th><th>Mật khẩu</th><th>Ghi chú</th><th>Đăng nhập gần nhất</th><th></th></tr></thead><tbody></tbody></table></div>
   </div>
 </main>
 </div>
@@ -551,30 +551,30 @@ const slug=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d
 function genPass(){const a='abcdefghjkmnpqrstuvwxyz',d='23456789',r=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;let p='';for(let i=0;i<4;i++)p+=a[r(a.length)];for(let i=0;i<4;i++)p+=d[r(d.length)];return p}
 async function rpcA(fn,body){return api('rpc/'+fn,{method:'POST',body:JSON.stringify(body)})}
 async function accLoad(){if(DEMO){ACC=[];return accRender()}
- try{ACC=await api('students?select=id,username,name,phone,note,active,last_login,created_at&order=created_at.desc')||[];accRender()}
+ try{ACC=await api('students?select=id,username,name,phone,note,pass_view,active,last_login,created_at&order=created_at.desc')||[];accRender()}
  catch(e){if(e.message==='auth')return showLogin('Phiên đăng nhập đã hết, đăng nhập lại nhé.');$('#aerr').textContent='Không tải được danh sách: '+e.message}}
 const AF=['name','username','phone','note'];
 function accRow(a){const inp=(f,l,x='')=>`<input data-f="${f}" value="${esc(a[f]||'')}" aria-label="${l} của ${esc(a.name)}" ${x}>`;
- return `<tr data-id="${a.id}" class="${a.active?'':'off'}"><td class="w1" data-l="Họ và tên">${inp('name','Họ tên','maxlength="60"')}</td><td data-l="Tên đăng nhập">${inp('username','Tên đăng nhập','maxlength="32" autocapitalize="none" spellcheck="false"')}</td><td data-l="Số điện thoại">${inp('phone','Số điện thoại','maxlength="20" inputmode="tel" placeholder="Chưa có"')}</td><td data-l="Mật khẩu mới"><div class="pwc"><input data-f="pass" value="" maxlength="64" placeholder="Gõ để đổi" autocomplete="new-password" aria-label="Mật khẩu mới của ${esc(a.name)}"><button type="button" class="btn w sm" data-a="gen" title="Tạo mật khẩu ngẫu nhiên" aria-label="Tạo mật khẩu ngẫu nhiên">🎲</button></div></td><td data-l="Ghi chú">${inp('note','Ghi chú','maxlength="120"')}</td><td data-l="Đăng nhập gần nhất">${a.last_login?fmt(a.last_login):'Chưa vào'}</td><td><div class="acts"><button class="btn sm" data-a="save">Lưu</button><button class="btn w sm" data-a="tg">${a.active?'Khoá':'Mở khoá'}</button><button class="btn w sm" data-a="del">Xoá</button></div><div class="msg" role="status"></div></td></tr>`}
+ return `<tr data-id="${a.id}" class="${a.active?'':'off'}"><td class="w1" data-l="Họ và tên">${inp('name','Họ tên','maxlength="60"')}</td><td data-l="Tên đăng nhập">${inp('username','Tên đăng nhập','maxlength="32" autocapitalize="none" spellcheck="false"')}</td><td data-l="Số điện thoại">${inp('phone','Số điện thoại','maxlength="20" inputmode="tel" placeholder="Chưa có"')}</td><td data-l="Mật khẩu"><div class="pwc"><input data-f="pass" value="${esc(a.pass_view||'')}" maxlength="64" placeholder="Chưa rõ" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Mật khẩu của ${esc(a.name)}"><button type="button" class="btn w sm" data-a="gen" title="Tạo mật khẩu ngẫu nhiên" aria-label="Tạo mật khẩu ngẫu nhiên">🎲</button></div></td><td data-l="Ghi chú">${inp('note','Ghi chú','maxlength="120"')}</td><td data-l="Đăng nhập gần nhất">${a.last_login?fmt(a.last_login):'Chưa vào'}</td><td><div class="acts"><button class="btn sm" data-a="save">Lưu</button><button class="btn w sm" data-a="tg">${a.active?'Khoá':'Mở khoá'}</button><button class="btn w sm" data-a="del">Xoá</button></div><div class="msg" role="status"></div></td></tr>`}
 const rowOf=id=>$(`#at tr[data-id="${id}"]`);
 function accCount(){$('#acnt').textContent=`(${ACC.filter(a=>a.active).length} đang dùng / ${ACC.length})`}
 function accRender(){const f=slug($('#aq').value);const L=ACC.filter(a=>!f||slug([a.name,a.username,a.phone,a.note].join(' ')).includes(f));accCount();
  $('#at tbody').innerHTML=L.length?L.map(accRow).join(''):`<tr><td colspan="7" class="muted">${ACC.length?'Không có ai khớp.':'Chưa có tài khoản nào. Tạo ở khung phía trên nhé.'}</td></tr>`}
-function accMark(tr){const a=ACC.find(x=>x.id===tr.dataset.id);let d=false;tr.querySelectorAll('input[data-f]').forEach(i=>{const ch=i.dataset.f==='pass'?!!i.value:i.value.trim()!==(a[i.dataset.f]||'');i.classList.toggle('ch',ch);i.classList.remove('er');d=d||ch});tr.classList.toggle('dirty',d);return d}
+function accMark(tr){const a=ACC.find(x=>x.id===tr.dataset.id);let d=false;tr.querySelectorAll('input[data-f]').forEach(i=>{const ch=i.dataset.f==='pass'?i.value.trim()!==(a.pass_view||''):i.value.trim()!==(a[i.dataset.f]||'');i.classList.toggle('ch',ch);i.classList.remove('er');d=d||ch});tr.classList.toggle('dirty',d);return d}
 const accErr=m=>/students_phone_key/.test(m)?'Số điện thoại này đã có học viên khác dùng.':/duplicate|unique/i.test(m)?'Tên đăng nhập này đã có người dùng, chọn tên khác nhé.':/điện thoại/.test(m)?'Số điện thoại chưa đúng (8–15 chữ số).':(()=>{try{return JSON.parse(m).message||m}catch(e){return m}})();
 async function accSave(tr){const a=ACC.find(x=>x.id===tr.dataset.id),g=f=>tr.querySelector(`[data-f="${f}"]`),msg=tr.querySelector('.msg'),bad=(f,t)=>{g(f).classList.add('er');g(f).focus();msg.className='msg bad';msg.textContent=t};
- if(!accMark(tr))return;const up={};AF.forEach(f=>{const v=g(f).value.trim();if(v!==(a[f]||''))up[f]=v});const pass=g('pass').value.trim();
+ if(!accMark(tr))return;const up={};AF.forEach(f=>{const v=g(f).value.trim();if(v!==(a[f]||''))up[f]=v});const pv=g('pass').value.trim(),chp=pv!==(a.pass_view||''),pass=chp?pv:'';
  if('name' in up&&!up.name)return bad('name','Họ tên không được để trống.');
  if('username' in up){up.username=up.username.toLowerCase();if(!/^[a-z0-9._-]{3,32}$/.test(up.username))return bad('username','Tên đăng nhập 3–32 ký tự: chữ thường không dấu, số, dấu chấm, gạch.')}
  if(up.phone&&!/^[+0-9][0-9 .()-]{7,19}$/.test(up.phone))return bad('phone','Số điện thoại chưa đúng (8–15 chữ số).');
- if(pass&&pass.length<4)return bad('pass','Mật khẩu cần ít nhất 4 ký tự.');
+ if(chp&&pv.length<4)return bad('pass','Mật khẩu cần ít nhất 4 ký tự.');
  const b=tr.querySelector('[data-a=save]');b.disabled=true;msg.className='msg';msg.textContent='Đang lưu…';
- try{if(Object.keys(up).length){const r=await api('students?id=eq.'+a.id+'&select=id,username,name,phone,note,active,last_login,created_at',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(up)});if(!r||!r[0])throw new Error('Không lưu được, thử lại nhé.');Object.assign(a,r[0]);AF.forEach(f=>g(f).value=a[f]||'')}
-  if(pass){await rpcA('admin_set_password',{p_id:a.id,p_pass:pass});g('pass').value='';showNew(a.name,a.username,pass,'🔑 Đã đổi mật khẩu.',a.phone)}
-  accMark(tr);msg.textContent='✓ Đã lưu'+(pass?', kèm mật khẩu mới (xem khung xanh phía trên để chép)':'');setTimeout(()=>{if(/^✓/.test(msg.textContent))msg.textContent=''},6000)}
+ try{if(Object.keys(up).length){const r=await api('students?id=eq.'+a.id+'&select=id,username,name,phone,note,pass_view,active,last_login,created_at',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(up)});if(!r||!r[0])throw new Error('Không lưu được, thử lại nhé.');Object.assign(a,r[0]);AF.forEach(f=>g(f).value=a[f]||'')}
+  if(pass){await rpcA('admin_set_password',{p_id:a.id,p_pass:pass});a.pass_view=pass;showNew(a.name,a.username,pass,'🔑 Đã đổi mật khẩu.',a.phone)}
+  accMark(tr);msg.textContent='✓ Đã lưu'+(pass?', kèm mật khẩu mới':'');setTimeout(()=>{if(/^✓/.test(msg.textContent))msg.textContent=''},6000)}
  catch(err){if(err.message==='auth')return showLogin('Phiên đăng nhập đã hết, đăng nhập lại nhé.');accMark(tr);msg.className='msg bad';msg.textContent=accErr(err.message)}
  finally{b.disabled=false}}
-function showNew(name,user,pass,title,phone){$('#anew').innerHTML=`<b>${title}</b> Gửi cho <b>${esc(name)}</b>:<br>Tên đăng nhập: <code>${esc(user)}</code>${phone?` hoặc SĐT <code>${esc(phone)}</code>`:''} · Mật khẩu: <code>${esc(pass)}</code> <button class="btn w sm" id="acopy" type="button">📋 Chép</button><div class="muted" style="margin-top:4px">Mật khẩu chỉ hiện lần này. Quên thì gõ mật khẩu mới vào ô trong danh sách bên dưới.</div>`;$('#anew').classList.add('on');
+function showNew(name,user,pass,title,phone){$('#anew').innerHTML=`<b>${title}</b> Gửi cho <b>${esc(name)}</b>:<br>Tên đăng nhập: <code>${esc(user)}</code>${phone?` hoặc SĐT <code>${esc(phone)}</code>`:''} · Mật khẩu: <code>${esc(pass)}</code> <button class="btn w sm" id="acopy" type="button">📋 Chép</button>`;$('#anew').classList.add('on');
  $('#acopy').onclick=()=>{navigator.clipboard?.writeText(`Học Tiếng Trung cùng cô Lê Hằng\nLink: https://tiengtrungcohang.web.app\nTên đăng nhập: ${user}${phone?` (hoặc số điện thoại ${phone})`:''}\nMật khẩu: ${pass}`);$('#acopy').textContent='✓ Đã chép'}}
 let userTouched=false;
 $('#aname').oninput=()=>{if(!userTouched)$('#auser').value=slug($('#aname').value).slice(0,32)};
