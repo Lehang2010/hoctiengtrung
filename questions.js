@@ -387,16 +387,49 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const TONES={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù','ü':'ǖǘǚǜ'};
 const TONED={};for(const b in TONES)[...TONES[b]].forEach((c,k)=>TONED[c]=[b,k]);
 const HAS_TONE=/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
+const sandhi=t=>t.toLowerCase().replace(/(^|\s)b[ūúǔù](?=[\sa-zà-ǜ])/g,'$1bu').replace(/(^|\s)y[īíǐì](?=\s|[bpmfdtnlgkhjqxzcsryw])/g,'$1yi');
 function toneVariants(py,n=3){const pos=[...py].map((c,i)=>TONED[c]?i:-1).filter(i=>i>=0),out=new Set();
- for(let t=0;t<60&&out.size<n;t++){const ch=[...py];pos.forEach(i=>{const[b,k]=TONED[ch[i]];let nk=Math.random()*4|0;if(pos.length===1)nk=(k+1+(Math.random()*3|0))%4;ch[i]=TONES[b][nk]});const s=ch.join('');if(s!==py)out.add(s)}
+ for(let t=0;t<60&&out.size<n;t++){const ch=[...py];pos.forEach(i=>{const[b,k]=TONED[ch[i]];let nk=Math.random()*4|0;if(pos.length===1)nk=(k+1+(Math.random()*3|0))%4;ch[i]=TONES[b][nk]});const s=ch.join('');if(sandhi(s)!==sandhi(py)&&![...out].some(x=>sandhi(x)===sandhi(s)))out.add(s)}
  return[...out]}
 const T=s=>String(s==null?'':s).trim();
 
 /* chuyển bộ câu hỏi (dạng lưu trữ) sang dạng game dùng */
+/* ---- nhiều đáp án đúng ----
+   EQ: các từ thay được cho nhau trong câu ở trình độ này; F/G có thêm trường ok:[...] cho từng câu; O có alt:[...] và luật đảo tự động bên dưới */
+const EQ=['常 常常 经常','刚 刚刚','一点 一点儿','一下 一下儿','一会 一会儿','爸爸 父亲','妈妈 母亲','哪儿 哪里','这儿 这里','那儿 那里','怎么样 怎样','特别 非常 十分','漂亮 美丽 好看','高兴 开心','也许 可能 大概','忽然 突然','立刻 马上','如果 要是','但是 可是 不过','因为 由于','每 每个','饭店 饭馆','电视 电视机','老师 教师','觉得 认为','丈夫 老公','妻子 老婆 太太','别 不要','看见 看到','听见 听到','一定 肯定','自行车 单车','电脑 计算机','医生 大夫','孩子 小孩儿','点儿 一点儿','一共 总共','有时 有时候','每天 天天','日 号','块 元','周 星期','晚上 夜里'].map(x=>x.split(' '));
+const eqv=(a,b)=>a===b||EQ.some(g=>g.includes(a)&&g.includes(b));
+/* xếp câu: những chỗ đảo được mà câu vẫn đúng ngữ pháp và đúng nghĩa */
+const SUBJ=/^(我|你|您|他|她|它|我们|你们|他们|她们|咱们|大家|爸爸|妈妈|父亲|母亲|哥哥|姐姐|弟弟|妹妹|爷爷|奶奶|老师|同学们|王老师|小王|小李|小明|小雪|麦克|玛丽|安妮|大卫|李军|中村|张红|刘明|家月)$/;
+const TIME=/^(今天|明天|昨天|后天|前天|现在|早上|上午|中午|下午|晚上|今晚|周末|今年|明年|去年|最近|刚才|平时|以前|以后|后来|每天|每年|天天|有时|有时候|将来|当时|从前|其实|当然|原来|本来|突然|忽然|难道|幸亏|终于|今天早上|今天晚上|明天早上|明天晚上|昨天晚上|昨天下午|明天下午|今天下午|每天早上|每天晚上|星期[一二三四五六天日]|周[一二三四五六日]|这个周末|上个周末|下个?星期|上个?星期|下个?月|上个?月|这几天|小时候|[一二三四五六七八九十]+月|[一二三四五六七八九十两]+点半?|放学后|下课后|毕业后|下班后|晚饭后|吃完饭)$/;
+const CONJ=/^(因为|虽然|如果|要是|既然|不但|只要|只有|由于|尽管|即使|不仅|不管|无论)$/;
+const TIMEX=/^(每(天|周|年|个月|个星期|到.*)|[上下这]个?(星期|月|周|周末|学期)|一会儿|什么时候|几点|[一二两三四五六七八九十几]+点(半|一刻|[一二三四五六七八九十]+分)?|.*月(.*[日号])?|星期.|周.|(今|明|昨|后|前)(天|年)(早上|上午|中午|下午|晚上)?|有(时|时候)|那天|这天|第.天)$/;
+const isT=t=>TIME.test(t)||TIMEX.test(t);
+/* đếm số mảnh liền nhau (từ vị trí i) ghép lại thành cụm thời gian */
+function runT(w,i){let k=i,go=true;while(go&&k<w.length-1){go=false;for(let m=4;m>0;m--)if(k+m<w.length&&isT(w.slice(k,k+m).join(''))){k+=m;go=true;break}}return k-i}
+function orderAlts(w){const out=new Set(),n=w.length,base=[w],J=a=>out.add(a.join(''));
+ const k=runT(w,0);if(k&&SUBJ.test(w[k]||''))base.push([w[k],...w.slice(0,k),...w.slice(k+1)]);
+ if(SUBJ.test(w[0])){const m=runT(w,1);if(m)base.push([...w.slice(1,1+m),w[0],...w.slice(1+m)])}
+ /* 他在操场上跑步 ↔ 在操场上他跑步 */
+ if(n>4&&w[1]==='在'&&!isT(w[0])){for(let j=3;j<=4&&j<n-1;j++)if(/^(上|里|中|下|边|旁边|门口|前|后|外|附近)$/.test(w[j])){base.push([...w.slice(1,j+1),w[0],...w.slice(j+1)]);break}}
+ if(CONJ.test(w[0])&&SUBJ.test(w[1]||''))base.push([w[1],w[0],...w.slice(2)]);
+ if(SUBJ.test(w[0])&&CONJ.test(w[1]||''))base.push([w[1],w[0],...w.slice(2)]);
+ for(const b of base){J(b);for(let i=1;i<n-1;i++)if(/^(和|还是|或者)$/.test(b[i])){
+   /* 喝茶还是喝咖啡 ↔ 喝咖啡还是喝茶 */
+   if(i>=2&&i+2<n&&b[i-2]===b[i+1]&&(i+3>=n||/^(呢|吗|都|也|了)$/.test(b[i+3]))){const c=b.slice();[c[i-1],c[i+2]]=[c[i+2],c[i-1]];J(c);continue}
+   if((i===1||!/^(的|个|本|件|条|杯|张|家|位|口|很|不|最|更|太)$/.test(b[i-2]))&&!/^(的|了|着|过)$/.test(b[i-1])&&(i+2>=n||(b[i]==='还是'?/^(呢|吗)$/:/^(都|是|去|来|在|也|一起|吗|呢|一样|住|很|吃|喝|学习|，)$/).test(b[i+2]))&&!isT(b[i+1])===!isT(b[i-1])&&!/^(喝|吃|去|来|坐|买|看|学|在|的|有|是)$/.test(b[i+1])){const c=b.slice();[c[i-1],c[i+1]]=[c[i+1],c[i-1]];J(c)}}}
+ return[...out]}
+const pinTone=t=>String(t||'').normalize('NFD').replace(/u\u0308/g,'v').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ü/g,'v').replace(/[^a-z\u4e00-\u9fff0-9]/g,'');
+/* câu tự gõ: nhận chữ Hán hoặc pinyin (có dấu hay không đều được), bỏ qua dấu câu và khoảng trắng */
+const nTxt=t=>String(t||'').replace(/[\s，。！？、；：,.!?;:'"“”‘’…·~\-]/g,'').toLowerCase();
+function typedOk(q,t){const x=nTxt(t);if(!x)return false;if(/[\u4e00-\u9fff]/.test(x))return q.ans.some(a=>nTxt(a)===x||eqv(nTxt(a),x));const y=pinTone(t).replace(/[0-5]/g,'').replace(/lu(?=e)/g,'lv');return(q.pys||[]).some(p=>{const z=pinTone(p);return z&&(z===y||z.replace(/v/g,'u')===y)})}
+const LST=a=>(a||[]).map(T).filter(Boolean);
 function compile(bank){return bank.map(b=>({zh:T(b.zh),py:T(b.py),vi:T(b.vi),bg:+b.bg||1,
+ G:(b.G||[]).map(f=>({t:'fill',g:1,tag:'语法',ask:'Ngữ pháp: chọn từ đúng cho chỗ trống',s:[T(f.s0),T(f.s1)],a:T(f.a),o:LST(f.o),ok:LST(f.ok),p:T(f.p),v:T(f.v),n:T(f.n)})).filter(f=>f.a&&f.o.length>=2),
+ V:(b.V||[]).map(f=>({t:'vq',c:T(f.q),a:T(f.a),o:LST(f.o),ok:LST(f.ok),n:T(f.n)})).filter(f=>f.c&&f.a&&f.o.length>=2),
+ R:(b.R||[]).map(f=>({t:'read',c:T(f.c),cv:T(f.v),q:T(f.q),qv:T(f.qv),a:T(f.a),o:LST(f.o),ok:LST(f.ok)})).filter(f=>f.c&&f.q&&f.a&&f.o.length>=2),
  W:(b.W||[]).map(w=>({h:T(w.h),p:T(w.p),v:T(w.v)})).filter(w=>w.h&&w.p&&w.v),
- F:(b.F||[]).map(f=>({t:'fill',s:[T(f.s0),T(f.s1)],a:T(f.a),o:(f.o||[]).map(T).filter(Boolean),p:T(f.p),v:T(f.v)})).filter(f=>f.a&&f.o.length>=3),
- O:(b.O||[]).map(o=>{const w=(o.w||[]).map(T).filter(Boolean);return{t:'order',w,ans:[w.join(''),...(o.alt||[]).map(x=>T(x).replace(/\s+/g,'')).filter(Boolean)],p:T(o.p),v:T(o.v)}}).filter(o=>o.w.length>=2)}))}
+ F:(b.F||[]).map(f=>({t:'fill',s:[T(f.s0),T(f.s1)],a:T(f.a),o:(f.o||[]).map(T).filter(Boolean),ok:LST(f.ok),p:T(f.p),v:T(f.v)})).filter(f=>f.a&&f.o.length>=3),
+ O:(b.O||[]).map(o=>{const w=(o.w||[]).map(T).filter(Boolean);return{t:'order',w,ans:[...new Set([w.join(''),...orderAlts(w),...(o.alt||[]).map(x=>T(x).replace(/\s+/g,'')).filter(Boolean)])],p:T(o.p),v:T(o.v)}}).filter(o=>o.w.length>=2)}))}
 
 /* dữ liệu lưu trữ: {free:[màn...], courses:[{id,name,zh,levels:[...]}]}; bản cũ chỉ là mảng màn phiêu lưu */
 /* ---- tải giáo trình theo nhu cầu ---- */
@@ -435,7 +468,9 @@ function checkLevels(levels,prefix){const err=[];
   if(!l.O.length)err.push(`${n}: cần ít nhất 1 câu xếp câu`)});
  return err}
 
-function others(W,x,n){return shuf(W.filter(y=>y!==x&&y.v!==x.v&&y.p.toLowerCase()!==x.p.toLowerCase()&&y.h!==x.h)).slice(0,n)}
+const gl=v=>String(v).toLowerCase().replace(/\([^)]*\)/g,'').split(/[,;\/]/).map(z=>z.trim()).filter(Boolean);
+const same=(x,y)=>eqv(x.h,y.h)||gl(x.v).some(a=>gl(y.v).includes(a));
+function others(W,x,n){return shuf(W.filter(y=>y!==x&&y.v!==x.v&&y.p.toLowerCase()!==x.p.toLowerCase()&&y.h!==x.h&&!same(x,y))).slice(0,n)}
 /* bộ phận cơ thể cho câu kéo từ vào hình người (HSK1) */
 const BODY=[['头','tóu','đầu'],['头发','tóufa','tóc'],['眼睛','yǎnjing','mắt'],['耳朵','ěrduo','tai'],['鼻子','bízi','mũi'],['嘴','zuǐ','miệng'],['手','shǒu','tay'],['肚子','dùzi','bụng'],['腿','tuǐ','chân (đùi, cẳng)'],['脚','jiǎo','bàn chân']];
 function makeBody(){let ps=shuf(BODY).slice(0,5);if(ps.some(p=>p[0]==='头')&&ps.some(p=>p[0]==='头发'))ps=ps.filter(p=>p[0]!=='头').concat([shuf(BODY).find(p=>!ps.some(q=>q[0]===p[0])&&p[0]!=='头')]);return{t:'body',parts:ps.slice(0,5)}}
@@ -522,7 +557,12 @@ function vocabQ(i,n){const usedV=new Set();const T=VOCAB[i];if(T.world)return wo
  return shuf(qs)}
 /* các chữ đã có dữ liệu nét trong assets/hz (chỉ ra câu viết với chữ có sẵn nét) */
 const HZOK=new Set('一七万丈三上下不与丑专世业东丢两个中临为主举久么义乎乏乐乙九也习书买乱了争事二于亏五些交产享京亮亲人亿什今介从他代令以们件价份仿企伊休优伙会伞传伤伯伴伸似但位低住体何余佛作你依便俄俊俗保信俩修倒候借假做停偷傍催像儿元兄充先光克免入全八公六共关兴兵其具典养册再冒写军农冬冲决况冷冻净准几出击分切划则刚创初利别到制刺刻前剧力劝办功加务动助努劲劳势勤勿包化北匙匹区医十千升午半华单卖南博占卡卧卫危即厅历厉压原厨去县参又及友反发取受叙口古句另只叫召可台史右叶号司吃各合同名后吐吓吗吧听启吵吸吹呀呆告员呢周味呼命和咖咬咱咳品哈响哎哥哪哭唉唤售唱商啊啡啤啦喂善喊喜喝嗽器四回因团园困围固国图圣在地场均坏坐块坚型基堂堡堵境墙士声壶处备复夏夕外多夜够大天太夫失头奇奈奋套女奶她好如妈妹妻始姐姑姓委姥姨姻姿娘婆婚子字存孝季学孩宁它守安完官定宜宝实宠客宣室害家容宿寂寄寞对寻导射小少尘尚就尽尾局层居屈屋展属山岁工左巧差己已巴币市布师希帘带帮常幅幕干平年幸幼广床应店度座庭延建开异式弟张弱强当录形彩影彼往待很律得微德心必忆志忘忙快念忽态怎怕思急性怨总恨息恳悄悉悠您情惭惯想愁愉意感愧愿慌慢慧慰懂懒戏成我戒或战戚房所扇手才打托扶批找抓投折抢护报抱抽担拉拍拐招拥拦括拳拾拿持指挑挡挣挤挥挺换据授排接推措描提插摄摆摇摩摸撞播操支收改放故效敌救教散数整文料斜斤断新方施旁旅无日旧早时明易星映春昨是显晒晕晚景晴智暖暗曲更曾替最月有朋服望期未末本术机杀杂李村束条来杯松极构析果架查标树校样根格桃案桌档梦检棒棚椅楼概模橘次欢欣欧歌止正此步死母每比毕毛民气氛水汁求汇汉汗汤汽没河油治法泛注泪泳洒洗洞活派流浅浇浓海涂消淘深渐温港渴游湖滑满漂漏演澡激火灯灰灵灾炎炒炮点炼烂烈烛烤烦烧热然照熟熬燥爬爱父爷爸片牙牛物特状狗独猪猫猴王玩环现班球理瓶甜生用甩由甲电男画留疗疯疼病瘦白百的皮盆盒盘目直相盼盾省看真眠眼着睛睡瞎瞧矛知短石码研破础硬确碎碗碰示礼祝神票福离秋种秘租积称移程稳究空穿突窗立站竟竹笑笔第等筑答签简算箱篮米类粮精糊糕糟系紧累红级纪纷线练组细终绍经绒结绕给绝统继绩绪续绳综绿编缺网置美群羽翻老考者而耐聊职联聚肉肚肠肥肩育胃胆背胎胖胜胡能脏脑脖脸腻膀自至致舅舍舒舞般良艰色节花苗苦英苹茶荐药菜萄营落葡蓝蔬藏虎虑虚虹虽蛋蜡血行衣表袋被裁装裔裤裹西要见观规视览觉角解言计认让训记讲许论讽设证评识诉词译试诗诚话诞询该语说请读课谁调谈谓谢谦象豪贝财货质购贵贸费贺资赏赛赞赢走赶起超趋趟趣足跃跑距跟路跳踢踩蹲身车轮轻载较辆辈输辞辩边达迅过迎运近还这进远连迟述迷迹追送适逃逐递途逗通逛速造遇遍道避那邮部都酒醉采里重量金针钓钟钥钱铁铃银销锁锅错锻长门闪闭问间闹阅队阳阴阵阶阻阿附际陆限院除陪随难雄集雨雪零雷需霉青静非靠面鞭韩音页顶项顺须顿预领颐颗题颜风飘飞食饭饺饿馅馆馒首香马驶驾骂验骑骨高鬼魅鱼鲜鸟鸡鸭麻黄黑齿龙');
-function makeQ(l,t,used){if(t==='body')return makeBody();if(t==='pgrid'||t==='see'||t==='lpic'){const L=l.W.filter(w=>PICK[w.h]).map(w=>[PICK[w.h],w.h,w.p,w.v]);const q=picQ(t,L,l.W)||(t!=='see'&&picQ('see',L,l.W));if(q)return q;return makeQ(l,'mean',used)}if(t==='pick'||t==='half'||t==='lsent'){const r=(t==='pick'?makePick:t==='half'?makeHalf:makeLsent)(l);return r||makeQ(l,'mean',used)}
+function makeType(l,used){const S=sentences(l).filter(x=>x.p&&x.h.replace(/[^\u4e00-\u9fff]/g,'').length<=9&&x.h.replace(/[^\u4e00-\u9fff]/g,'').length>=2),r=Math.random();
+ const pw=h=>{const w=l.W.find(x=>x.h===h);return w?[w.p]:[]};
+ if(r<.3&&S.length){const y=rnd(S);return{t:'type',k:'nghe',h:y.h,p:y.p,v:y.v,ans:[y.h],pys:[y.p]}}
+ if(r<.65){const F=l.F.filter(f=>pw(f.a).length);if(F.length){const f=rnd(F);return{t:'type',k:'dien',s:f.s,h:f.a,v:f.v,p:f.p,full:f.s[0]+f.a+f.s[1],ans:[f.a,...f.ok],pys:pw(f.a).concat(...f.ok.map(pw))}}}
+ const W=l.W.filter(w=>!used.has(w.h)&&/^[\u4e00-\u9fff]{1,4}$/.test(w.h)),x=rnd(W.length?W:l.W);used.add(x.h);const al=l.W.filter(w=>w===x||same(w,x));return{t:'type',k:'tu',h:x.h,p:x.p,v:x.v,ans:al.map(w=>w.h),pys:al.map(w=>w.p)}}
+function makeQ(l,t,used){if(t==='type')return makeType(l,used);if(t==='body')return makeBody();if(t==='pgrid'||t==='see'||t==='lpic'){const L=l.W.filter(w=>PICK[w.h]).map(w=>[PICK[w.h],w.h,w.p,w.v]);const q=picQ(t,L,l.W)||(t!=='see'&&picQ('see',L,l.W));if(q)return q;return makeQ(l,'mean',used)}if(t==='pick'||t==='half'||t==='lsent'){const r=(t==='pick'?makePick:t==='half'?makeHalf:makeLsent)(l);return r||makeQ(l,'mean',used)}
  /* tia chớp: chọn nghĩa trong 8 giây, đúng được gấp đôi điểm */
  if(t==='flash'){const r=makeQ(l,'mean',used);r.t='flash';return r}
  const W=l.W,fresh=shuf(W.filter(w=>!used.has(w.h))),x=fresh[0]||rnd(W);used.add(x.h);
@@ -531,7 +571,7 @@ function makeQ(l,t,used){if(t==='body')return makeBody();if(t==='pgrid'||t==='se
  if(t==='rev')return{t,h:x.h,p:x.p,v:x.v,o:others(W,x,3).map(y=>y.h)};
  if(t==='tone'){const y=fresh.find(w=>HAS_TONE.test(w.p))||W.find(w=>HAS_TONE.test(w.p))||x;used.add(y.h);return{t,h:y.h,a:y.p,o:toneVariants(y.p),v:y.v}}
  if(t==='tf'){const ok=Math.random()<.5,c=ok?x.v:others(W,x,1)[0].v;return{t,h:x.h,p:x.p,c,ok,v:x.v}}
- if(t==='match'||t==='memo'){const ps=[x,...others(W,x,12).filter((y,i,a)=>a.findIndex(z=>z.v===y.v)===i)].slice(0,t==='memo'?3:4);ps.forEach(y=>used.add(y.h));return{t,pairs:ps.map(y=>[y.h,y.p,y.v])}}
+ if(t==='match'||t==='memo'){const ps=[x,...others(W,x,12).filter((y,i,a)=>a.findIndex(z=>z.v===y.v||same(z,y))===i)].slice(0,t==='memo'?3:4);ps.forEach(y=>used.add(y.h));return{t,pairs:ps.map(y=>[y.h,y.p,y.v])}}
  /* nhìn pinyin chọn chữ Hán */
  if(t==='py')return{t,h:x.h,p:x.p,v:x.v,o:others(W,x,3).map(y=>y.h)};
  /* nghe rồi chọn nghĩa */
@@ -544,7 +584,7 @@ function makeQ(l,t,used){if(t==='body')return makeBody();if(t==='pgrid'||t==='se
   if(o.length<3)return makeQ(l,'mean',used);return{t,h:y.h,p:y.p,a:y.v,v:y.v,o}}}
 /* ---- dạng câu hỏi thêm cho HSK cao (game vui hơn) ---- */
 /* chọn câu đúng: 1 câu đúng + 3 câu thay sai từ (lấy từ câu điền từ) */
-function makePick(l){const f=rnd(l.F);if(!f)return null;const S=x=>f.s[0]+x+f.s[1];return{t:'pick',h:S(f.a),a:S(f.a),o:f.o.slice(0,3).map(S),p:f.p,v:f.v}}
+function makePick(l){const f=rnd(l.F);if(!f)return null;const S=x=>f.s[0]+x+f.s[1];return{t:'pick',h:S(f.a),a:S(f.a),o:f.o.filter(x=>!f.ok.includes(x)&&!eqv(x,f.a)).slice(0,3).map(S),p:f.p,v:f.v}}
 /* ghép nửa câu: đầu câu + chọn nửa sau đúng trong 4 nửa sau của các câu xếp khác */
 function makeHalf(l){const O=l.O.filter(o=>o.w.length>=4);if(O.length<4)return null;const split=o=>{const k=Math.ceil(o.w.length/2);return[o.w.slice(0,k).join(''),o.w.slice(k).join('')]};
  const x=rnd(O),[h1,h2]=split(x),o=shuf(O.filter(y=>y!==x).map(y=>split(y)[1]).filter(s=>s!==h2)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,3);if(o.length<3)return null;
@@ -557,12 +597,15 @@ function sentences(l){return[...l.F.map(f=>({h:f.s[0]+f.a+f.s[1],p:f.p,v:f.v})),
    Bài ít câu điền/xếp thì bù bằng dạng từ vựng ngẫu nhiên; hai câu cùng dạng không đứng liền nhau. */
 const NQ=20;
 function buildQ(l,opt){opt=opt||{};const NQ=opt.n||20,k=NQ/20,rep=(a,m)=>Array.from({length:m},(_,i)=>a[i%a.length]);const used=new Set(),V=['listen','rev','tone','tf','match','py','lmean','sent','memo'].filter(t=>!(opt.nopy&&(t==='py'||t==='tone')));
- const F=shuf(l.F).slice(0,Math.round(4*k)),O=shuf(l.O).slice(0,Math.round(3*k)),last=O.pop();
- let mid=['mean',...V,...(opt.pic&&l.W.some(w=>PICK[w.h])?[l.W.filter(w=>PICK[w.h]).length>=4?rnd(['pgrid','see','lpic']):'see']:[]),...(opt.nowrite?[]:rep(['write'],Math.round(2*k))),...(opt.extra?rep(['pick','half','lsent','flash','flash'],Math.round(5*k)):[]),...F,...O];
+ const rich=!!(l.G&&l.G.length&&l.V&&l.V.length&&l.R&&l.R.length),pickN=(a,m)=>shuf(a||[]).slice(0,Math.round(m*k));
+ const F=pickN(l.F,rich?3:4),O=pickN(l.O,3),last=O.pop();
+ /* bài đã có câu ngữ pháp, từ vựng, bài khoá: mỗi lượt 20 câu có 3 ngữ pháp, 2 từ vựng, 2 bài khoá (1 đọc, 1 nghe), 1–2 câu tự gõ */
+ const NEW=[...(rich?[...pickN(l.G,2.5),...pickN(l.V,1.6),...pickN(l.R,2).map((q,i)=>i%2?{...q,ear:1}:q)]:[]),...(opt.type?rep(['type'],Math.max(1,Math.round(1.6*k))):[])];
+ let mid=['mean',...V,...(opt.pic&&l.W.some(w=>PICK[w.h])?[l.W.filter(w=>PICK[w.h]).length>=4?rnd(['pgrid','see','lpic']):'see']:[]),...(opt.nowrite?[]:rep(['write'],Math.round(2*k))),...(opt.extra?rep(['pick','half','lsent','flash','flash'],Math.round(5*k)):[]),...NEW,...F,...O];
  while(mid.length<NQ-2)mid.push(rnd(V));
  /* quá nhiều dạng thì bớt bớt dạng từ vựng để vẫn giữ câu xếp câu chốt màn */
- while(mid.length>NQ-2){const k=mid.findIndex((t,i)=>i>0&&V.includes(t));if(k<0)break;mid.splice(k,1)}
- mid=shuf(mid);for(let k=0;k<40;k++){let bad=-1;for(let i=1;i<mid.length;i++){const a=mid[i-1],b=mid[i];if((typeof a==='string'?a:a.w?'order':'fill')===(typeof b==='string'?b:b.w?'order':'fill')){bad=i;break}}if(bad<0)break;const j=Math.floor(Math.random()*mid.length);[mid[bad],mid[j]]=[mid[j],mid[bad]]}
+ while(mid.length>NQ-2){let k=mid.findIndex((t,i)=>i>0&&V.includes(t));if(k<0)k=mid.findIndex(t=>['flash','half','lsent','pick','pgrid','see','lpic'].includes(t));if(k<0)k=mid.findIndex(t=>t==='write');if(k<0)break;mid.splice(k,1)}
+ mid=shuf(mid);for(let k=0;k<40;k++){let bad=-1;for(let i=1;i<mid.length;i++){const a=mid[i-1],b=mid[i];if((typeof a==='string'?a:a.t)===(typeof b==='string'?b:b.t)){bad=i;break}}if(bad<0)break;const j=Math.floor(Math.random()*mid.length);[mid[bad],mid[j]]=[mid[j],mid[bad]]}
  const qs=[makeQ(l,'mean',used),...mid.map(t=>typeof t==='string'?makeQ(l,t,used):t)];
  if(last)qs.push(last);else qs.push(makeQ(l,rnd(V),used));
  return qs.slice(0,NQ)}
@@ -570,5 +613,5 @@ function buildQ(l,opt){opt=opt||{};const NQ=opt.n||20,k=NQ/20,rep=(a,m)=>Array.f
 /* hình chia theo gói pics/<gói>.js (tools/art/bake.py): từ thuộc chủ đề nào thì hình nằm ở gói đó */
 const PKEY={};PIC.word.forEach(r=>{PKEY[r[0]]=PKEY[r[0]]||r[4]});PIC.animal.forEach(r=>{PKEY[r[0]]=PKEY[r[0]]||'animal'});
 const packOf=k=>PKEY[k]||'world';
-window.HTQB={packOf,PIC,picQ,VOCAB,vocabQ,addCourse,loadCourse,loadAll,isLoaded,DEFAULT,COURSES,normalize,compile,validate,checkLevels,buildQ};
+window.HTQB={typedOk,eqv,orderAlts,nTxt,packOf,PIC,picQ,VOCAB,vocabQ,addCourse,loadCourse,loadAll,isLoaded,DEFAULT,COURSES,normalize,compile,validate,checkLevels,buildQ};
 })();
