@@ -260,8 +260,8 @@ body #go1.play:focus,body #go1.play:focus-visible{outline:0}
 #nm::placeholder{font-size:16px;font-weight:600;color:#b39a82}
 #nm.bad{border-color:var(--red);animation:nope .45s}
 .fnm,.flg{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}.fnm[hidden],.flg[hidden]{display:none}
-#un,#pw{width:100%;min-height:54px;padding:8px 18px;border-radius:20px;border:4px solid var(--wood);background:#fff;font:700 19px var(--ui);color:var(--ink);text-align:center;outline:none;user-select:text}
-#un:focus,#pw:focus{border-color:var(--green)}#un::placeholder,#pw::placeholder{font-size:16px;font-weight:600;color:#b39a82}
+#un,#pw{width:100%;min-height:54px;padding:8px 12px;border-radius:20px;border:4px solid var(--wood);background:#fff;font:700 19px var(--ui);color:var(--ink);text-align:center;outline:none;user-select:text}
+#un:focus,#pw:focus{border-color:var(--green)}#un::placeholder,#pw::placeholder{font-size:15.5px;font-weight:600;color:#b39a82}
 #un.bad,#pw.bad{border-color:var(--red);animation:nope .45s}
 .pwbox{position:relative;width:100%}.pwbox #pw{padding:8px 54px}
 #pwe{position:absolute;right:6px;top:5px;width:44px;height:44px;display:grid;place-items:center}#pwe svg{width:24px;height:24px;fill:none;stroke:#8a6a4c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#pwe.on .sl{display:none}
@@ -304,8 +304,8 @@ body.login #blo{display:grid;place-items:center}
     <p>Các bạn nhập đúng họ và tên để cô biết nhen</p>
     <input id="nm" maxlength="40" placeholder="Họ và tên của bạn" aria-label="Tên học viên" enterkeyhint="go"></div>
     <div class="flg" hidden><h2><span class="zh">欢迎来上课！</span><br>Đăng nhập vào lớp nha</h2>
-    <p>Tài khoản do cô Lê Hằng gửi cho bạn</p>
-    <input id="un" maxlength="32" placeholder="Tên đăng nhập" aria-label="Tên đăng nhập" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" enterkeyhint="next">
+    <p>Dùng tên đăng nhập cô Lê Hằng gửi cũng được nha</p>
+    <input id="un" maxlength="60" placeholder="Họ tên hoặc số điện thoại" aria-label="Họ tên, số điện thoại hoặc tên đăng nhập" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" enterkeyhint="next">
     <div class="pwbox"><input id="pw" type="password" maxlength="64" placeholder="Mật khẩu" aria-label="Mật khẩu" autocomplete="current-password" enterkeyhint="go"><button type="button" id="pwe" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 4l16 16"/></svg></button></div></div>
     <button class="btn o" type="submit">Vào lớp thôi!</button>
   </form>
@@ -929,12 +929,12 @@ function useAcc(id,user,name){S.byU=S.byU||{};if(S.uid!==id){const first=!S.uid&
  S.uid=id;S.pid=id;S.user=user;S.name=name;save()}
 function outAcc(){stash();S.uid=null;S.name='';S.stars=[];S.cs={};save()}
 $('#pwe').onclick=()=>{const i=$('#pw'),on=i.type==='password';i.type=on?'text':'password';$('#pwe').classList.toggle('on',on);$('#pwe').setAttribute('aria-label',on?'Ẩn mật khẩu':'Hiện mật khẩu');i.focus()};
-async function doLogin(){const u=$('#un').value.trim().toLowerCase(),p=$('#pw').value;
- if(!u){shake($('#un'));toast('Nhập tên đăng nhập trước nha~');return}
+async function doLogin(){const u=$('#un').value.trim(),p=$('#pw').value;
+ if(!u){shake($('#un'));toast('Nhập họ tên hoặc số điện thoại trước nha~');return}
  if(!p){shake($('#pw'));toast('Nhập mật khẩu nữa nha~');return}
  const bt=$('#whof .btn');if(bt.disabled)return;bt.disabled=true;
  try{const r=(await rpc('student_login',{p_user:u,p_pass:p}))[0]||{};
-  if(!r.id){shake($('#pw'));toast(r.err==='locked'?'Sai nhiều lần quá, đợi 5 phút rồi thử lại nha':r.err==='inactive'?'Tài khoản đang tạm khoá, nhắn cô Lê Hằng nhé':'Sai tên đăng nhập hoặc mật khẩu rồi~');return}
+  if(!r.id){shake($('#pw'));toast(r.err==='dup'?'Lớp có 2 bạn trùng họ tên, nhập số điện thoại hoặc tên đăng nhập nha':r.err==='locked'?'Sai nhiều lần quá, đợi 5 phút rồi thử lại nha':r.err==='inactive'?'Tài khoản đang tạm khoá, nhắn cô Lê Hằng nhé':'Sai tên hoặc mật khẩu rồi~');return}
   useAcc(r.id,r.username,r.name);$('#pw').value='';document.activeElement&&document.activeElement.blur();
   track('sessions',Object.assign({player_id:S.pid,id:SID,name:S.name},envInfo()));SFX.ok();say('欢迎！',.9);goHome()}
  catch(e){toast('Không kết nối được, kiểm tra mạng rồi thử lại nha')}
