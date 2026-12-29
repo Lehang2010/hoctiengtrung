@@ -6,7 +6,7 @@
 <script>/* Chrome báo "cài được app": giữ lại để thanh mời cài của game gọi */
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.PWA_EV=e;window.pwaAsk&&pwaAsk()});</script>
 <meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Học Tiếng Trung cùng cô Lê Hằng</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="description" content="Game quiz tiếng Trung HSK1 của lớp cô Lê Hằng: 5 màn chơi, nghe phát âm, chọn nghĩa, xếp câu cùng gấu trúc.">
@@ -19,7 +19,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.PWA_EV=e;wi
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tiengtrungcohang.web.app/thumb.jpg">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<meta name="theme-color" content="#aec47b"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="assets/bg0-m.webp?v=20261229e" as="fetch" crossorigin="anonymous" media="(max-aspect-ratio:7/10)"><link rel="preload" href="assets/bg0.webp?v=20261229e" as="fetch" crossorigin="anonymous" media="not all and (max-aspect-ratio:7/10)"><link rel="preload" href="pandas.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -120,14 +120,14 @@ body #go1.play:focus,body #go1.play:focus-visible{outline:0}
 @media (max-height:460px){#load{gap:8px}#load .pw{height:84px}.logo{top:0;width:min(400px,90vw)}.board{padding:14px 12px 16px}.lg svg{max-height:112px}.cube{width:40px;font-size:21px}.tipw{display:none}}
 @media (prefers-reduced-motion:reduce){.cube,body #go1.play{animation:none}}
 /* ===== màn chính ===== */
-#home{justify-content:flex-start;gap:6px;padding-top:max(14px,env(safe-area-inset-top))}
+#home{justify-content:flex-start;gap:6px;padding-top:max(14px,calc(env(safe-area-inset-top) + 8px))}
 #home .ttl{padding:10px clamp(16px,4vw,36px) 8px;max-width:calc(100% - 8px)}
 #home .ttl h1{font-size:clamp(28px,6.2vw,56px)}
 #home .ttl p{font-size:clamp(13px,2vw,18px)}
 #home .crew{margin-top:auto}
 #home .pw{height:clamp(110px,24vh,230px)!important}
 #home .say{font-size:14px}
-.hsnd{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:5;width:40px;height:40px}
+.hsnd{position:absolute;top:max(12px,calc(env(safe-area-inset-top) + 6px));right:max(12px,env(safe-area-inset-right));z-index:5;width:40px;height:40px}
 /* khay gỗ đựng các khối */
 .modes{width:min(480px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 auto auto;padding:12px;border-radius:26px;background:linear-gradient(180deg,#fbe6c0,#f3d29d);
  box-shadow:inset 0 0 0 3px #e3ab66,inset 0 4px 0 3px rgba(255,255,255,.55),0 0 0 2.5px #a06a3a,0 5px 0 2.5px #c98a4b,0 14px 22px rgba(40,30,10,.3)}
@@ -170,7 +170,7 @@ body #go1.play:focus,body #go1.play:focus-visible{outline:0}
 #bgi{background:center/cover no-repeat;opacity:0}
 #stage.img #bgi{opacity:1}#stage.img #vid{opacity:0}
 #stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(40,70,20,.28))}
-.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 14px 14px;animation:fade .35s ease}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:max(12px,calc(env(safe-area-inset-top) + 6px)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));animation:fade .35s ease}
 .scr.on{display:flex}
 @keyframes fade{from{opacity:0}}
 .pw{display:inline-block;height:200px}
@@ -266,7 +266,7 @@ body #go1.play:focus,body #go1.play:focus-visible{outline:0}
 .pwbox{position:relative;width:100%}.pwbox #pw{padding:8px 54px}
 #pwe{position:absolute;right:6px;top:5px;width:44px;height:44px;display:grid;place-items:center}#pwe svg{width:24px;height:24px;fill:none;stroke:#8a6a4c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#pwe.on .sl{display:none}
 #whof .btn[disabled]{opacity:.6}
-#blo{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;z-index:5;width:40px;height:40px;display:none}#blo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#blo{position:absolute;top:max(12px,calc(env(safe-area-inset-top) + 6px));left:max(12px,env(safe-area-inset-left));z-index:5;width:40px;height:40px;display:none}#blo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 body.login #blo{display:grid;place-items:center}
 .hi{font-weight:800;font-size:18px;color:var(--ink);background:rgba(255,248,236,.94);padding:4px 6px 4px 16px;border-radius:99px;box-shadow:0 4px 0 var(--wood2);display:flex;align-items:center;gap:8px}
 .hi button{font-weight:700;font-size:14px;color:#fff;background:var(--pink);padding:4px 12px;border-radius:99px;box-shadow:0 3px 0 var(--wood2);min-height:36px}
@@ -352,10 +352,11 @@ body.login #blo{display:grid;place-items:center}
 #lvls.vgrid.cmode .lv .zh{font-size:16px;line-height:1.2;margin:3px 0 0;white-space:nowrap}
 #lvls.vgrid .lv .py{display:none}#lvls.vgrid .lv .vi{font-size:13px;line-height:1.2;font-weight:700;color:var(--ink2);text-wrap:balance}
 #lvls.vgrid .lv .st{margin-top:3px;gap:2px}#lvls.vgrid .lv .st svg{width:14px;height:14px}
-@media (max-width:760px){#lvls.vgrid{flex:1 1 0;min-height:0;margin:0;width:100%;grid-template-columns:none;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(0,1fr));grid-auto-columns:calc((100% - 44px)/3);gap:12px 10px;overflow-x:auto;overflow-y:hidden;padding:9px 10px max(12px,env(safe-area-inset-bottom));scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-width:none}
- #lvls.vgrid::-webkit-scrollbar{display:none}#lvls.vgrid .lv{scroll-snap-align:start;scroll-margin-left:10px;padding:4px 3px}
- .tic{height:clamp(30px,6.4vh,56px)}#lvls.vgrid.cmode .lv .zh{font-size:14px;margin-top:1px}#lvls.vgrid .lv .vi{font-size:11.5px;line-height:1.15}#lvls.vgrid .lv .st{margin-top:1px}#lvls.vgrid .lv .st svg{width:12px;height:12px}}
-@media (max-width:760px) and (max-height:720px){#lvls.vgrid{grid-template-rows:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){#map:has(#lvls.vgrid){overflow:hidden;padding-bottom:0}
+ #lvls.vgrid{flex:1 1 0;min-height:0;margin:0;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(118px,auto);align-content:start;gap:14px 10px;overflow-x:hidden;overflow-y:auto;padding:10px 8px calc(24px + env(safe-area-inset-bottom));overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 8px);mask-image:linear-gradient(180deg,transparent 0,#000 8px)}
+ #lvls.vgrid::-webkit-scrollbar{display:none}#lvls.vgrid .lv{padding:8px 4px 7px}
+ .tic{height:52px}#lvls.vgrid.cmode .lv .zh{font-size:15px;margin-top:2px}#lvls.vgrid .lv .vi{font-size:12.5px;line-height:1.15}#lvls.vgrid .lv .st{margin-top:2px}#lvls.vgrid .lv .st svg{width:13px;height:13px}}
+@media (max-width:350px){#lvls.vgrid.cmode .lv .zh{font-size:13.5px}#lvls.vgrid .lv .vi{font-size:11.5px}}
 </style>
 <div id="inapp" hidden role="note"><b>🔈 Mở bằng trình duyệt để nghe tiếng nhé!</b><span id="inappMsg"></span><div class="ia-btns"><a class="btn" id="iaOpen" hidden>Mở bằng Chrome</a><button class="btn o" id="iaCopy">Sao chép link</button><button class="ia-x" id="iaX" aria-label="Đóng">×</button></div></div>
 <!-- Một phần hình minh hoạ trong assets/pic: Twemoji © Twitter, Inc và cộng đồng đóng góp, giấy phép CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/), có chỉnh sửa. https://github.com/twitter/twemoji -->
@@ -374,6 +375,13 @@ body.login #blo{display:grid;place-items:center}
 
 <style>
 #map{justify-content:flex-start;gap:12px;overflow:auto}
+/* gấu trúc ngồi đọc sách trên lá sen ở màn chọn cấp HSK */
+#rdr{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:clamp(6px,5vh,56px);pointer-events:none}#rdr[hidden]{display:none}
+#rdr svg{display:block;height:min(100%,clamp(150px,36vh,340px));width:auto;max-width:min(70vw,340px);overflow:visible}
+#rdr .fl{animation:rfl 4.5s ease-in-out infinite}#rdr .rp{animation:rrp 4.5s ease-in-out infinite;transform-origin:229px 610px}
+#rdr .ey{animation:rbl 5s infinite;transform-box:fill-box;transform-origin:50% 60%}#rdr .hd{animation:rhd 4.5s ease-in-out infinite;transform-origin:229px 400px}
+@keyframes rfl{50%{transform:translateY(7px)}}@keyframes rrp{50%{transform:scaleX(1.05);opacity:.45}}@keyframes rbl{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}@keyframes rhd{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+@media (prefers-reduced-motion:reduce){#rdr *{animation:none!important}}
 .top{width:min(1100px,100%);display:flex;align-items:center;gap:10px}
 .top h2{margin:0;flex:1;font:400 clamp(26px,4vw,36px)/1.1 var(--fun);color:#fff;text-shadow:0 3px 0 var(--green2),0 6px 12px rgba(0,0,0,.25)}
 #lvls{width:min(1100px,100%);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:16px;margin:auto 0;padding-bottom:10px}
@@ -410,11 +418,11 @@ body.nopy #lvls .lv:not(.crs) .py,body.nopy #play .py,body.nopy #play .mt small,
 </style>
 <section id="map" class="scr" aria-label="Chọn màn">
   <div class="top"><button class="rbtn" id="mback" aria-label="Về trang chính"></button><h2 id="mttl">Chọn màn · <span class="zh">选关</span></h2><button class="rbtn snd" aria-label="Bật/tắt âm thanh"></button></div>
-  <div id="lvls"></div>
+  <div id="rdr" aria-hidden="true" hidden></div><div id="lvls"></div>
 </section>
 
 <style>
-#play{justify-content:flex-start;gap:8px;padding-bottom:12px}
+#play{justify-content:flex-start;gap:8px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .hud{width:min(1160px,100%);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pill{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:99px;background:var(--cream);box-shadow:0 4px 0 var(--wood2);font-weight:800}
 #hlv{flex:1 1 0;justify-content:flex-start;white-space:nowrap;overflow:hidden}
@@ -596,7 +604,7 @@ body.god .op[data-ok="1"],body.god .chip.godok,body.god .tfb .godok{outline:3px 
 </section>
 
 <style>
-.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(40,60,30,.45);backdrop-filter:blur(3px);z-index:20}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:rgba(40,60,30,.45);backdrop-filter:blur(3px);z-index:20}
 .ov.on{display:flex;animation:fade .25s}
 .fbb{position:relative;width:min(560px,100%);padding:clamp(16px,3vw,26px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
 .fbb .pw{height:clamp(150px,30vh,250px);margin-top:-30%}
@@ -618,7 +626,7 @@ body.god .op[data-ok="1"],body.god .chip.godok,body.god .tfb .godok{outline:3px 
 .stars{display:flex;gap:8px}
 .stars svg{width:clamp(44px,8vw,64px);height:auto;animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}
 .rsc{font-weight:800;font-size:22px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;z-index:40;display:none;width:max-content;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;z-index:40;display:none;width:max-content;max-width:90vw;text-align:center}
 .toast.on{display:block;animation:fade .3s}
 </style>
 <div id="fb" class="ov" role="dialog" aria-live="polite"><div class="fbb sign" id="fbb"></div></div>
@@ -809,7 +817,20 @@ const drawSnd=()=>$$('.snd').forEach(b=>b.innerHTML=S.mute?IC.mute:IC.spk);
 
 /* ---------- screens & backgrounds ---------- */
 const URL_={};
-const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.dataset.scr=id;if(id==='map'||id==='play'||id==='res'){armBack();$('#pwa').classList.remove('on')}};
+/* ghép từ dáng ngồi số 11: bỏ dấu hỏi, đổi mắt nhìn xuống, miệng cười, thêm sách và hai tay cầm sách */
+function reader(){const w=$('#rdr');if(w.firstChild||typeof PANDA==='undefined')return;w.innerHTML=PANDA[11];const v=w.querySelector('svg'),e=[...v.querySelectorAll('path,ellipse,circle')],NS='http://www.w3.org/2000/svg';
+ const g=(c,h)=>{const x=document.createElementNS(NS,'g');if(c)x.setAttribute('class',c);x.innerHTML=h||'';return x},D='#281e1d',B='#382d2d';
+ [18,19,20,22,23,24,25,26,27,31].forEach(i=>e[i].remove());v.setAttribute('viewBox','-46 14 550 668');v.removeAttribute('width');v.removeAttribute('height');
+ const eye=(x,k)=>`<g class="ey"><ellipse cx="${x}" cy="250" rx="33" ry="35" fill="#fff"/><ellipse cx="${x+k*5}" cy="262" rx="24" ry="23" fill="${D}"/><circle cx="${x+k*5-8}" cy="254" r="7" fill="#fff"/><circle cx="${x+k*5+9}" cy="269" r="3.500" fill="#fff"/><path d="M${x-38} 244Q${x} 222 ${x+38} 244L${x+38} 208H${x-38}Z" fill="#4b3c3e"/><path d="M${x-36} 245Q${x} 224 ${x+36} 245" fill="none" stroke="${D}" stroke-width="8" stroke-linecap="round"/></g>`;
+ const face=g('',eye(121,1)+eye(327,-1)+`<ellipse cx="76" cy="318" rx="24" ry="14" fill="#ff9fb0" opacity=".7"/><ellipse cx="372" cy="318" rx="24" ry="14" fill="#ff9fb0" opacity=".7"/><path d="M170 294Q172 318 191 314 205 311 208 296 211 311 226 314 245 318 248 294" fill="none" stroke="${D}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M194 317Q208 324 223 317 222 336 208 336T194 317Z" fill="#f35432" stroke="${D}" stroke-width="6" stroke-linejoin="round"/>`);
+ const book=`<g stroke="${D}" stroke-width="8" stroke-linejoin="round"><path d="M229 428Q170 398 96 414L88 540Q166 526 229 556 292 526 370 540L362 414Q288 398 229 428Z" fill="#fffaf0"/><path d="M229 440Q168 414 88 428L78 556Q164 542 229 572 294 542 380 556L370 428Q290 414 229 440Z" fill="#4f9fe8"/><path d="M229 440V572" stroke-width="7"/></g><path d="M104 444Q164 434 212 454M354 444Q294 434 246 454" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/><g transform="rotate(-3 304 500)"><rect x="268" y="464" width="72" height="66" rx="12" fill="#ffd04a" stroke="${D}" stroke-width="6"/><text x="304" y="515" font-size="48" font-weight="900" text-anchor="middle" fill="#8a3a12" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">书</text></g><path d="M154 480l8 16 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2Z" fill="#fff" opacity=".9"/>`;
+ const paw=(x,r)=>`<ellipse cx="${x}" cy="520" rx="33" ry="27" transform="rotate(${r} ${x} 520)" fill="${B}" stroke="${D}" stroke-width="9"/><path d="M${x-10} ${505}v10M${x+8} ${505}v10" stroke="${D}" stroke-width="5" stroke-linecap="round" opacity=".7"/>`;
+ const root=e[0].parentNode,out=e[30];
+ /* đầu: tai, mặt, bóng, mảng mắt, mũi */
+ const pad=g('',`<g class="rp"><ellipse cx="229" cy="618" rx="262" ry="46" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/></g><ellipse cx="229" cy="616" rx="226" ry="42" fill="#1c7f6c" opacity=".35"/><path d="M229 562C360 562 446 580 446 604S360 646 229 646 12 628 12 604 98 562 229 562Z" fill="#8fd04a" stroke="#3c7a22" stroke-width="7"/><path d="M229 604L70 578M229 604L30 612M229 604L112 638M229 604L240 644M229 604L352 636M229 604L432 608M229 604L392 578" fill="none" stroke="#5fa835" stroke-width="4" stroke-linecap="round" opacity=".7"/>`);
+ out.after(face);face.after(g('',book+paw(88,18)+paw(370,-18)));
+ const f=g('fl');while(v.lastChild&&v.lastChild.nodeName!=='defs')f.prepend(v.lastChild);f.prepend(pad);v.appendChild(f)}
+const show=id=>{if(id==='map'){const h=$('#lvls').classList.contains('hpick');if(h)reader();$('#rdr').hidden=!h}$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.dataset.scr=id;if(id==='map'||id==='play'||id==='res'){armBack();$('#pwa').classList.remove('on')}};
 /* trình duyệt điện thoại: vuốt mép màn hình / nút back sẽ quay lại trong game thay vì thoát hẳn khỏi trang */
 let backArm=false;function armBack(){if(backArm)return;try{history.pushState({ht:1},'');backArm=true}catch(e){}}
 addEventListener('popstate',()=>{backArm=false;const s=document.body.dataset.scr;
@@ -819,7 +840,12 @@ addEventListener('popstate',()=>{backArm=false;const s=document.body.dataset.scr
 let vidOK=false;
 /* màn dọc hẹp (≤ 7:10) dùng ảnh/video cắt dọc */
 function PORT(){return innerWidth/innerHeight<=.7}
-function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');if(v&&v.play&&!window.VID_NOTAP)v.play().catch(()=>{});if(vidOK){st.classList.remove('img');return}}const k=!n?(PORT()?'bg0-m':'bg0'):'bg'+n+(innerWidth<900&&innerHeight>innerWidth?'-m':'');$('#bgi').style.backgroundImage=`url("${URL_[k]||'assets/'+k+'.webp?v='+BGV}")`;st.classList.add('img')}
+function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid');if(v&&v.play&&!window.VID_NOTAP)v.play().catch(()=>{});if(vidOK){st.classList.remove('img');const p=PORT()?'bg0-m':'bg0';tintBar(p,URL_[p]||'assets/'+p+'.webp?v='+BGV);return}}const k=!n?(PORT()?'bg0-m':'bg0'):'bg'+n+(innerWidth<900&&innerHeight>innerWidth?'-m':'');const bu=URL_[k]||'assets/'+k+'.webp?v='+BGV;$('#bgi').style.backgroundImage=`url("${bu}")`;st.classList.add('img');tintBar(k,bu)}
+/* Android không cho nội dung tràn lên thanh trạng thái: lấy màu mép trên của ảnh nền đang hiện để thanh hoà vào nền.
+   iPhone (đã thêm vào màn hình chính) thì thanh trong suốt thật (black-translucent + viewport-fit=cover). */
+const TINT={},TM=document.querySelector('meta[name=theme-color]');
+function tintBar(k,u){const set=c=>{if(TM.content!==c)TM.content=c};if(TINT[k])return set(TINT[k]);const i=new Image();i.onload=()=>{try{const h=Math.max(1,Math.round(i.naturalHeight*.03)),r=(innerWidth/innerHeight),w=Math.min(i.naturalWidth,Math.round(i.naturalHeight*r)),m=document.createElement('canvas');m.width=32;m.height=4;const y=m.getContext('2d',{willReadFrequently:true});y.drawImage(i,(i.naturalWidth-w)/2,0,w,h,0,0,32,4);const d=y.getImageData(0,0,32,4).data;let R=0,G=0,B=0,n=d.length/4;for(let j=0;j<d.length;j+=4){R+=d[j];G+=d[j+1];B+=d[j+2]}
+  TINT[k]='#'+[R,G,B].map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('');const cur=$('#stage').dataset.n;if((cur?'bg'+cur:'bg0')===k.replace('-m',''))set(TINT[k])}catch(e){}};i.src=u}
 /* nền riêng theo cấp HSK: HSK 5 là cung điện (bg4 hành lang, bg5 điện chính); điện thoại dọc dùng bản cắt dọc nhẹ hơn */
 /* HSK 2: Tây Du Ký (bg8 cả ảnh cầu Thiên Đình cho danh sách sách và bài (máy tính), cận cảnh trên điện thoại; trong bài dùng bg7 Thiên Đình hồ sen) */
 const BGV='20261229a';/* đổi khi thay ảnh nền để trình duyệt tải ảnh mới */
