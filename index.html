@@ -264,7 +264,7 @@ body #go1.play:focus,body #go1.play:focus-visible{outline:0}
 #pwe{position:absolute;right:6px;top:5px;width:44px;height:44px;display:grid;place-items:center}#pwe svg{width:24px;height:24px;fill:none;stroke:#8a6a4c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#pwe.on .sl{display:none}
 #whof .btn[disabled]{opacity:.6}
 #blo{position:absolute;top:max(12px,calc(env(safe-area-inset-top) + 6px));left:max(12px,env(safe-area-inset-left));z-index:5;width:40px;height:40px;display:none}#blo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-body.login #blo{display:grid;place-items:center}
+body.login #blo{display:grid;place-items:center;left:auto;right:max(12px,env(safe-area-inset-right))}body.login .hsnd{right:calc(max(12px,env(safe-area-inset-right)) + 54px)}body.login #hcoin{right:calc(max(12px,env(safe-area-inset-right)) + 112px)}
 #anl{--k:#6b3410;position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;background:linear-gradient(180deg,#fff3cf,#d8f0b8);transition:opacity .3s;color:var(--ink);font-family:var(--ui)}#anl[hidden]{display:none}#anl.off{opacity:0;pointer-events:none}#ana{width:min(210px,48vw,38vh)}#ana svg{width:100%;height:auto;display:block;overflow:hidden}#anl b{font-size:28px;line-height:1.2;font-weight:800;color:#3f8f1f}#anl .zh{font-size:20px;font-weight:900;color:#d8761f}#anl .bar{width:min(340px,100%);height:44px;padding:5px;margin-top:14px;background:#fff;box-shadow:inset 0 0 0 3px #f2c58a}#anl .bar i{display:block;height:100%;border-radius:99px;background:#8ccf5e;transition:width .25s}#ant{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:16px;white-space:nowrap}
 .hcw{align-self:stretch;height:0}@media (max-height:720px) and (max-aspect-ratio:1/1){body.login #home .ttl p{display:none}}#hcoin{position:absolute;top:calc(max(12px,calc(env(safe-area-inset-top) + 6px)) + 4px);right:calc(max(12px,env(safe-area-inset-right)) + 60px);z-index:5;height:40px;display:flex;align-items:center;gap:5px;padding:0 13px 0 6px;border-radius:99px;background:#fffaf0;box-shadow:0 0 0 2.5px #e3b06f,0 3px 0 2.5px #d9954f;font:800 17px/1 var(--ui);color:var(--ink)}#hcoin svg,.rcoin svg{width:28px;height:28px;flex:none}
 .rcoin{display:inline-flex;align-items:center;gap:6px;padding:4px 14px 4px 7px;border-radius:99px;background:#fff1d6;font:800 18px/1 var(--ui);color:var(--ink)}
@@ -350,6 +350,7 @@ body.login #blo{display:grid;place-items:center}
 .vsec{grid-column:1/-1;justify-self:start;margin:0;padding:4px 14px 5px;border-radius:99px;background:rgba(255,250,240,.94);box-shadow:0 0 0 2px #e3b06f;font:800 16px/1.25 var(--ui);color:var(--ink)}.vsec .zh{color:#3f8f1f;font-weight:900}
 .ancard{--k:#6b3410;grid-column:1/-1;display:flex;align-items:center;gap:11px;min-height:100px;padding:8px 16px 10px 12px;border-radius:22px;border:3px solid #c4681c;background:linear-gradient(180deg,#ffc46b,#ff9f43);box-shadow:0 5px 0 #c4681c,0 9px 16px rgba(40,30,10,.22);text-align:left;color:#5a2b08;font-family:var(--ui)}.ancard:active{transform:translateY(3px)}.ancard .art{flex:none;width:104px}.ancard .art svg{width:100%;height:auto;display:block;overflow:hidden}.ancard .tx{flex:1;min-width:0;display:grid;gap:1px}.ancard b{font-weight:800;font-size:19px;line-height:1.15}.ancard .zh{font-weight:900;font-size:15px}.ancard small{font-weight:700;font-size:13.5px;line-height:1.25}.ancard .go{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:99px;background:#fffaf0;box-shadow:0 3px 0 #c4681c;color:#d8761f}.ancard .go svg{width:24px;height:24px}
 @media (max-height:460px){.ancard{min-height:76px;padding-block:5px 7px}.ancard .art{width:80px}}
+@media (max-width:430px){.ancard{padding-inline:8px 12px}.ancard .art{width:92px}.ancard b{font-size:18px;white-space:nowrap}.ancard small{font-size:13px;white-space:nowrap}}
 @media (max-width:380px){.ancard{gap:9px;padding:7px 10px 9px 8px}.ancard .art{width:88px}.ancard b{font-size:17.5px}.ancard .go{width:40px;height:40px}}
 #lvls.vgrid .lv .n{width:26px;height:26px;font-size:13px;left:-6px;top:-7px;box-shadow:0 3px 0 var(--green2)}
 .tic{width:auto;height:clamp(44px,8.6vh,72px);aspect-ratio:1;object-fit:contain;flex:none}
@@ -892,7 +893,9 @@ function setBg(n){const st=$('#stage');st.dataset.n=n||'';if(!n){const v=$('#vid
 /* Android không cho nội dung tràn lên thanh trạng thái: lấy màu mép trên của ảnh nền đang hiện để thanh hoà vào nền.
    iPhone (đã thêm vào màn hình chính) thì thanh trong suốt thật (black-translucent + viewport-fit=cover). */
 const TINT={},TM=document.querySelector('meta[name=theme-color]');
-function tintBar(k,u){const set=c=>{if(TM.content!==c)TM.content=c};if(TINT[k])return set(TINT[k]);const i=new Image();i.onload=()=>{try{const h=Math.max(1,Math.round(i.naturalHeight*.03)),r=(innerWidth/innerHeight),w=Math.min(i.naturalWidth,Math.round(i.naturalHeight*r)),m=document.createElement('canvas');m.width=32;m.height=4;const y=m.getContext('2d',{willReadFrequently:true});y.drawImage(i,(i.naturalWidth-w)/2,0,w,h,0,0,32,4);const d=y.getImageData(0,0,32,4).data;let R=0,G=0,B=0,n=d.length/4;for(let j=0;j<d.length;j+=4){R+=d[j];G+=d[j+1];B+=d[j+2]}
+/* đã cài thành app: hai thanh hệ thống để màu đen, không đổi theo nền */
+const APPMODE=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;if(APPMODE)TM.content='#000000';
+function tintBar(k,u){if(APPMODE)return;const set=c=>{if(TM.content!==c)TM.content=c};if(TINT[k])return set(TINT[k]);const i=new Image();i.onload=()=>{try{const h=Math.max(1,Math.round(i.naturalHeight*.03)),r=(innerWidth/innerHeight),w=Math.min(i.naturalWidth,Math.round(i.naturalHeight*r)),m=document.createElement('canvas');m.width=32;m.height=4;const y=m.getContext('2d',{willReadFrequently:true});y.drawImage(i,(i.naturalWidth-w)/2,0,w,h,0,0,32,4);const d=y.getImageData(0,0,32,4).data;let R=0,G=0,B=0,n=d.length/4;for(let j=0;j<d.length;j+=4){R+=d[j];G+=d[j+1];B+=d[j+2]}
   TINT[k]='#'+[R,G,B].map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('');const cur=$('#stage').dataset.n;if((cur?'bg'+cur:'bg0')===k.replace('-m',''))set(TINT[k])}catch(e){}};i.src=u}
 /* nền riêng theo cấp HSK: HSK 5 là cung điện (bg4 hành lang, bg5 điện chính); điện thoại dọc dùng bản cắt dọc nhẹ hơn */
 /* HSK 2: Tây Du Ký (bg8 cả ảnh cầu Thiên Đình cho danh sách sách và bài (máy tính), cận cảnh trên điện thoại; trong bài dùng bg7 Thiên Đình hồ sen) */
@@ -974,7 +977,7 @@ let pwaReady=false;
 const PWAK='htPwaLater',pwaGet=()=>{try{return +localStorage.getItem(PWAK)||0}catch(e){return 0}},pwaSet=v=>{try{localStorage.setItem(PWAK,v)}catch(e){}};
 const pwaHide=()=>$('#pwa').classList.remove('on');
 window.pwaAsk=()=>{
- if(!pwaReady||INAPP||matchMedia('(display-mode:standalone)').matches||navigator.standalone||/[?&]pv/.test(location.search))return;
+ if(!pwaReady||INAPP||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone||/[?&]pv/.test(location.search))return;
  if(!/^(load|who|home)$/.test((document.querySelector('.scr.on')||{}).id||'load'))return;
  const ios=IOS&&/Safari/.test(UA)&&!/CriOS|FxiOS|EdgiOS/.test(UA);
  if(!window.PWA_EV&&!ios&&!window.PWA_DEMO)return;
@@ -1000,7 +1003,7 @@ if(LOGIN){document.body.classList.add('login');$('.fnm').hidden=true;$('.flg').h
 async function rpc(fn,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(`${CFG.url.replace(/\/$/,'')}/rest/v1/rpc/${fn}`,{method:'POST',signal:c.signal,headers:Object.assign({apikey:CFG.key,'Content-Type':'application/json'},/^sb_/.test(CFG.key)?{}:{Authorization:'Bearer '+CFG.key}),body:JSON.stringify(body)});if(!r.ok)throw new Error('net');return await r.json()}finally{clearTimeout(t)}}
 function shake(el){el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');SFX.no()}
 /* tiến độ (sao) trên máy này lưu riêng theo từng tài khoản */
-const PROG=['stars','cs','vv','wq','cafe','anchu','coin','ct'];
+const PROG=['stars','cs','vv','wq','cafe','anchu','coin','ct','dl'];
 /* ví xu dùng chung cho mọi chế độ: S.coin (số xu), S.ct (lúc đổi gần nhất).
    Quán cà phê và Gấu ăn chữ vẫn đọc ghi trường coin của mình, purse() nối trường đó vào ví chung.
    Lần đầu: cộng dồn xu cũ của hai chế độ; người chơi mới được tặng 80 xu */
@@ -1010,9 +1013,9 @@ function purse(o){const d=Object.getOwnPropertyDescriptor(o,'coin');if(!d||'valu
 const COINI='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.500" fill="#ffc83d" stroke="#7a4a26" stroke-width="3"/><circle cx="16" cy="16" r="8.500" fill="#ffe58f"/><rect x="12" y="12" width="8" height="8" rx="1.500" fill="#b8751a"/></svg>';
 function hcoin(){const e=$('#hcoin');if(e)e.innerHTML=COINI+'<b>'+wallet()+'</b>'}
 function stash(){if(!S.uid)return;S.byU=S.byU||{};S.byU[S.uid]=Object.fromEntries(PROG.map(k=>[k,S[k]]))}
-function useAcc(id,user,name){S.byU=S.byU||{};if(S.uid!==id){const first=!S.uid&&!Object.keys(S.byU).length;stash();const p=S.byU[id];if(p||!first){S.stars=(p&&p.stars)||[];S.cs=(p&&p.cs)||{};S.vv=p&&p.vv;S.cafe=p&&p.cafe;S.anchu=p&&p.anchu;S.coin=p&&p.coin;S.ct=p&&p.ct;S.wq=p&&p.wq}}
+function useAcc(id,user,name){S.byU=S.byU||{};if(S.uid!==id){const first=!S.uid&&!Object.keys(S.byU).length;stash();const p=S.byU[id];if(p||!first){S.stars=(p&&p.stars)||[];S.cs=(p&&p.cs)||{};S.vv=p&&p.vv;S.cafe=p&&p.cafe;S.anchu=p&&p.anchu;S.coin=p&&p.coin;S.ct=p&&p.ct;S.dl=p&&p.dl;S.wq=p&&p.wq}}
  S.uid=id;S.pid=id;S.user=user;S.name=name;save()}
-function outAcc(){stash();S.uid=null;S.name='';S.stars=[];S.cs={};S.cafe=null;S.anchu=null;S.coin=null;S.ct=0;S.wq=null;save()}
+function outAcc(){stash();S.uid=null;S.name='';S.stars=[];S.cs={};S.cafe=null;S.anchu=null;S.coin=null;S.ct=0;S.dl=null;S.wq=null;save()}
 $('#pwe').onclick=()=>{const i=$('#pw'),on=i.type==='password';i.type=on?'text':'password';$('#pwe').classList.toggle('on',on);$('#pwe').setAttribute('aria-label',on?'Ẩn mật khẩu':'Hiện mật khẩu');i.focus()};
 async function doLogin(){const u=$('#un').value.trim(),p=$('#pw').value;
  if(!u){shake($('#un'));toast('Nhập số điện thoại trước nha~');return}
@@ -1041,7 +1044,7 @@ let opening=0;
 function openAfter(p,work,ms=2500){const me=++opening,scr=document.body.dataset.scr,t=setTimeout(()=>toast('Đang mở…'),350);cap(p,ms).then(()=>{clearTimeout(t);if(me===opening&&document.body.dataset.scr===scr)work()})}
 $('#bplay').onclick=()=>{SFX.tap();openAfter(loadHome(),()=>{inSurv=false;MODE=null;LV=FREE;goMap()})};
 /* Gấu trúc ăn chữ: game ôn từ, nằm ở mục đầu của màn Học từ vựng */
-const AVER=3,ATINT={1: '#c1d77b', 2: '#32c9fd', 3: '#2697af', 4: '#34a7a6', 5: '#53b5c3'};
+const AVER=4,ATINT={1: '#c1d77b', 2: '#32c9fd', 3: '#2697af', 4: '#34a7a6', 5: '#53b5c3'};
 const AFILES=['anchu/words.js','anchu/vq.js','anchu/shop.js','anchu/voice.js'];
 let aLd=0,aRdy=false;
 /* màn tải riêng: chờ đủ mã, ảnh nền, ảnh chọn cấp và giọng đọc rồi mới hiện game. Lần sau đã tải rồi thì vào thẳng */
@@ -1051,7 +1054,7 @@ async function openAnchu(){SFX.tap();const me=++aLd,L=$('#anl'),t0=performance.n
  await Promise.all(AFILES.map(f=>loadJs(f).then(step)));if(me!==aLd)return;await loadJs('anchu/game.js');if(me!==aLd)return;step();
  if(!window.ANCHU||!window.MEO||!window.ANVQ||!window.SHOP||!window.ANVO){toast('Mạng hơi yếu, thử bấm lại nha!');return anchuOut()}
  const A=S.anchu=S.anchu||{hsk:Math.min(5,Math.max(1,+((S.me||{}).hsk)||1))};purse(A);
- await cap(ANCHU.load({host:$('#anchuh'),dir:'anchu/',assets:'assets/',v:AVER,state:A,save(){A.t=Date.now();save()},muted:()=>S.mute,mute(){S.mute=!S.mute;save();drawSnd();if(S.mute)hush()},say,tint:h=>TM.content=ATINT[h],live:()=>document.body.dataset.scr==='anchu',exit(){if(window.HTACC)HTACC.push();anchuOut()},
+ await cap(ANCHU.load({host:$('#anchuh'),dir:'anchu/',assets:'assets/',v:AVER,state:A,save(){A.t=Date.now();save()},muted:()=>S.mute,mute(){S.mute=!S.mute;save();drawSnd();if(S.mute)hush()},say,tint:h=>{if(!APPMODE)TM.content=ATINT[h]},live:()=>document.body.dataset.scr==='anchu',exit(){if(window.HTACC)HTACC.push();anchuOut()},
   log(r){try{track('plays',{course:'anchu',player_id:S.pid,session_id:SID,name:S.name||'',level:r.hsk,level_name:'Gấu trúc ăn chữ · HSK'+r.hsk+' · '+r.mode,status:r.st,score:r.score,correct:r.ok,answered:r.ok+r.no,total:r.ok+r.no,stars:r.stars,hearts_left:0,best_streak:r.streak,duration_sec:r.sec})}catch(e){}}},step),15000);
  if(me!==aLd)return;if(fresh)await new Promise(r=>setTimeout(r,Math.max(0,600-(performance.now()-t0))));if(me!==aLd)return;
  aRdy=true;ANCHU.open();L.classList.add('off');setTimeout(()=>{if(me===aLd)L.hidden=true},320)}
@@ -1122,7 +1125,7 @@ drawSnd();
 /* ---------- level map ---------- */
 function goMap(){starting++;inSurv=false;document.body.classList.toggle('nopy',NOPY());setBg(MODE?themeBg(MODE.hsk):2);inCourses=false;const S0=ST();$('#lvls').classList.toggle('cmode',!!MODE);$('#lvls').classList.remove('strip');$('#lvls').classList.remove('cpick','palace','hpick');$('#lvls').classList.toggle('vgrid',!!MODE&&MODE.id==='vocab');
  $('#mttl').innerHTML=MODE?`${esc(MODE.name)}`:'Chọn màn · <span class="zh">选关</span>';
- const voc=MODE&&MODE.id==='vocab';$('#lvls').innerHTML=(voc?`<h3 class="vsec"><span class="zh">玩一玩</span> Chơi mà ôn</h3><button class="ancard" id="ban"><span class="art">${window.modeArt?modeArt('anchu'):''}</span><span class="tx"><b>Gấu trúc ăn chữ</b><span class="zh">贪吃熊猫</span><small>HSK1 đến 5, 10 dạng đề</small></span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.500Q7 3 8.500 3.800L19.500 10.700Q21 12 19.500 13.300L8.500 20.200Q7 21 7 19.500Z" fill="currentColor"/></svg></span></button><h3 class="vsec"><span class="zh">主题词汇</span> Từ theo chủ đề</h3>`:'')+LV.map((l,i)=>{const lock=!MODE&&!GOD()&&i>0&&!(S0[i-1]>0),st=S0[i]||0;
+ const voc=MODE&&MODE.id==='vocab';$('#lvls').innerHTML=(voc?`<h3 class="vsec"><span class="zh">边学边玩</span> Vừa học vừa chơi</h3><button class="ancard" id="ban"><span class="art">${window.modeArt?modeArt('anchu'):''}</span><span class="tx"><b>Gấu trúc ăn chữ</b><span class="zh">贪吃熊猫</span><small>HSK1 đến 5, 10 dạng đề</small></span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.500Q7 3 8.500 3.800L19.500 10.700Q21 12 19.500 13.300L8.500 20.200Q7 21 7 19.500Z" fill="currentColor"/></svg></span></button><h3 class="vsec"><span class="zh">主题词汇</span> Từ theo chủ đề</h3>`:'')+LV.map((l,i)=>{const lock=!MODE&&!GOD()&&i>0&&!(S0[i-1]>0),st=S0[i]||0;
   return `<button class="lv${lock?' lock':''}" data-i="${i}" ${lock?'aria-disabled="true"':''} aria-label="${MODE?'':'Màn '+(i+1)+': '}${l.vi}"><span class="n">${i+1}</span>${lock?IC.lock:''}${l.ic?`<img class="tic" src="${PICSRC(l.ic)}" alt="">`:''}<span class="zh">${l.zh}</span><div class="py">${l.py}</div><div class="vi">${l.vi}</div><div class="st">${[1,2,3].map(k=>IC.star(k<=st)).join('')}</div></button>`}).join('')+(MODE?'':`<div class="lv lock soon" aria-label="Màn mới sắp ra mắt"><span class="n">…</span><span class="zh">敬请期待</span><div class="py">jìngqǐng qīdài</div><div class="vi">Màn mới sắp ra mắt</div><div class="st">🐼✨</div></div>`);
  if(voc)$('#ban').onclick=openAnchu;
  show('map');
@@ -1476,7 +1479,7 @@ function result(win){logPlay(win?'win':'lose');/* mỗi câu đúng 1 xu, mỗi 
 /* cầu nối cho account.js (chỉ bản có đăng nhập) */
 if(LOGIN&&!PV){window.HTA={S,save,rpc,say,hush,SFX,toast,confetti,IC,pd,rnd,shuf,show,goHome,goWho,outAcc,sayText,summary,setBg,needPacks,loadPack,cap,TAG,get CRS(){return CRS},get G(){return G},
  play(qs,hsk){LV=[{zh:'错题本',vi:'Câu cần ôn',py:'',bg:1}];MODE={id:'onlai',hsk,name:'Luyện lại',zh:'错题本',LV};HSK=null;cap(Promise.all(needPacks(qs).map(loadPack)),6000).then(()=>{start2(0,qs);G.review=1;G.hearts=HMAX;hud()})}};
- for(const f of['daily.js','hoso.js','account.js']){const e=document.createElement('script');e.src=f+'?v=20261230';e.async=false;document.head.appendChild(e)}}
+ for(const f of['daily.js','hoso.js','account.js']){const e=document.createElement('script');e.src=f+'?v=20261230b';e.async=false;document.head.appendChild(e)}}
 window.HTQ={get LV(){return LV},buildQ,renderQ,get G(){return G},W8};
 function confetti(n=40){const fx=$('#fx'),C=['#ff9f43','#6cc24a','#ffcf4a','#f79bb0','#62b6e8','#fff'];
  for(let i=0;i<n;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'vw';e.style.background=rnd(C);e.style.setProperty('--x',(Math.random()*30-15)+'vw');e.style.setProperty('--r',(Math.random()*900-450)+'deg');e.style.setProperty('--t',(1.6+Math.random()*1.6)+'s');e.style.animationDelay=Math.random()*.4+'s';fx.appendChild(e);setTimeout(()=>e.remove(),3800)}}
