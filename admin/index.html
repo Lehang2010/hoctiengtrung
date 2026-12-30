@@ -318,7 +318,7 @@ const CFG=window.HT_CFG||{}, BASE=(CFG.url||'').replace(/\/$/,''), DEMO=!CFG.url
 let LVN=HTQB.DEFAULT.map(l=>l.vi), NLV=LVN.length;
 const $$=s=>[...document.querySelectorAll(s)];
 function setNames(bank){LVN=HTQB.normalize(bank).free.map(l=>l.vi||'Màn mới');NLV=LVN.length}
-const CNAME={};HTQB.COURSES.forEach(c=>CNAME[c.id]=c.name);
+const CNAME={};HTQB.COURSES.forEach(c=>CNAME[c.id]=c.name);CNAME.anchu='Gấu trúc ăn chữ';CNAME.cafe='Quán cà phê';
 const STN={win:'Qua màn',lose:'Hết tim',quit:'Bỏ dở'};
 const fmt=d=>new Date(d).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',hour12:false});
 const ago=d=>{const m=(Date.now()-new Date(d))/6e4;return m<1?'vừa xong':m<60?`${m|0} phút trước`:m<1440?`${m/60|0} giờ trước`:`${m/1440|0} ngày trước`};

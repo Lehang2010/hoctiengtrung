@@ -8,7 +8,8 @@
       "**/.*",
       "**/node_modules/**",
       "README.md",
-      "supabase-setup.sql"
+      "supabase-setup.sql",
+      "test-voice.html"
     ],
     "headers": [
       {
@@ -58,6 +59,15 @@
       },
       {
         "source": "/assets/**/*.@(webp|png|jpg|mp4|mp3|svg|json)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
+      },
+      {
+        "source": "/@(anchu|voice)/**/*.@(webp|mp3)",
         "headers": [
           {
             "key": "Cache-Control",

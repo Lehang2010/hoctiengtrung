@@ -41,6 +41,10 @@ play:()=>svg(120,96,
  body(56,72)+at(56,50,head(E.open,M.big,
   `<g ${O}><path d="M-22-22Q-22-46 0-46T22-22Z" fill="#e9c483"/><path d="M-22-27Q0-34 22-27V-20Q0-27-22-20Z" fill="#b5552f"/><path d="M-40-17Q-26-27 0-27T40-17Q26-15 0-19T-40-17Z" fill="#f6d79c"/><path d="M-13-38Q-8-42-2-42" fill="none" stroke="#fff3d3" stroke-width="2.400"/></g>`),-4)+paw(100,72,-70)+
  `<g class="mbk" ${O}><circle cx="25" cy="80" r="13" fill="#ffcf4a"/><circle cx="25" cy="80" r="8.800" fill="#fffaf0"/><path d="M25 73L28 80H22Z" fill="#ef4e4e" stroke-width="1.200"/><path d="M25 87L28 80H22Z" fill="#6aa9e0" stroke-width="1.200"/></g>`+paw(37,87,10)),
+/* Gấu trúc ăn chữ: há miệng đớp bánh có chữ Hán */
+anchu:()=>svg(120,96,
+ star(12,16,6)+star(110,66,5,'#fff6b8')+body(60,78)+at(60,58,head(E.happy,`<path d="M-11 13Q0 16 11 13 12 28 0 28.500-12 28-11 13Z" fill="#7a2420" stroke="#33211c" stroke-width="1.800" stroke-linejoin="round"/><path d="M-7 24Q0 19 7 24 4 28 0 28-4 28-7 24Z" fill="#ff7f7a"/>`))+
+ [[21,34,-12,'#ffb3c4','#e5728e','吃'],[99,30,12,'#ffe07a','#e0a92a','好']].map(([x,y,r,a,b,t])=>`<g class="mbk"><g transform="translate(${x} ${y}) rotate(${r})"><circle r="17" fill="${b}"/><g fill="${a}" stroke="${b}" stroke-width="1.600">${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${(Math.cos(i*Math.PI/4)*13).toFixed(1)}" cy="${(Math.sin(i*Math.PI/4)*13).toFixed(1)}" r="6"/>`).join('')}</g><circle r="13.500" fill="#fffdf6"/><text y="6.500" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-weight="900" font-size="18" fill="#4a2c1c">${t}</text></g></g>`).join('')+paw(33,84,-30)+paw(87,84,30)),
 /* Học từ vựng: giơ thẻ chữ và quả táo */
 vocab:()=>svg(120,96,
  star(60,9,5,'#fff6b8')+star(8,56,5)+body(60,72)+at(60,52,head(E.wink,M.big))+
