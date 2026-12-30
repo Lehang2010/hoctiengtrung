@@ -87,7 +87,7 @@ main{max-width:1240px;margin:0 auto;padding:18px max(3vw,12px) 40px;display:flex
 <div id="app" hidden>
 <header>
   <h1>Quản trị<span class="hide-m"> · Học Tiếng Trung cùng cô Lê Hằng</span></h1>
-  <nav class="tabs"><button data-tab="stats" class="on">Thống kê</button><button data-tab="rev">Câu hỏi &amp; đáp án</button><button data-tab="acc">Tài khoản</button></nav>
+  <nav class="tabs"><button data-tab="stats" class="on">Thống kê</button><button data-tab="rev">Câu hỏi &amp; đáp án</button><button data-tab="acc">Học viên</button></nav>
   <span id="upd"></span>
   <button class="btn w" id="bref">Làm mới</button>
   <button class="btn w" id="bout">Đăng xuất</button>
@@ -238,7 +238,7 @@ td{white-space:nowrap}
 #tAcc{display:flex;flex-direction:column;gap:16px}
 #af{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;align-items:end}
 #af label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--ink2)}
-#af input,#tAcc .tools input{min-height:44px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:16px;width:100%}
+#af input,#af select,#tAcc .tools input,#tAcc .tools select{min-height:44px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:16px;width:100%}
 .pwrow{display:flex;gap:6px}.pwrow input{flex:1;min-width:0}
 #aerr{color:#c0392b;font-weight:700;min-height:1.2em;grid-column:1/-1}
 #anew{display:none;background:#eaf7e6;border:2px dashed var(--green);border-radius:16px;padding:12px 14px;font-size:15px}
@@ -247,29 +247,32 @@ td{white-space:nowrap}
 #at tr.off td{opacity:.5}#at tr.off td:last-child{opacity:1}
 .acts{display:flex;gap:6px;flex-wrap:nowrap}
 #at td{padding:6px 5px;vertical-align:middle}#at td input{width:100%;min-width:118px;min-height:42px;padding:4px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;font:600 15px inherit;font-family:inherit;color:inherit}
-#at td.w1 input{min-width:170px}#at td input:focus{outline:none;border-color:var(--green)}#at td input.ch{border-color:#ffb347;background:#fff8ea}#at td input.er{border-color:#c0392b}
+#at td.w1 input{min-width:170px}#at td.w0 input{min-width:82px}#at td select{min-height:42px;padding:4px 6px;border-radius:12px;border:2px solid var(--line);background:#fff;font:600 15px inherit;font-family:inherit;color:inherit}#at td select.ch{border-color:#ffb347;background:#fff8ea}#at td.pr{white-space:nowrap;font-size:14px}#at td.pr small{display:block;color:var(--ink2)}#at td input:focus{outline:none;border-color:var(--green)}#at td input.ch{border-color:#ffb347;background:#fff8ea}#at td input.er{border-color:#c0392b}
 #at .pwc{display:flex;gap:4px;align-items:center}#at .pwc .btn{padding:2px 9px;min-height:38px}
 #at [data-a=save]{display:none;background:var(--green);color:#fff}#at tr.dirty [data-a=save]{display:inline-flex}
+#tAcc{max-width:1640px}#adet summary{cursor:pointer;list-style:none;padding:4px 0}#adet summary::-webkit-details-marker{display:none}#adet[open] summary{margin-bottom:8px}#anew.on{margin-top:10px}#dr .kpis .kpi{padding:10px 8px}#dr .kpis .kpi b{font-size:22px}
 #at .msg:not(:empty){margin-top:7px}#at .msg{font-size:13px;font-weight:700;color:var(--green2);white-space:normal}#at .msg.bad{color:#c0392b}
 @media(max-width:820px){#at thead{display:none}#at,#at tbody{display:block}#at tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0;border-bottom:2px solid var(--line)}#at td{display:block;padding:0;border:0;white-space:normal;min-width:0}#at td::before{content:attr(data-l);display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:2px}#at td.w1,#at td:last-child,#at td[colspan]{grid-column:1/-1}#at td:last-child::before,#at td[colspan]::before{display:none}#at td input,#at td.w1 input{min-width:0;font-size:16px}.acts{flex-wrap:wrap}}
 </style>
 <main id="tAcc" hidden>
-  <div class="card"><h2>Tạo tài khoản học viên</h2><p class="muted" style="margin:0 0 10px">Đăng nhập ở <b>tiengtrungcohang.web.app</b> bằng họ tên, số điện thoại hoặc tên đăng nhập đều được</p>
+  <div class="card"><details id="adet"><summary><h2 style="display:inline">＋ Thêm học viên</h2></summary><p class="muted" style="margin:0 0 10px">Học viên đăng nhập ở <b>tiengtrungcohang.web.app</b> bằng số điện thoại. Mã học viên chỉ để phân biệt các bạn trùng tên</p>
     <form id="af" autocomplete="off">
       <label>Họ và tên<input id="aname" maxlength="60" placeholder="VD: Nguyễn Minh Anh" required></label>
-      <label>Tên đăng nhập<input id="auser" maxlength="32" placeholder="VD: minhanh" autocapitalize="none" spellcheck="false" required></label>
+      <label>Mã học viên<input id="auser" maxlength="32" placeholder="VD: hv079" autocapitalize="none" spellcheck="false" required></label>
       <label>Mật khẩu<span class="pwrow"><input id="apass" maxlength="64" placeholder="Ít nhất 4 ký tự" autocomplete="new-password" required><button type="button" class="btn w sm" id="agen" title="Tạo mật khẩu ngẫu nhiên">🎲</button></span></label>
-      <label>Số điện thoại<input id="aphone" maxlength="20" inputmode="tel" placeholder="Không bắt buộc"></label>
-      <label>Ghi chú (lớp…)<input id="anote" maxlength="120" placeholder="Không bắt buộc"></label>
+      <label>Số điện thoại (đăng nhập)<input id="aphone" maxlength="20" inputmode="tel" placeholder="VD: 0912345678" required></label>
+      <label>Trình độ<select id="ahsk"><option value="">Chưa chọn</option><option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option><option value="4">HSK 4</option><option value="5">HSK 5</option><option value="6">HSK 6</option></select></label>
+      <label>Lớp<input id="acls" maxlength="160" list="clsl" placeholder="VD: TTCH93_HSK1_12.2026"><datalist id="clsl"></datalist></label>
+      <label>Ghi chú<input id="anote" maxlength="120" placeholder="Không bắt buộc"></label>
       <button class="btn" id="abtn" style="justify-content:center">＋ Tạo tài khoản</button>
       <div id="aerr" role="alert"></div>
-    </form>
+    </form></details>
     <div id="anew"></div>
   </div>
   <div class="card">
-    <div class="tools" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0;flex:1 1 220px">Danh sách tài khoản <span id="acnt" class="muted"></span></h2><input id="aq" placeholder="Tìm theo tên…" style="width:min(260px,100%)"></div>
-    <p class="muted" style="margin:0 0 8px">Sửa thẳng vào ô rồi bấm <b>Lưu</b>. Ô mật khẩu ghi “Chưa rõ” là tài khoản tạo từ trước: học viên đăng nhập một lần là hiện, hoặc gõ mật khẩu mới vào.</p>
-    <div style="overflow:auto"><table id="at"><thead><tr><th>Họ và tên</th><th>Tên đăng nhập</th><th>Số điện thoại</th><th>Mật khẩu</th><th>Ghi chú</th><th>Đăng nhập gần nhất</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="tools" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0;flex:1 1 220px">Danh sách học viên <span id="acnt" class="muted"></span></h2><select id="afc" aria-label="Lọc theo lớp" style="width:min(260px,100%)"></select><select id="afh" aria-label="Lọc theo trình độ" style="width:auto"><option value="">Mọi trình độ</option><option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option><option value="4">HSK 4</option><option value="5">HSK 5</option><option value="6">HSK 6</option></select><input id="aq" type="search" placeholder="Tìm tên, SĐT, mã…" aria-label="Tìm học viên" style="width:min(230px,100%)"><button class="btn w sm" id="acsv" type="button">Tải CSV</button></div>
+    <p class="muted" style="margin:0 0 8px">Bấm <b>Xem</b> để theo dõi tiến trình từng bạn. Sửa thẳng vào ô rồi bấm <b>Lưu</b>. Ô mật khẩu ghi “Chưa rõ” là tài khoản tạo từ trước: học viên đăng nhập một lần là hiện, hoặc gõ mật khẩu mới vào.</p>
+    <div style="overflow:auto"><table id="at"><thead><tr><th>Họ và tên</th><th>Mã</th><th>Số điện thoại</th><th>Trình độ</th><th>Tiến trình</th><th></th><th>Lớp</th><th>Mật khẩu</th><th>Ghi chú</th><th></th></tr></thead><tbody></tbody></table></div>
   </div>
 </main>
 </div>
@@ -306,6 +309,7 @@ td{white-space:nowrap}
 <script src="../config.js"></script>
 <script src="../pandas.js"></script>
 <script>window.HTQB_SYNC=1</script><script src="../questions.js"></script>
+<script src="../hoso.js?v=20261230"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -555,50 +559,75 @@ let ACC=[];
 const slug=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,'');
 function genPass(){const a='abcdefghjkmnpqrstuvwxyz',d='23456789',r=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;let p='';for(let i=0;i<4;i++)p+=a[r(a.length)];for(let i=0;i<4;i++)p+=d[r(d.length)];return p}
 async function rpcA(fn,body){return api('rpc/'+fn,{method:'POST',body:JSON.stringify(body)})}
-async function accLoad(){if(DEMO){ACC=[];return accRender()}
- try{ACC=await api('students?select=id,username,name,phone,note,pass_view,active,last_login,created_at&order=created_at.desc')||[];accRender()}
+const ACOL='id,username,name,phone,note,cls,hsk,pass_view,active,last_login,created_at';
+async function accLoad(){if(DEMO){ACC=window.DEMO_ACC||[];return accRender()}
+ try{ACC=await api('students?select='+ACOL+'&order=username.asc')||[];accRender()}
  catch(e){if(e.message==='auth')return showLogin('Phiên đăng nhập đã hết, đăng nhập lại nhé.');$('#aerr').textContent='Không tải được danh sách: '+e.message}}
-const AF=['name','username','phone','note'];
-function accRow(a){const inp=(f,l,x='')=>`<input data-f="${f}" value="${esc(a[f]||'')}" aria-label="${l} của ${esc(a.name)}" ${x}>`;
- return `<tr data-id="${a.id}" class="${a.active?'':'off'}"><td class="w1" data-l="Họ và tên">${inp('name','Họ tên','maxlength="60"')}</td><td data-l="Tên đăng nhập">${inp('username','Tên đăng nhập','maxlength="32" autocapitalize="none" spellcheck="false"')}</td><td data-l="Số điện thoại">${inp('phone','Số điện thoại','maxlength="20" inputmode="tel" placeholder="Chưa có"')}</td><td data-l="Mật khẩu"><div class="pwc"><input data-f="pass" value="${esc(a.pass_view||'')}" maxlength="64" placeholder="Chưa rõ" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Mật khẩu của ${esc(a.name)}"><button type="button" class="btn w sm" data-a="gen" title="Tạo mật khẩu ngẫu nhiên" aria-label="Tạo mật khẩu ngẫu nhiên">🎲</button></div></td><td data-l="Ghi chú">${inp('note','Ghi chú','maxlength="120"')}</td><td data-l="Đăng nhập gần nhất">${a.last_login?fmt(a.last_login):'Chưa vào'}</td><td><div class="acts"><button class="btn sm" data-a="save">Lưu</button><button class="btn w sm" data-a="tg">${a.active?'Khoá':'Mở khoá'}</button><button class="btn w sm" data-a="del">Xoá</button></div><div class="msg" role="status"></div></td></tr>`}
+const AF=['name','username','phone','note','cls','hsk'];
+/* kết quả chơi của từng tài khoản, lấy từ số liệu đã tải ở tab Thống kê */
+const progOf=id=>P.find(p=>p.id===id),wonOf=id=>new Set(D.plays.filter(x=>x.player_id===id&&x.status==='win'&&x.course!=='onlai').map(x=>(x.course||'')+x.level)).size;
+function accRow(a){const inp=(f,l,x='')=>`<input data-f="${f}" value="${esc(a[f]||'')}" aria-label="${l} của ${esc(a.name)}" ${x}>`,p=progOf(a.id),w=p?wonOf(a.id):0;
+ return `<tr data-id="${a.id}" class="${a.active?'':'off'}"><td class="w1" data-l="Họ và tên">${inp('name','Họ tên','maxlength="60"')}</td><td class="w0" data-l="Mã học viên">${inp('username','Mã học viên','maxlength="32" autocapitalize="none" spellcheck="false"')}</td><td data-l="Số điện thoại">${inp('phone','Số điện thoại','maxlength="20" inputmode="tel" placeholder="Chưa có"')}</td><td data-l="Trình độ"><select data-f="hsk" aria-label="Trình độ của ${esc(a.name)}"><option value="">–</option>${[1,2,3,4,5,6].map(h=>`<option value="${h}" ${a.hsk===h?'selected':''}>HSK ${h}</option>`).join('')}</select></td><td class="pr" data-l="Tiến trình">${p&&p.ans?`<b>${w}</b> bài · <b>${p.ans}</b> câu · đúng <b>${p.acc}%</b><small>${ago(p.last)}</small>`:`<span class="muted">${a.last_login?'Đã đăng nhập, chưa làm bài':'Chưa vào học'}</span>`}</td><td data-l="Chi tiết"><button class="btn sm" data-a="view">Xem</button></td><td class="w1" data-l="Lớp">${inp('cls','Lớp','maxlength="160" list="clsl"')}</td><td data-l="Mật khẩu"><div class="pwc"><input data-f="pass" value="${esc(a.pass_view||'')}" maxlength="64" placeholder="Chưa rõ" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Mật khẩu của ${esc(a.name)}"><button type="button" class="btn w sm" data-a="gen" title="Tạo mật khẩu ngẫu nhiên" aria-label="Tạo mật khẩu ngẫu nhiên">🎲</button></div></td><td data-l="Ghi chú">${inp('note','Ghi chú','maxlength="120"')}</td><td><div class="acts"><button class="btn sm" data-a="save">Lưu</button><button class="btn w sm" data-a="tg">${a.active?'Khoá':'Mở khoá'}</button><button class="btn w sm" data-a="del">Xoá</button></div><div class="msg" role="status"></div></td></tr>`}
+/* hồ sơ học tập của một học viên */
+async function accView(a){const box=$('#drp');box.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1;margin:0">${esc(a.name)}</h2><button class="btn w" id="drx">Đóng</button></div><p class="muted">Đang tải…</p>`;$('#dr').classList.add('on');$('#drx').onclick=close;$('#drx').focus();
+ let r,s;try{[r,s]=DEMO?[window.DEMO_REP,null]:await Promise.all([rpcA('student_report',{p_id:a.id}),api('student_state?student_id=eq.'+a.id+'&select=data,updated_at')])}catch(e){if(e.message==='auth')return showLogin('Phiên đăng nhập đã hết, đăng nhập lại nhé.');box.querySelector('p').textContent='Không tải được: '+e.message;return}
+ r=r||{};const R=HOSO.analyse(r),d=HOSO.last14(R.days),mx=Math.max(1,...d.map(x=>x.n)),wq=((s&&s[0]&&s[0].data.wq)||[]).filter(x=>!x.d&&x.q),cn=c=>c==='vocab'?'Học từ vựng':c==='onlai'?'Ôn câu cần nhớ':c?CNAME[c]||c:'Phiêu lưu',by={};R.L.forEach(x=>{const b=by[x.c||'']||(by[x.c||'']={c:x.c,l:[]});b.l.push(x)});
+ const card=(h,b)=>`<div class="card" style="margin:0 0 12px"><h3 style="margin:0 0 8px;font-size:17px">${h}</h3>${b}</div>`,ul=L=>`<ul style="margin:0;padding-left:20px;display:grid;gap:6px">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ box.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1;margin:0">${esc(a.name)}</h2><button class="btn w" id="drx">Đóng</button></div>
+ <p class="muted">${esc(a.username.toUpperCase())} · ${esc(a.phone||'chưa có SĐT')} · ${a.hsk?'HSK '+a.hsk:'chưa chọn trình độ'}${a.cls?'<br>'+esc(a.cls):''}<br>${a.last_login?'Đăng nhập gần nhất '+fmt(a.last_login):'Chưa đăng nhập lần nào'}${r.last?` · làm bài ${ago(r.last)}`:''}</p>
+ <div class="kpis" style="grid-template-columns:repeat(4,1fr)"><div class="card kpi"><b>${R.won}</b><small>bài đã qua</small></div><div class="card kpi"><b>${R.ans}</b><small>câu đã làm</small></div><div class="card kpi"><b>${R.ans?R.avg+'%':'–'}</b><small>đúng</small></div><div class="card kpi"><b>${R.streak}</b><small>ngày liên tiếp</small></div></div>
+ ${!R.ans?card('Kết quả học','<span class="muted">Bạn này chưa làm câu nào. Khi có kết quả, điểm mạnh và phần cần luyện sẽ hiện ở đây.</span>'):
+ card('14 ngày gần đây',`<div class="days">${d.map(x=>`<div><i style="height:${x.n/mx*100}%">${x.n?`<em>${x.n}</em>`:''}</i><small>${x.l}</small></div>`).join('')}</div><div class="muted" style="margin-top:6px">Tổng thời gian luyện: ${HOSO.dur(r.secs||0)} · ${r.plays} lượt chơi · kỷ lục ${r.best_score} điểm, đúng liền ${r.best_streak} câu</div>`)+
+ card('Kỹ năng',`<div class="rows">${R.skills.filter(x=>x.cnt).map(x=>bar(x.n,x.pct,100,x.pct>=85?'#5fb43c':'#f5b82e',`${x.pct}% (${x.cnt})`)).join('')}</div>`)+
+ (R.enough?(R.strong.length?card('Điểm mạnh',ul(R.strong.map(x=>`<b>${x.n}</b>: ${x.ok}`))):'')+(R.good.length?card('Làm tốt',ul(R.good)):'')+card('Cần luyện thêm',ul(R.improve.length?R.improve.map(x=>`<b>${x.n}</b> (${x.pct}% đúng): ${x.up}`):['Các phần đều ổn, có thể giao bài khó hơn'])):card('Nhận xét',`<span class="muted">Cần ít nhất 20 câu để nhận xét, hiện có ${R.ans} câu.</span>`))+
+ card('Câu hay sai',(r.wrong||[]).length?`<table><tbody>${r.wrong.map(x=>`<tr><td class="zh" style="white-space:normal">${esc(x.t)}</td><td class="muted" style="white-space:normal">${esc(cn(x.c))} · bài ${x.l}</td><td class="n">sai ${x.n} lần</td></tr>`).join('')}</tbody></table>`:'<span class="muted">Chưa có câu nào</span>')+
+ card('Tiến trình theo giáo trình',Object.values(by).map(b=>`<div style="margin-bottom:9px"><b>${esc(cn(b.c))}</b> <span class="muted">${b.l.filter(x=>x.w).length} bài đã qua</span><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">${b.l.sort((x,y)=>x.l-y.l).map(x=>`<span class="st ${x.w?'win':'quit'}" title="${x.n} lượt, điểm cao nhất ${x.p}">Bài ${x.l} ${'★'.repeat(x.s||0)}</span>`).join('')}</div></div>`).join(''))}
+ ${card('Kết quả luyện thi','<span class="muted">Sẽ có khi phần Luyện thi mở.</span>')}
+ ${wq.length?`<p class="muted">${wq.length} câu đang nằm trong danh sách cần ôn của bạn ấy.</p>`:''}`;$('#drx').onclick=close}
 const rowOf=id=>$(`#at tr[data-id="${id}"]`);
 function accCount(){$('#acnt').textContent=`(${ACC.filter(a=>a.active).length} đang dùng / ${ACC.length})`}
-function accRender(){const f=slug($('#aq').value);const L=ACC.filter(a=>!f||slug([a.name,a.username,a.phone,a.note].join(' ')).includes(f));accCount();
- $('#at tbody').innerHTML=L.length?L.map(accRow).join(''):`<tr><td colspan="7" class="muted">${ACC.length?'Không có ai khớp.':'Chưa có tài khoản nào. Tạo ở khung phía trên nhé.'}</td></tr>`}
-function accMark(tr){const a=ACC.find(x=>x.id===tr.dataset.id);let d=false;tr.querySelectorAll('input[data-f]').forEach(i=>{const ch=i.dataset.f==='pass'?i.value.trim()!==(a.pass_view||''):i.value.trim()!==(a[i.dataset.f]||'');i.classList.toggle('ch',ch);i.classList.remove('er');d=d||ch});tr.classList.toggle('dirty',d);return d}
-const accErr=m=>/students_phone_key/.test(m)?'Số điện thoại này đã có học viên khác dùng.':/duplicate|unique/i.test(m)?'Tên đăng nhập này đã có người dùng, chọn tên khác nhé.':/điện thoại/.test(m)?'Số điện thoại chưa đúng (8–15 chữ số).':(()=>{try{return JSON.parse(m).message||m}catch(e){return m}})();
+const clsOf=a=>(a.cls||'').split(',').map(x=>x.trim()).filter(Boolean);
+function accList(){const f=slug($('#aq').value),c=$('#afc').value,h=$('#afh').value;return ACC.filter(a=>(!f||slug([a.name,a.username,a.phone,a.note,a.cls].join(' ')).includes(f))&&(!c||(c==='-'?!clsOf(a).length:clsOf(a).includes(c)))&&(!h||a.hsk===+h))}
+function accRender(){const C=[...new Set(ACC.flatMap(clsOf))].sort(),cur=$('#afc').value;$('#afc').innerHTML=`<option value="">Mọi lớp</option>${C.map(c=>`<option>${esc(c)}</option>`).join('')}<option value="-">Chưa xếp lớp</option>`;$('#afc').value=C.includes(cur)||cur==='-'?cur:'';$('#clsl').innerHTML=C.map(c=>`<option value="${esc(c)}">`).join('');
+ const L=accList();accCount();if(!$('#auser').value&&!userTouched){const n=Math.max(0,...ACC.map(a=>+((/^hv(\d+)$/.exec(a.username)||[])[1]||0)));if(n)$('#auser').value='hv'+String(n+1).padStart(3,'0')}
+ if(L.length!==ACC.length)$('#acnt').textContent+=` · đang lọc ${L.length}`;
+ $('#at tbody').innerHTML=L.length?L.map(accRow).join(''):`<tr><td colspan="10" class="muted">${ACC.length?'Không có ai khớp.':'Chưa có học viên nào. Tạo ở khung phía trên nhé.'}</td></tr>`}
+function accMark(tr){const a=ACC.find(x=>x.id===tr.dataset.id);let d=false;tr.querySelectorAll('[data-f]').forEach(i=>{const ch=i.dataset.f==='pass'?i.value.trim()!==(a.pass_view||''):i.value.trim()!==String(a[i.dataset.f]||'');i.classList.toggle('ch',ch);i.classList.remove('er');d=d||ch});tr.classList.toggle('dirty',d);return d}
+const accErr=m=>/students_phone_key/.test(m)?'Số điện thoại này đã có học viên khác dùng.':/duplicate|unique/i.test(m)?'Mã học viên này đã có, chọn mã khác nhé.':/điện thoại/.test(m)?'Số điện thoại chưa đúng (8–15 chữ số).':(()=>{try{return JSON.parse(m).message||m}catch(e){return m}})();
 async function accSave(tr){const a=ACC.find(x=>x.id===tr.dataset.id),g=f=>tr.querySelector(`[data-f="${f}"]`),msg=tr.querySelector('.msg'),bad=(f,t)=>{g(f).classList.add('er');g(f).focus();msg.className='msg bad';msg.textContent=t};
- if(!accMark(tr))return;const up={};AF.forEach(f=>{const v=g(f).value.trim();if(v!==(a[f]||''))up[f]=v});const pv=g('pass').value.trim(),chp=pv!==(a.pass_view||''),pass=chp?pv:'';
+ if(!accMark(tr))return;const up={};AF.forEach(f=>{const v=g(f).value.trim();if(v!==String(a[f]||''))up[f]=f==='hsk'?(v?+v:null):v});const pv=g('pass').value.trim(),chp=pv!==(a.pass_view||''),pass=chp?pv:'';
  if('name' in up&&!up.name)return bad('name','Họ tên không được để trống.');
- if('username' in up){up.username=up.username.toLowerCase();if(!/^[a-z0-9._-]{3,32}$/.test(up.username))return bad('username','Tên đăng nhập 3–32 ký tự: chữ thường không dấu, số, dấu chấm, gạch.')}
+ if('username' in up){up.username=up.username.toLowerCase();if(!/^[a-z0-9._-]{3,32}$/.test(up.username))return bad('username','Mã học viên 3–32 ký tự: chữ thường không dấu, số, dấu chấm, gạch.')}
  if(up.phone&&!/^[+0-9][0-9 .()-]{7,19}$/.test(up.phone))return bad('phone','Số điện thoại chưa đúng (8–15 chữ số).');
  if(chp&&pv.length<4)return bad('pass','Mật khẩu cần ít nhất 4 ký tự.');
  const b=tr.querySelector('[data-a=save]');b.disabled=true;msg.className='msg';msg.textContent='Đang lưu…';
- try{if(Object.keys(up).length){const r=await api('students?id=eq.'+a.id+'&select=id,username,name,phone,note,pass_view,active,last_login,created_at',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(up)});if(!r||!r[0])throw new Error('Không lưu được, thử lại nhé.');Object.assign(a,r[0]);AF.forEach(f=>g(f).value=a[f]||'')}
+ try{if(Object.keys(up).length){const r=await api('students?id=eq.'+a.id+'&select='+ACOL,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(up)});if(!r||!r[0])throw new Error('Không lưu được, thử lại nhé.');Object.assign(a,r[0]);AF.forEach(f=>g(f).value=a[f]||'')}
   if(pass){await rpcA('admin_set_password',{p_id:a.id,p_pass:pass});a.pass_view=pass;showNew(a.name,a.username,pass,'🔑 Đã đổi mật khẩu.',a.phone)}
   accMark(tr);msg.textContent='✓ Đã lưu'+(pass?', kèm mật khẩu mới':'');setTimeout(()=>{if(/^✓/.test(msg.textContent))msg.textContent=''},6000)}
  catch(err){if(err.message==='auth')return showLogin('Phiên đăng nhập đã hết, đăng nhập lại nhé.');accMark(tr);msg.className='msg bad';msg.textContent=accErr(err.message)}
  finally{b.disabled=false}}
-function showNew(name,user,pass,title,phone){$('#anew').innerHTML=`<b>${title}</b> Gửi cho <b>${esc(name)}</b>:<br>Tên đăng nhập: <code>${esc(user)}</code>${phone?` hoặc SĐT <code>${esc(phone)}</code>`:''} · Mật khẩu: <code>${esc(pass)}</code> <button class="btn w sm" id="acopy" type="button">📋 Chép</button>`;$('#anew').classList.add('on');
- $('#acopy').onclick=()=>{navigator.clipboard?.writeText(`Học Tiếng Trung cùng cô Lê Hằng\nLink: https://tiengtrungcohang.web.app\nTên đăng nhập: ${user}${phone?` (hoặc số điện thoại ${phone})`:''}\nMật khẩu: ${pass}`);$('#acopy').textContent='✓ Đã chép'}}
+function showNew(name,user,pass,title,phone){$('#anew').innerHTML=`<b>${title}</b> Gửi cho <b>${esc(name)}</b>:<br>${phone?`Số điện thoại: <code>${esc(phone)}</code>`:`Mã học viên: <code>${esc(user)}</code>`} · Mật khẩu: <code>${esc(pass)}</code> <button class="btn w sm" id="acopy" type="button">📋 Chép</button>`;$('#anew').classList.add('on');
+ $('#acopy').onclick=()=>{navigator.clipboard?.writeText(`Học Tiếng Trung cùng cô Lê Hằng\nLink: https://tiengtrungcohang.web.app\n${phone?`Số điện thoại: ${phone}`:`Mã học viên: ${user}`}\nMật khẩu: ${pass}`);$('#acopy').textContent='✓ Đã chép'}}
 let userTouched=false;
-$('#aname').oninput=()=>{if(!userTouched)$('#auser').value=slug($('#aname').value).slice(0,32)};
 $('#auser').oninput=()=>{userTouched=!!$('#auser').value;$('#auser').value=$('#auser').value.toLowerCase().replace(/[^a-z0-9._-]/g,'')};
 $('#agen').onclick=()=>{$('#apass').value=genPass()};
-$('#aq').oninput=accRender;
+$('#aq').oninput=$('#afc').onchange=$('#afh').onchange=accRender;
+$('#acsv').onclick=()=>csv([['Mã','Họ và tên','SĐT','Trình độ','Lớp','Bài đã qua','Câu đã làm','Đúng %','Làm bài gần nhất','Ghi chú'],...accList().map(a=>{const p=progOf(a.id);return[a.username.toUpperCase(),a.name,a.phone,a.hsk?'HSK '+a.hsk:'',a.cls,p?wonOf(a.id):0,p?p.ans:0,p&&p.acc!=null?p.acc:'',p&&p.last?fmt(p.last):'',a.note]})],'hoc-vien.csv');
 $('#af').onsubmit=async e=>{e.preventDefault();$('#aerr').textContent='';const name=$('#aname').value.trim(),user=$('#auser').value.trim(),pass=$('#apass').value;
- if(!/^[a-z0-9._-]{3,32}$/.test(user))return $('#aerr').textContent='Tên đăng nhập 3–32 ký tự, chỉ gồm chữ thường không dấu, số, dấu chấm, gạch.';
+ if(!/^[a-z0-9._-]{3,32}$/.test(user))return $('#aerr').textContent='Mã học viên 3–32 ký tự, chỉ gồm chữ thường không dấu, số, dấu chấm, gạch.';
  if(pass.length<4)return $('#aerr').textContent='Mật khẩu cần ít nhất 4 ký tự.';
  if(DEMO)return $('#aerr').textContent='Chưa kết nối Supabase.';
  $('#abtn').disabled=true;
- try{await rpcA('admin_create_student',{p_user:user,p_pass:pass,p_name:name,p_note:$('#anote').value.trim(),p_phone:$('#aphone').value.trim()});showNew(name,user,pass,'✅ Đã tạo tài khoản.',$('#aphone').value.trim());
+ try{const nw=await rpcA('admin_create_student',{p_user:user,p_pass:pass,p_name:name,p_note:$('#anote').value.trim(),p_phone:$('#aphone').value.trim()});const ex={};if($('#ahsk').value)ex.hsk=+$('#ahsk').value;if($('#acls').value.trim())ex.cls=$('#acls').value.trim();if(nw&&nw[0]&&Object.keys(ex).length)await api('students?id=eq.'+nw[0].id,{method:'PATCH',body:JSON.stringify(ex)});showNew(name,user,pass,'✅ Đã tạo tài khoản.',$('#aphone').value.trim());
   $('#af').reset();userTouched=false;accLoad()}
  catch(err){$('#aerr').textContent=accErr(err.message)}
  finally{$('#abtn').disabled=false}};
+$('#at').addEventListener('change',e=>{if(e.target.matches('select[data-f]'))accMark(e.target.closest('tr'))});
 $('#at').addEventListener('input',e=>{const t=e.target.closest('tr');if(t&&e.target.dataset.f){if(e.target.dataset.f==='username')e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g,'');accMark(t);t.querySelector('.msg').textContent=''}});
 $('#at').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f){e.preventDefault();accSave(e.target.closest('tr'))}});
 $('#at').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const tr=b.closest('tr'),id=tr.dataset.id,a=ACC.find(x=>x.id===id),k=b.dataset.a;if(!a)return;
  if(k==='save')return accSave(tr);
+ if(k==='view')return accView(a);
  if(k==='gen'){tr.querySelector('[data-f=pass]').value=genPass();accMark(tr);tr.querySelector('.msg').textContent='';return}
  try{if(k==='tg'){await api('students?id=eq.'+id,{method:'PATCH',body:JSON.stringify({active:!a.active})});a.active=!a.active;tr.classList.toggle('off',!a.active);b.textContent=a.active?'Khoá':'Mở khoá';accCount()}
   else if(k==='del'){if(!confirm(`Xoá hẳn tài khoản ${a.name} (${a.username})? Kết quả học cũ vẫn còn trong Thống kê.`))return;await api('students?id=eq.'+id,{method:'DELETE'});ACC=ACC.filter(x=>x!==a);accRender()}}
